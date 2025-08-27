@@ -8,10 +8,10 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { useAnalytics } from '../hooks/useApi';
+import { useUserAnalytics } from '../hooks/useApi';
 
 export function Analytics() {
-  const { data: analyticsData, isLoading, error } = useAnalytics();
+  const { data: analyticsData, isLoading, error } = useUserAnalytics();
 
   if (error) {
     return (
@@ -103,8 +103,9 @@ export function Analytics() {
               $
               {isLoading
                 ? '---'
-                : (analytics?.overview.totalRevenue / 1000000).toFixed(1) +
-                    'M' || '0'}
+                : ((analytics?.overview.totalRevenue || 0) / 1000000).toFixed(
+                    1
+                  ) + 'M' || '0'}
             </div>
             <p className="text-xs text-muted-foreground">
               +22% from last month

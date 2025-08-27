@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  QueryKey,
+} from '@tanstack/react-query';
 import { api } from '../services/api';
 import type {
   UserFilters,
@@ -20,8 +25,20 @@ export const queryKeys = {
     page,
   ],
   transaction: (id: string) => ['transaction', id],
-  analytics: (timeRange?: { start: string; end: string }) => [
-    'analytics',
+  userAnalytics: (timeRange?: { start: string; end: string }) => [
+    'userAnalytics',
+    timeRange,
+  ],
+  activeJobAnalytics: (timeRange?: { start: string; end: string }) => [
+    'activeJobAnalytics',
+    timeRange,
+  ],
+  referralAnalytics: (timeRange?: { start: string; end: string }) => [
+    'referralAnalytics',
+    timeRange,
+  ],
+  walletAnalytics: (timeRange?: { start: string; end: string }) => [
+    'walletAnalytics',
     timeRange,
   ],
   workers: (page?: number) => ['workers', page],
@@ -167,11 +184,66 @@ export const useAdjustWalletBalance = () => {
 };
 
 // Analytics hooks
-export const useAnalytics = (timeRange?: { start: string; end: string }) => {
+function useAnalytics(
+  queryKey: QueryKey,
+  endpoint: string,
+  timeRange?: {
+    start: string;
+    end: string;
+  }
+) {
   return useQuery({
-    queryKey: queryKeys.analytics(timeRange),
-    queryFn: () => api.getAnalytics(timeRange),
+    queryKey,
+    queryFn: () => api.fetchAnalytics(timeRange, endpoint),
+    enabled: !!timeRange, // only fetch if timeRange exists
   });
+}
+
+// user analytics
+export const useUserAnalytics = (timeRange?: {
+  start: string;
+  end: string;
+}) => {
+  return useAnalytics(
+    queryKeys.userAnalytics(timeRange),
+    import.meta.env.VITE_USER_ANALYTICS,
+    timeRange
+  );
+};
+
+// active job analytics
+export const useActiveJobAnalytics = (timeRange?: {
+  start: string;
+  end: string;
+}) => {
+  return useAnalytics(
+    queryKeys.activeJobAnalytics(timeRange),
+    import.meta.env.VITE_ACTIVE_JOB_ANALYTICS,
+    timeRange
+  );
+};
+// wallet analytics
+export const useWalletAnalytics = (timeRange?: {
+  start: string;
+  end: string;
+}) => {
+  return useAnalytics(
+    queryKeys.walletAnalytics(timeRange),
+    import.meta.env.VITE_WALLET_ANALYTICS,
+    timeRange
+  );
+};
+
+// referral analytics
+export const useReferralAnalytics = (timeRange?: {
+  start: string;
+  end: string;
+}) => {
+  return useAnalytics(
+    queryKeys.referralAnalytics(timeRange),
+    import.meta.env.VITE_REFERRAL_ANALYTICS,
+    timeRange
+  );
 };
 
 // Worker hooks

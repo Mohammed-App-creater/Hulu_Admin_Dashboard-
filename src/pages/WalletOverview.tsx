@@ -26,7 +26,7 @@ import {
 import { TransactionFilters } from '../components/TransactionFilters';
 import { TransactionTable } from '../components/TransactionTable';
 import { WalletBalanceAdjustment } from '../components/WalletBalanceAdjustment';
-import { useTransactions, useAnalytics } from '../hooks/useApi';
+import { useTransactions, useWalletAnalytics } from '../hooks/useApi';
 import { useAdminStore } from '../store/adminStore';
 import type { TransactionFilters as TransactionFiltersType } from '../types';
 import { useState } from 'react';
@@ -44,7 +44,8 @@ export function WalletOverview() {
     isLoading: transactionsLoading,
     error: transactionsError,
   } = useTransactions(transactionFilters, currentPage, 10);
-  const { data: analyticsData, isLoading: analyticsLoading } = useAnalytics();
+  const { data: analyticsData, isLoading: analyticsLoading } =
+    useWalletAnalytics();
 
   const handleFiltersChange = (filters: TransactionFiltersType) => {
     setTransactionFilters(filters);
@@ -159,8 +160,9 @@ export function WalletOverview() {
               $
               {analyticsLoading
                 ? '---'
-                : (walletStats?.totalTransactionVolume / 1000000).toFixed(1) +
-                    'M' || '0'}
+                : (
+                    (walletStats?.totalTransactionVolume || 0) / 1000000
+                  ).toFixed(1) + 'M' || '0'}
             </div>
             <p className="text-xs text-muted-foreground">
               Total transaction volume

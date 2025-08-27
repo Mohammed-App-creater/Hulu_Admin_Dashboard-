@@ -16,12 +16,36 @@ import {
   Activity,
   Clock,
 } from 'lucide-react';
-import { useAnalytics } from '../hooks/useApi';
+import {
+  useActiveJobAnalytics,
+  useReferralAnalytics,
+  useUserAnalytics,
+  useWalletAnalytics,
+} from '../hooks/useApi';
 
 export function Dashboard() {
-  const { data: analytics, isLoading, error } = useAnalytics();
+  const {
+    data: userAnalytics,
+    isLoading,
+    error: userError,
+  } = useUserAnalytics();
+  const {
+    data: walletAnalytics,
+    isLoading: walletLoading,
+    error: walletError,
+  } = useWalletAnalytics();
+  const {
+    data: referralAnalytics,
+    isLoading: referralLoading,
+    error: referralError,
+  } = useReferralAnalytics();
+  const {
+    data: activeJobsAnalytics,
+    isLoading: activeJobsLoading,
+    error: activeJobsError,
+  } = useActiveJobAnalytics();
 
-  if (isLoading) {
+  if (isLoading || walletLoading || referralLoading || activeJobsLoading) {
     return (
       <div className="space-y-6">
         <div>
@@ -50,12 +74,12 @@ export function Dashboard() {
     );
   }
 
-  if (error) {
+  if (userError || walletError || referralError || activeJobsError) {
     return (
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground text-red-500">
+          <p className="text-muted-foreground">
             Error loading dashboard data. Please try again.
           </p>
         </div>
@@ -66,67 +90,84 @@ export function Dashboard() {
   const stats = [
     {
       title: 'Total Users',
-      value: analytics?.data.overview.totalUsers.toLocaleString() || '0',
+      value: userAnalytics?.data.overview.totalUsers.toLocaleString() || '0',
       description: '+12% from last month',
       icon: Users,
       trend: 'up',
     },
     {
-      title: 'Active Workers',
-      value: analytics?.data.overview.totalWorkers.toLocaleString() || '0',
-      description: '+8% from last month',
-      icon: Briefcase,
-      trend: 'up',
-    },
-    {
-      title: 'Companies',
-      value: analytics?.data.overview.totalCompanies.toLocaleString() || '0',
-      description: '+15% from last month',
-      icon: Building2,
-      trend: 'up',
-    },
-    {
-      title: 'Active Jobs',
-      value: analytics?.data.overview.activeJobs.toLocaleString() || '0',
-      description: `${
-        analytics?.data.overview.completedJobs.toLocaleString() || '0'
-      } completed`,
-      icon: MapPin,
-      trend: 'neutral',
-    },
-    {
-      title: 'Total Revenue',
+      title: 'Wallets',
       value:
-        `$${(analytics?.data.overview.totalRevenue / 1000000).toFixed(1)}M` ||
-        '$0',
-      description: '+22% from last month',
+        walletAnalytics?.data.overview.totalWallets.toLocaleString() || '0',
+      description: '+5% from last month',
       icon: DollarSign,
       trend: 'up',
     },
     {
-      title: 'Transactions',
-      value: analytics?.data.overview.totalTransactions.toLocaleString() || '0',
-      description: 'This month',
-      icon: Activity,
-      trend: 'neutral',
-    },
-    {
-      title: 'Job Completion Rate',
+      title: 'Referral',
       value:
-        `${analytics?.data.jobStats.jobCompletionRate.toFixed(1)}%` || '0%',
-      description: 'Average completion rate',
-      icon: TrendingUp,
+        referralAnalytics?.data.overview.totalReferrals.toLocaleString() || '0',
+      description: '+10% from last month',
+      icon: Users,
       trend: 'up',
     },
+    // {
+    //   title: 'Active Workers',
+    //   value: analytics?.data.overview.totalWorkers.toLocaleString() || '0',
+    //   description: '+8% from last month',
+    //   icon: Briefcase,
+    //   trend: 'up',
+    // },
+    // {
+    //   title: 'Companies',
+    //   value: analytics?.data.overview.totalCompanies.toLocaleString() || '0',
+    //   description: '+15% from last month',
+    //   icon: Building2,
+    //   trend: 'up',
+    // },
     {
-      title: 'Avg. Time to Complete',
+      title: 'Active Jobs',
       value:
-        `${analytics?.data.jobStats.averageTimeToComplete.toFixed(1)} days` ||
-        '0 days',
-      description: 'Average project duration',
-      icon: Clock,
+        activeJobsAnalytics?.data.overview.activeJobs.toLocaleString() || '0',
+      description: `${
+        activeJobsAnalytics?.data.overview.completedJobs.toLocaleString() || '0'
+      } completed`,
+      icon: MapPin,
       trend: 'neutral',
     },
+    // {
+    //   title: 'Total Revenue',
+    //   value:
+    //     `$${(analytics?.data.overview.totalRevenue / 1000000).toFixed(1)}M` ||
+    //     '$0',
+    //   description: '+22% from last month',
+    //   icon: DollarSign,
+    //   trend: 'up',
+    // },
+    // {
+    //   title: 'Transactions',
+    //   value: analytics?.data.overview.totalTransactions.toLocaleString() || '0',
+    //   description: 'This month',
+    //   icon: Activity,
+    //   trend: 'neutral',
+    // },
+    // {
+    //   title: 'Job Completion Rate',
+    //   value:
+    //     `${analytics?.data.jobStats.jobCompletionRate.toFixed(1)}%` || '0%',
+    //   description: 'Average completion rate',
+    //   icon: TrendingUp,
+    //   trend: 'up',
+    // },
+    // {
+    //   title: 'Avg. Time to Complete',
+    //   value:
+    //     `${analytics?.data.jobStats.averageTimeToComplete.toFixed(1)} days` ||
+    //     '0 days',
+    //   description: 'Average project duration',
+    //   icon: Clock,
+    //   trend: 'neutral',
+    // },
   ];
 
   return (

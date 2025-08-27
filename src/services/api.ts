@@ -167,104 +167,6 @@ const generateMockTransactions = (): Transaction[] => [
   },
 ];
 
-const generateMockAnalytics = (): Analytics => ({
-  overview: {
-    totalUsers: 1250,
-    totalWorkers: 850,
-    totalCompanies: 400,
-    totalJobs: 2340,
-    activeJobs: 156,
-    completedJobs: 2184,
-    totalTransactions: 15670,
-    totalRevenue: 2450000,
-  },
-  userStats: {
-    newUsers: 45,
-    activeUsers: 892,
-    usersByRole: { admin: 5, worker: 850, company: 400, user: 0 },
-    usersByStatus: { active: 1100, inactive: 120, suspended: 25, pending: 5 },
-    userGrowth: [
-      { date: '2024-12-01', value: 1200 },
-      { date: '2024-12-15', value: 1225 },
-      { date: '2024-12-20', value: 1250 },
-    ],
-    topReferrers: [
-      {
-        userId: '1',
-        userName: 'John Doe',
-        referralCount: 15,
-        successfulReferrals: 12,
-        totalRewards: 600,
-      },
-    ],
-  },
-  jobStats: {
-    jobsPosted: 156,
-    jobsCompleted: 142,
-    averageJobValue: 2500,
-    jobsByCategory: {
-      'Web Development': 45,
-      'Mobile Development': 32,
-      Design: 28,
-    },
-    jobsByStatus: {
-      draft: 12,
-      active: 156,
-      paused: 8,
-      completed: 2184,
-      cancelled: 45,
-    },
-    jobCompletionRate: 91.2,
-    averageTimeToComplete: 14.5,
-  },
-  walletStats: {
-    totalWalletBalance: 1250000,
-    totalTransactionVolume: 2450000,
-    averageTransactionValue: 156.3,
-    transactionsByType: {
-      deposit: 3200,
-      withdrawal: 2800,
-      payment: 8500,
-      refund: 170,
-      referral_bonus: 800,
-      fee: 200,
-    },
-    revenueGrowth: [
-      { date: '2024-12-01', value: 2400000 },
-      { date: '2024-12-15', value: 2425000 },
-      { date: '2024-12-20', value: 2450000 },
-    ],
-    topSpenders: [
-      {
-        userId: '2',
-        userName: 'Jane Smith',
-        totalSpent: 25000,
-        transactionCount: 45,
-        averageTransaction: 555.56,
-      },
-    ],
-  },
-  referralStats: {
-    totalReferrals: 245,
-    successfulReferrals: 198,
-    referralConversionRate: 80.8,
-    totalReferralRewards: 9900,
-    topReferrers: [
-      {
-        userId: '1',
-        userName: 'John Doe',
-        referralCount: 15,
-        successfulReferrals: 12,
-        totalRewards: 600,
-      },
-    ],
-  },
-  timeRange: {
-    start: '2024-12-01T00:00:00Z',
-    end: '2024-12-20T23:59:59Z',
-  },
-});
-
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -436,12 +338,18 @@ export const api = {
   },
 
   // Analytics
-  async getAnalytics(timeRange?: {
-    start: string;
-    end: string;
-  }): Promise<ApiResponse<Analytics>> {
-    await delay(800);
-    return { data: generateMockAnalytics(), success: true };
+  async fetchAnalytics(
+    timeRange?: {
+      start: string;
+      end: string;
+    },
+    endpoint?: string
+  ): Promise<ApiResponse<Analytics>> {
+    const res = await fetch(
+      `${endpoint}?start=${timeRange?.start}&end=${timeRange?.end}`
+    );
+    const data = await res.json();
+    return data;
   },
 
   // Workers

@@ -278,6 +278,7 @@ export interface Analytics {
 
 export interface OverviewStats {
   totalUsers: number;
+  totalWallets: number;
   totalWorkers: number;
   totalCompanies: number;
   totalJobs: number;
@@ -285,6 +286,7 @@ export interface OverviewStats {
   completedJobs: number;
   totalTransactions: number;
   totalRevenue: number;
+  totalReferrals: number;
 }
 
 export interface UserStats {

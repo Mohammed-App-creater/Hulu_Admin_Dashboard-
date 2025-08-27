@@ -1,3 +1,4 @@
+import login from '@/pages/login';
 import type {
   User,
   Job,
@@ -172,6 +173,26 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // API functions
 export const api = {
+  //  auth
+  async login(email: string, password: string) {
+    const res = await fetch(`${import.meta.env.VITE_AUTH}/worker/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.message || 'Login failed');
+    }
+
+    const data = await res.json();
+    return data as {
+      token: string;
+      user: { id: string; email: string; name: string };
+    };
+  },
+
   // Users
   async getUsers(
     filters?: UserFilters,

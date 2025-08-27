@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useLogin } from '@/hooks/authHooks';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -10,13 +11,15 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuthStore();
 
+  const mutateLogin = useLogin();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      await login(email, password);
+      await mutateLogin.mutateAsync({ email, password });
     } catch (err) {
       setError('Invalid email or password');
     } finally {

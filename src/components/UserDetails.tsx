@@ -52,7 +52,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
-      <SheetContent className="w-[600px] sm:max-w-[600px] overflow-y-auto">
+      <SheetContent className="w-[600px] sm:max-w-[600px] overflow-y-auto pb-10">
         <SheetHeader>
           <SheetTitle>User Details</SheetTitle>
           <SheetDescription>

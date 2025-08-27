@@ -23,10 +23,10 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       login: async (email: string, password: string) => {
         // Mock login - in real app, this would call your API
-        if (email === 'admin@guesthouse.com' && password === 'password') {
+        if (email === 'admin@gmail.com' && password === 'password') {
           const mockUser = {
             id: '1',
-            email: 'admin@guesthouse.com',
+            email: 'admin@gmail.com',
             name: 'Admin User',
           };
           const mockToken = 'mock-jwt-token';

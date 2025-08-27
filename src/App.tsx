@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-// import { useAuthStore } from './stores/authStore';
+import { useAuthStore } from './stores/authStore';
 import { Layout } from './components/Layout';
 import Login from './pages/login';
 import { Dashboard } from './pages/Dashboard';
@@ -26,9 +26,9 @@ function App() {
 }
 
 function AppRoutes() {
-  // const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
 
-  const isAuthenticated = true;
+  // const isAuthenticated = true;
 
   if (!isAuthenticated) {
     return <Login />;

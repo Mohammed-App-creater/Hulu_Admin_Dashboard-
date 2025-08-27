@@ -29,7 +29,7 @@ export default function Login() {
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-bold text-slate-900">
-            Guest House Admin
+            Admin
           </h2>
           <p className="mt-2 text-center text-sm text-slate-600">
             Sign in to your account
@@ -42,7 +42,7 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="admin@guesthouse.com"
+              placeholder="admin@gmail.com"
             />
             <Input
               type="password"
@@ -62,7 +62,7 @@ export default function Login() {
           </Button>
 
           <div className="text-center text-sm text-slate-600">
-            Demo credentials: admin@guesthouse.com / password
+            Demo credentials: admin@gmail.com / password
           </div>
         </form>
       </div>

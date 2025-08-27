@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useDeleteJob } from '../hooks/useApi';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import type { Job } from '../types';
 import { toast } from 'sonner';
 

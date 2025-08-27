@@ -26,7 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import type { Transaction } from '../types';
 
 interface TransactionTableProps {

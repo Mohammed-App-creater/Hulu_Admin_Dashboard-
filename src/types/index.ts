@@ -49,22 +49,6 @@ export interface User {
   wallet: Wallet;
 }
 
-// login
-type LoginPayload = {
-  email: string;
-  password: string;
-};
-
-type LoginResponse = {
-  token: string;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-  };
-};
-
 export interface Address {
   street: string;
   city: string;

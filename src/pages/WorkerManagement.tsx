@@ -19,7 +19,7 @@ import {
 import { WorkerTable } from '../components/WorkerTable';
 import { UserDetails } from '../components/UserDetails';
 import { useWorkers } from '../hooks/useApi';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
 
 export function WorkerManagement() {

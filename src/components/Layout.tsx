@@ -40,7 +40,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import { useEffect } from 'react';
 
 //dropdown for user

@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/pagination';
 import { JobTable } from '../components/JobTable';
 import { useJobs } from '../hooks/useApi';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
 
 export function JobManagement() {

@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useApproveUser, useRejectUser, useUpdateUser } from '../hooks/useApi';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import type { User } from '../types';
 import { toast } from 'sonner';
 

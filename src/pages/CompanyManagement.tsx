@@ -19,7 +19,7 @@ import {
 import { CompanyTable } from '../components/CompanyTable';
 import { UserDetails } from '../components/UserDetails';
 import { useCompanies } from '../hooks/useApi';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
 
 export function CompanyManagement() {

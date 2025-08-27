@@ -27,7 +27,7 @@ import { TransactionFilters } from '../components/TransactionFilters';
 import { TransactionTable } from '../components/TransactionTable';
 import { WalletBalanceAdjustment } from '../components/WalletBalanceAdjustment';
 import { useTransactions, useWalletAnalytics } from '../hooks/useApi';
-import { useAdminStore } from '../store/adminStore';
+import { useAdminStore } from '../stores/adminStore';
 import type { TransactionFilters as TransactionFiltersType } from '../types';
 import { useState } from 'react';
 

@@ -1,4 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from './stores/authStore';
 import { Layout } from './components/Layout';
@@ -31,7 +36,13 @@ function AppRoutes() {
   // const isAuthenticated = true;
 
   if (!isAuthenticated) {
-    return <Login />;
+    return (
+      <Routes>
+        {/* Make sure every unknown route redirects to login */}
+        <Route path="/login" element={<Login />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
   }
 
   return (
@@ -44,6 +55,7 @@ function AppRoutes() {
         <Route path="/jobs" element={<JobManagement />} />
         <Route path="/wallet" element={<WalletOverview />} />
         <Route path="/analytics" element={<Analytics />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
   );

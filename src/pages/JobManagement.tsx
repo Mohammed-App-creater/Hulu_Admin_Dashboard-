@@ -17,20 +17,29 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { JobTable } from '../components/JobTable';
-import { useJobs } from '../hooks/useApi';
+import { useDeleteJob, useJobs } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@radix-ui/react-dropdown-menu';
 
 export function JobManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
   const { jobFilters } = useAdminStore();
+  const deleteJob = useDeleteJob();
 
-  const {
-    data: jobsData,
-    isLoading,
-    error,
-  } = useJobs(jobFilters, currentPage, 10);
+  const { data: jobsData, isLoading, error } = useJobs(jobFilters);
 
   const handleSelectJob = (jobId: string) => {
     setSelectedJobs((prev) =>
@@ -42,43 +51,120 @@ export function JobManagement() {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked && jobsData?.data) {
-      setSelectedJobs(jobsData.data.map((job) => job.id));
+      setSelectedJobs(jobsData.data.map((job: any) => job.id));
     } else {
       setSelectedJobs([]);
     }
   };
 
-  const handleBulkDelete = () => {
-    console.log('Bulk delete jobs:', selectedJobs);
-    setSelectedJobs([]);
+  const handleBulkDelete = (jobIds: string[]) => {
+    for (let id of jobIds) {
+      deleteJob.mutate(id, {
+        onSuccess: () => {
+          console.log('Bulk delete jobs:', jobIds);
+          setSelectedJobs([]);
+        },
+      });
+    }
   };
 
   const handleExport = () => {
     console.log('Export jobs');
   };
 
-  if (error) {
+  const JobModal = ({
+    title,
+    description,
+  }: {
+    title: string;
+    description: string;
+  }) => {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Job Management</h1>
-          <p className="text-muted-foreground">
-            Manage job postings, applications, and job-related activities.
-          </p>
-        </div>
-        <Card>
-          <CardContent className="p-8 text-center">
-            <h3 className="text-lg font-semibold text-destructive">
-              Error Loading Jobs
-            </h3>
-            <p className="text-muted-foreground mt-2">
-              There was an error loading the job data. Please try again later.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            {title}
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <form className="grid gap-4">
+            <div className="grid gap-3">
+              <Label
+              // htmlFor="password"
+              >
+                title
+              </Label>
+              <Input
+                id="title"
+                name="title"
+                type="text"
+                // value={newPassword}
+                // onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="grid gap-3">
+              <Label
+              // htmlFor="password"
+              >
+                description
+              </Label>
+              <Input
+                id="description"
+                name="description"
+                type="text"
+                // value={newPassword}
+                // onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button
+                // onClick={(e) => {
+                //   e.preventDefault();
+                //   resetPassword(user, newPassword);
+                //   forceLogout(user);
+                // }}
+                type="submit"
+              >
+                Save changes
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     );
-  }
+  };
+
+  // if (error) {
+  //   return (
+  //     <div className="space-y-6">
+  //       <div>
+  //         <h1 className="text-3xl font-bold tracking-tight">Job Management</h1>
+  //         <p className="text-muted-foreground">
+  //           Manage job postings, applications, and job-related activities.
+  //         </p>
+  //       </div>
+  //       <Card>
+  //         <CardContent className="p-8 text-center">
+  //           <h3 className="text-lg font-semibold text-destructive">
+  //             Error Loading Jobs
+  //           </h3>
+  //           <p className="text-muted-foreground mt-2">
+  //             There was an error loading the job data. Please try again later.
+  //           </p>
+  //         </CardContent>
+  //       </Card>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="space-y-6">
@@ -94,10 +180,10 @@ export function JobManagement() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            Create Job
-          </Button>
+          <JobModal
+            title="Create Job"
+            description="Provide all required details to post a job"
+          />
         </div>
       </div>
 
@@ -119,7 +205,7 @@ export function JobManagement() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={handleBulkDelete}
+                  onClick={() => handleBulkDelete(selectedJobs)}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete Selected ({selectedJobs.length})
@@ -135,6 +221,7 @@ export function JobManagement() {
             selectedJobs={selectedJobs}
             onSelectJob={handleSelectJob}
             onSelectAll={handleSelectAll}
+            JobModal={JobModal}
           />
         </CardContent>
         {jobsData?.pagination && jobsData.pagination.totalPages > 1 && (

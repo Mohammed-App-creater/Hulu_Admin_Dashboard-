@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useAuthStore } from '../stores/authStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useLogin } from '@/hooks/authHooks';
@@ -9,7 +8,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuthStore();
 
   const mutateLogin = useLogin();
 
@@ -21,6 +19,7 @@ export default function Login() {
     try {
       await mutateLogin.mutateAsync({ email, password });
     } catch (err) {
+      console.error(err);
       setError('Invalid email or password');
     } finally {
       setLoading(false);
@@ -32,7 +31,7 @@ export default function Login() {
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-bold text-slate-900">
-            Admin
+            Hulu
           </h2>
           <p className="mt-2 text-center text-sm text-slate-600">
             Sign in to your account
@@ -65,7 +64,7 @@ export default function Login() {
           </Button>
 
           <div className="text-center text-sm text-slate-600">
-            Demo credentials: admin@gmail.com / password
+            Demo credentials: admin12@gmail.com / password
           </div>
         </form>
       </div>

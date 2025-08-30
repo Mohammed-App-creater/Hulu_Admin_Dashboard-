@@ -48,20 +48,16 @@ export function WalletBalanceAdjustment({
     e.preventDefault();
 
     if (!userId || !amount || !reason) {
-      toast({
-        title: 'Error',
+      toast('Error', {
         description: 'Please fill in all required fields.',
-        variant: 'destructive',
       });
       return;
     }
 
     const adjustmentAmount = Number.parseFloat(amount);
     if (isNaN(adjustmentAmount) || adjustmentAmount <= 0) {
-      toast({
-        title: 'Error',
+      toast('Error', {
         description: 'Please enter a valid amount.',
-        variant: 'destructive',
       });
       return;
     }
@@ -77,8 +73,7 @@ export function WalletBalanceAdjustment({
         reason,
       });
 
-      toast({
-        title: 'Balance Adjusted',
+      toast('Balance Adjusted', {
         description: `Wallet balance has been ${
           adjustmentType === 'add' ? 'increased' : 'decreased'
         } by $${adjustmentAmount.toFixed(2)}.`,
@@ -90,10 +85,8 @@ export function WalletBalanceAdjustment({
       setAdjustmentType('add');
       onClose();
     } catch (error) {
-      toast({
-        title: 'Error',
+      toast('Error', {
         description: 'Failed to adjust wallet balance. Please try again.',
-        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);

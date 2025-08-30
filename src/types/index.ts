@@ -34,19 +34,19 @@ export type TransactionStatus =
 export interface User {
   id: string;
   email: string;
-  firstName: string;
-  lastName: string;
+  // firstName: string;
+  // lastName: string;
   role: UserRole;
   status: UserStatus;
   verification: VerificationStatus;
   referralCode: string;
   referredBy?: string;
-  dateJoined: string;
-  lastLogin?: string;
-  profileImage?: string;
-  phone?: string;
-  address?: Address;
-  wallet: Wallet;
+  createdAt: string;
+  // lastLogin?: string;
+  // profileImage?: string;
+  // phone?: string;
+  // address?: Address;
+  // wallet: Wallet;
 }
 
 export interface Address {
@@ -198,6 +198,36 @@ export interface PayRate {
   };
 }
 
+export type ApiWalletResponse = {
+  id: string;
+  userId: string;
+  balance: number;
+  currency: string;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    passwordHash: string;
+    location: string;
+    role: 'WORKER' | 'EMPLOYER' | string;
+    status: 'ACTIVE' | 'INACTIVE' | string;
+    verification: 'APPROVED' | 'PENDING' | 'REJECTED' | string;
+    referralCode: string;
+    referredBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+    tokenVersion: number;
+  };
+  transactions: {
+    id: string;
+    walletId: string;
+    type: 'DEPOSIT' | 'WITHDRAW' | 'TRANSFER' | string;
+    amount: number;
+    createdAt: string;
+  }[];
+}[];
+
 export interface JobApplication {
   id: string;
   jobId: string;
@@ -239,18 +269,31 @@ export interface Wallet {
 export interface Transaction {
   id: string;
   userId: string;
-  walletId: string;
-  type: TransactionType;
-  amount: number;
+  balance: number;
   currency: string;
-  status: TransactionStatus;
-  description: string;
-  reference?: string;
-  jobId?: string;
-  createdAt: string;
-  completedAt?: string;
-  fee?: number;
-  metadata?: Record<string, any>;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    passwordHash: string;
+    location: string;
+    role: 'WORKER' | 'EMPLOYER' | string;
+    status: 'ACTIVE' | 'INACTIVE' | string;
+    verification: 'APPROVED' | 'PENDING' | 'REJECTED' | string;
+    referralCode: string;
+    referredBy: string | null;
+    createdAt: string; // ISO date string
+    updatedAt: string; // ISO date string
+    tokenVersion: number;
+  };
+  transactions: {
+    id: string;
+    walletId: string;
+    type: 'DEPOSIT' | 'WITHDRAWAL' | 'TRANSFER' | string;
+    amount: number;
+    createdAt: string; // ISO date string
+  }[];
 }
 
 export interface PaymentMethod {
@@ -264,57 +307,65 @@ export interface PaymentMethod {
 }
 
 // Analytics & Reporting Types
-export interface Analytics {
-  overview: OverviewStats;
-  userStats: UserStats;
-  jobStats: JobStats;
-  walletStats: WalletStats;
-  referralStats: ReferralStats;
-  timeRange: {
-    start: string;
-    end: string;
-  };
-}
+// export interface Analytics {
+//   overview: OverviewStats;
+//   userStats: UserStats;
+//   jobStats: JobStats;
+//   walletStats: WalletStats;
+//   referralStats: ReferralStats;
+//   timeRange: {
+//     start: string;
+//     end: string;
+//   };
+// }
 
-export interface OverviewStats {
-  totalUsers: number;
-  totalWallets: number;
-  totalWorkers: number;
-  totalCompanies: number;
-  totalJobs: number;
-  activeJobs: number;
-  completedJobs: number;
-  totalTransactions: number;
-  totalRevenue: number;
-  totalReferrals: number;
-}
+// export interface OverviewStats {
+//   totalUsers: number;
+//   totalWallets: number;
+//   totalWorkers: number;
+//   totalCompanies: number;
+//   totalJobs: number;
+//   activeJobs: number;
+//   completedJobs: number;
+//   totalTransactions: number;
+//   totalRevenue: number;
+//   totalReferrals: number;
+// }
 
 export interface UserStats {
-  newUsers: number;
-  activeUsers: number;
-  usersByRole: Record<UserRole, number>;
-  usersByStatus: Record<UserStatus, number>;
-  userGrowth: ChartData[];
-  topReferrers: ReferralData[];
+  ADMIN: number;
+  WORKER: number;
+  COMPANY: number;
+  OWNER: number;
+  BROKER: number;
 }
 
 export interface JobStats {
-  jobsPosted: number;
-  jobsCompleted: number;
-  averageJobValue: number;
-  jobsByCategory: Record<string, number>;
-  jobsByStatus: Record<JobStatus, number>;
-  jobCompletionRate: number;
-  averageTimeToComplete: number;
+  totalJobs: number;
+  completedJobs: number;
+  inProgressJobs: number;
+  activeJobs: number;
+  // jobsPosted: number;
+  // jobsCompleted: number;
+  // averageJobValue: number;
+  // jobsByCategory: Record<string, number>;
+  // jobsByStatus: Record<JobStatus, number>;
+  // jobCompletionRate: number;
+  // averageTimeToComplete: number;
 }
 
 export interface WalletStats {
-  totalWalletBalance: number;
-  totalTransactionVolume: number;
-  averageTransactionValue: number;
-  transactionsByType: Record<TransactionType, number>;
-  revenueGrowth: ChartData[];
-  topSpenders: UserSpendingData[];
+  totalBalance: number;
+  transactionCounts: {
+    DEPOSIT: number;
+    WITHDRAWAL: number;
+    REFERAL_REWARD: number;
+  };
+  // totalTransactionVolume: number;
+  // averageTransactionValue: number;
+  // transactionsByType: Record<TransactionType, number>;
+  // revenueGrowth: ChartData[];
+  // topSpenders: UserSpendingData[];
 }
 
 export interface ReferralStats {
@@ -356,38 +407,36 @@ export interface ApiResponse<T> {
 }
 
 export interface PaginatedResponse<T> {
-  data: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
   success: boolean;
   message?: string;
+  data: {
+    items: T[];
+    meta: {
+      page: number;
+      limit: number;
+      total: number;
+      pages: number;
+    };
+  };
 }
 
 // Filter and Search Types
 export interface UserFilters {
+  eamil?: string;
   role?: UserRole[];
   status?: UserStatus[];
   verification?: VerificationStatus[];
-  dateJoined?: {
-    start: string;
-    end: string;
-  };
+  dataFrom?: string;
+  dataTo?: string;
+  page?: number;
+  limit?: number;
   search?: string;
 }
 
 export interface JobFilters {
   status?: JobStatus[];
-  category?: string[];
   location?: string[];
-  payRange?: {
-    min: number;
-    max: number;
-  };
-  skills?: string[];
+  requiredSkills?: string[];
   companyId?: string;
   search?: string;
 }

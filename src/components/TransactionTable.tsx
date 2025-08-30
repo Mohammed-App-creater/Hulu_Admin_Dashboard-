@@ -227,13 +227,14 @@ export function TransactionTable({
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-3">
-                  {getTransactionIcon(transaction.type)}
+                  {getTransactionIcon(transaction.transactions[0].type)}
                   <div>
                     <div className="font-medium">
                       #{transaction.id.slice(0, 8)}
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {transaction.description}
+                      description
+                      {/* {transaction.transactions[0].description} */}
                     </div>
                   </div>
                 </div>
@@ -243,18 +244,30 @@ export function TransactionTable({
                   User #{transaction.userId.slice(0, 8)}
                 </div>
               </TableCell>
-              <TableCell>{getTypeBadge(transaction.type)}</TableCell>
               <TableCell>
-                {formatAmount(transaction.amount, transaction.type)}
-              </TableCell>
-              <TableCell>{getStatusBadge(transaction.status)}</TableCell>
-              <TableCell>
-                {format(new Date(transaction.createdAt), 'MMM dd, yyyy HH:mm')}
+                {getTypeBadge(transaction.transactions[0].type)}
               </TableCell>
               <TableCell>
-                {transaction.fee ? (
+                {formatAmount(
+                  transaction.transactions[0].amount,
+                  transaction.transactions[0].type
+                )}
+              </TableCell>
+              <TableCell>
+                {/* {getStatusBadge(transaction.transactions[0].status)} */}
+                this is status
+              </TableCell>
+              <TableCell>
+                {format(
+                  new Date(transaction.transactions[0].createdAt),
+                  'MMM dd, yyyy HH:mm'
+                )}
+              </TableCell>
+              <TableCell>
+                {/* change this to fee */}
+                {transaction.balance ? (
                   <span className="text-muted-foreground">
-                    ${transaction.fee.toFixed(2)}
+                    ${transaction.balance.toFixed(2)}
                   </span>
                 ) : (
                   <span className="text-muted-foreground">-</span>
@@ -276,18 +289,18 @@ export function TransactionTable({
                       View Details
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    {transaction.status === 'pending' && (
-                      <>
-                        <DropdownMenuItem>
-                          <DollarSign className="mr-2 h-4 w-4" />
-                          Process Transaction
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <RefreshCw className="mr-2 h-4 w-4" />
-                          Cancel Transaction
-                        </DropdownMenuItem>
-                      </>
-                    )}
+                    {/* {transaction.status === 'pending' && ( */}
+                    <>
+                      <DropdownMenuItem>
+                        <DollarSign className="mr-2 h-4 w-4" />
+                        Process Transaction
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        Cancel Transaction
+                      </DropdownMenuItem>
+                    </>
+                    {/* )} */}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

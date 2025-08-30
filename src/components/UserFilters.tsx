@@ -67,10 +67,9 @@ export function UserFilters({
     if (dateFrom && dateTo) {
       onFiltersChange({
         ...filters,
-        dateJoined: {
-          start: dateFrom.toISOString(),
-          end: dateTo.toISOString(),
-        },
+
+        dataFrom: dateFrom.toISOString(),
+        dataTo: dateTo.toISOString(),
       });
     }
   };

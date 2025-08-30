@@ -9,10 +9,9 @@ export const useLogin = () => {
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       api.login(email, password),
 
-    onSuccess: (data) => {
-      const user = data.user;
+    onSuccess: ({ data }) => {
       const token = data.token;
-      setAuth(user, token); // update Zustand state
+      setAuth(token); // update Zustand state
     },
   });
 };

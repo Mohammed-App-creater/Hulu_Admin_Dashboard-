@@ -13,17 +13,17 @@ import type {
   UpdateUserForm,
 } from '../types';
 
+import { useNavigate } from 'react-router-dom';
+import { use } from 'react';
+
 // Query keys
 export const queryKeys = {
   users: (filters?: UserFilters, page?: number) => ['users', filters, page],
   user: (id: string) => ['user', id],
   jobs: (filters?: JobFilters, page?: number) => ['jobs', filters, page],
   job: (id: string) => ['job', id],
-  transactions: (filters?: TransactionFilters, page?: number) => [
-    'transactions',
-    filters,
-    page,
-  ],
+  wallet: () => ['wallet'],
+  transactions: () => ['transactions'],
   transaction: (id: string) => ['transaction', id],
   userAnalytics: (timeRange?: { start: string; end: string }) => [
     'userAnalytics',
@@ -46,10 +46,10 @@ export const queryKeys = {
 };
 
 // User hooks
-export const useUsers = (filters?: UserFilters, page = 1, limit = 10) => {
+export const useUsers = (filters?: UserFilters) => {
   return useQuery({
-    queryKey: queryKeys.users(filters, page),
-    queryFn: () => api.getUsers(filters, page, limit),
+    queryKey: queryKeys.users(filters),
+    queryFn: () => api.getUsers(filters),
   });
 };
 
@@ -61,11 +61,11 @@ export const useUser = (id: string) => {
   });
 };
 
-export const useUpdateUser = () => {
+// activate user
+export const useActivateUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateUserForm }) =>
-      api.updateUser(id, data),
+    mutationFn: ({ id }: { id: string }) => api.activateUser(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
@@ -73,10 +73,11 @@ export const useUpdateUser = () => {
   });
 };
 
-export const useApproveUser = () => {
+// deactivate user
+export const useDeactivateUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.approveUser(id),
+    mutationFn: ({ id }: { id: string }) => api.deactivateUser(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
@@ -84,23 +85,61 @@ export const useApproveUser = () => {
   });
 };
 
-export const useRejectUser = () => {
+// export const useApproveUser = () => {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: (id: string) => api.approveUser(id),
+//     onSuccess: () => {
+//       queryClient.invalidateQueries({ queryKey: ['users'] });
+//       queryClient.invalidateQueries({ queryKey: ['user'] });
+//     },
+//   });
+// };
+
+// export const useRejectUser = () => {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+//       api.rejectUser(id, reason),
+//     onSuccess: () => {
+//       queryClient.invalidateQueries({ queryKey: ['users'] });
+//       queryClient.invalidateQueries({ queryKey: ['user'] });
+//     },
+//   });
+// };
+
+export const useResetPassword = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      api.rejectUser(id, reason),
+    mutationFn: ({ newPassword, id }: { newPassword: string; id: string }) =>
+      api.resetPassword(newPassword, id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+    },
+  });
+};
+
+export const useForceLogout = () => {
+  const navigate = useNavigate();
+
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) => api.forceLogout(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      localStorage.removeItem('auth-storage');
+      navigate('/login', { replace: true });
     },
   });
 };
 
 // Job hooks
-export const useJobs = (filters?: JobFilters, page = 1, limit = 10) => {
+export const useJobs = (filters?: JobFilters) => {
   return useQuery({
-    queryKey: queryKeys.jobs(filters, page),
-    queryFn: () => api.getJobs(filters, page, limit),
+    queryKey: queryKeys.jobs(filters),
+    queryFn: () => api.getJobs(filters),
   });
 };
 
@@ -144,15 +183,18 @@ export const useDeleteJob = () => {
   });
 };
 
-// Transaction hooks
-export const useTransactions = (
-  filters?: TransactionFilters,
-  page = 1,
-  limit = 10
-) => {
+export const useTransactions = (filters?: any, page = 1, limit = 10) => {
   return useQuery({
-    queryKey: queryKeys.transactions(filters, page),
-    queryFn: () => api.getTransactions(filters, page, limit),
+    queryKey: queryKeys.wallet(),
+    queryFn: () => api.getTransactions(),
+  });
+};
+
+// Transaction hooks
+export const useWallet = () => {
+  return useQuery({
+    queryKey: queryKeys.wallet(),
+    queryFn: () => api.getWallet(),
   });
 };
 
@@ -184,18 +226,10 @@ export const useAdjustWalletBalance = () => {
 };
 
 // Analytics hooks
-function useAnalytics(
-  queryKey: QueryKey,
-  endpoint: string,
-  timeRange?: {
-    start: string;
-    end: string;
-  }
-) {
+function useAnalytics(queryKey: QueryKey, endpoint: string) {
   return useQuery({
     queryKey,
-    queryFn: () => api.fetchAnalytics(timeRange, endpoint),
-    enabled: !!timeRange, // only fetch if timeRange exists
+    queryFn: () => api.fetchAnalytics(endpoint),
   });
 }
 
@@ -206,8 +240,7 @@ export const useUserAnalytics = (timeRange?: {
 }) => {
   return useAnalytics(
     queryKeys.userAnalytics(timeRange),
-    import.meta.env.VITE_USER_ANALYTICS,
-    timeRange
+    '/api/analytics/users'
   );
 };
 
@@ -218,10 +251,10 @@ export const useActiveJobAnalytics = (timeRange?: {
 }) => {
   return useAnalytics(
     queryKeys.activeJobAnalytics(timeRange),
-    import.meta.env.VITE_ACTIVE_JOB_ANALYTICS,
-    timeRange
+    '/api/analytics/jobs'
   );
 };
+
 // wallet analytics
 export const useWalletAnalytics = (timeRange?: {
   start: string;
@@ -229,8 +262,7 @@ export const useWalletAnalytics = (timeRange?: {
 }) => {
   return useAnalytics(
     queryKeys.walletAnalytics(timeRange),
-    import.meta.env.VITE_WALLET_ANALYTICS,
-    timeRange
+    '/api/analytics/wallets'
   );
 };
 
@@ -241,8 +273,7 @@ export const useReferralAnalytics = (timeRange?: {
 }) => {
   return useAnalytics(
     queryKeys.referralAnalytics(timeRange),
-    import.meta.env.VITE_REFERRAL_ANALYTICS,
-    timeRange
+    '/api/analytics/referrals'
   );
 };
 

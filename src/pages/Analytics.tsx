@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import {
   useActiveJobAnalytics,
   useReferralAnalytics,
@@ -16,6 +15,7 @@ import {
 } from '../hooks/useApi';
 import StatCard from '@/components/statCard';
 import { title } from 'process';
+import { JobStats, UserStats, WalletStats } from '@/types';
 
 export function Analytics() {
   const {
@@ -38,6 +38,13 @@ export function Analytics() {
     isLoading: activeJobsLoading,
     error: activeJobsError,
   } = useActiveJobAnalytics();
+
+  console.log(
+    userAnalytics,
+    walletAnalytics,
+    referralAnalytics,
+    activeJobsAnalytics
+  );
 
   const loading =
     isLoading || walletLoading || referralLoading || activeJobsLoading;
@@ -98,46 +105,43 @@ export function Analytics() {
   }
 
   const analytics = {
-    overview: {
-      ...userAnalytics?.data.overview,
-      ...walletAnalytics?.data.overview,
-      ...activeJobsAnalytics?.data.overview,
-      ...referralAnalytics?.data.overview,
-    },
-    userStats: userAnalytics?.data.userStats,
-    walletStats: walletAnalytics?.data.walletStats,
-    jobStats: activeJobsAnalytics?.data.jobStats,
-    referralStats: referralAnalytics?.data.referralStats,
+    userStats: userAnalytics as UserStats,
+    walletStats: walletAnalytics as WalletStats,
+    jobStats: activeJobsAnalytics as JobStats,
+    referralStats: referralAnalytics,
   };
 
   const stats = [
     {
       title: 'Total Users',
-      value: (analytics?.overview.totalUsers ?? 0).toLocaleString(),
+      value:
+        (
+          analytics.userStats.WORKER + analytics.userStats.COMPANY
+        ).toLocaleString() || '0',
       subtitle: `+${
-        isLoading ? '--' : analytics?.userStats?.newUsers || '0'
+        isLoading ? '--' : analytics?.userStats?.WORKER
       } this month`,
       icon: Users,
     },
     {
       title: 'Active Jobs',
-      value: (analytics?.overview.activeJobs ?? 0).toLocaleString(),
+      value: (analytics.jobStats?.activeJobs ?? 0).toLocaleString(),
       subtitle: `+${
-        isLoading ? '--' : analytics?.jobStats?.jobsCompleted || '0'
+        isLoading ? '--' : analytics?.jobStats?.completedJobs
       } completed`,
       icon: MapPin,
     },
     {
       title: 'Total Wallets',
-      value: (analytics?.overview.totalWallets ?? 0).toLocaleString(),
+      value: (analytics.walletStats.totalBalance ?? 0).toLocaleString(),
       subtitle: `+${
-        isLoading ? '--' : analytics?.walletStats?.revenueGrowth || '0'
+        isLoading ? '--' : analytics?.walletStats?.totalBalance
       } this month`,
       icon: DollarSign,
     },
     {
       title: 'Total Referrals',
-      value: (analytics?.overview.totalReferrals ?? 0).toLocaleString(),
+      value: (analytics.referralStats ?? 0).toLocaleString(),
       subtitle: `+${
         isLoading ? '--' : analytics?.referralStats?.successfulReferrals || '0'
       } this month`,
@@ -204,24 +208,24 @@ export function Analytics() {
               </div>
             ) : (
               <div className="space-y-4">
-                {Object.entries(analytics?.userStats?.usersByRole || {}).map(
-                  ([role, count]) => (
-                    <div key={role} className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="capitalize">{role}s</span>
-                        <span className="font-medium">
-                          {count.toLocaleString()}
-                        </span>
-                      </div>
-                      <Progress
-                        value={
-                          (count / (analytics?.overview.totalUsers || 1)) * 100
-                        }
-                        className="h-2"
-                      />
-                    </div>
-                  )
-                )}
+                {/* {Object.entries(analytics?.userStats, || {}).map(
+                  ([role, count]) => ( */}
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="capitalize">
+                      {analytics.userStats.WORKER}s
+                    </span>
+                    <span className="font-medium">
+                      {/* {count.toLocaleString()} */}
+                    </span>
+                  </div>
+                  {/* <Progress
+                    value={(count / (analytics?.userStats.WORKER || 1)) * 100}
+                    className="h-2"
+                  /> */}
+                </div>
+                {/* )
+                )} */}
               </div>
             )}
           </CardContent>
@@ -244,19 +248,19 @@ export function Analytics() {
               </div>
             ) : (
               <div className="space-y-3">
-                {Object.entries(analytics?.jobStats?.jobsByCategory || {}).map(
-                  ([category, count]) => (
-                    <div
-                      key={category}
-                      className="flex justify-between items-center"
-                    >
-                      <span className="text-sm">{category}</span>
-                      <Badge variant="secondary">
-                        {count.toLocaleString()}
-                      </Badge>
-                    </div>
-                  )
-                )}
+                {/* {Object.entries(analytics?.jobStats?.jobsByCategory || {}).map(
+                  ([category, count]) => ( */}
+                <div
+                  // key={category}
+                  className="flex justify-between items-center"
+                >
+                  <span className="text-sm">{/* {category} */}</span>
+                  <Badge variant="secondary">
+                    {/* {count.toLocaleString()} */}
+                  </Badge>
+                </div>
+                {/* )
+                )} */}
               </div>
             )}
           </CardContent>
@@ -284,21 +288,21 @@ export function Analytics() {
                 <div className="flex justify-between">
                   <span className="text-sm">Total Referrals</span>
                   <span className="font-medium">
-                    {analytics.referralStats?.topReferrers.toLocaleString()}
+                    {/* {analytics.referralStats?.topReferrers.toLocaleString()} */}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm">Successful Referrals</span>
                   <span className="font-medium">
-                    {analytics?.referralStats?.successfulReferrals.toLocaleString()}
+                    {/* {analytics?.referralStats?.successfulReferrals.toLocaleString()} */}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm">Conversion Rate</span>
                   <span className="font-medium">
-                    {analytics?.referralStats?.referralConversionRate.toFixed(
+                    {/* {analytics?.referralStats?.referralConversionRate.toFixed(
                       1
-                    )}
+                    )} */}
                     %
                   </span>
                 </div>
@@ -306,7 +310,7 @@ export function Analytics() {
                   <span className="text-sm">Total Rewards Paid</span>
                   <span className="font-medium">
                     $
-                    {analytics?.referralStats?.totalReferralRewards.toLocaleString()}
+                    {/* {analytics?.referralStats?.totalReferralRewards.toLocaleString()} */}
                   </span>
                 </div>
               </div>
@@ -332,27 +336,27 @@ export function Analytics() {
             ) : (
               <div className="space-y-4">
                 <div className="flex justify-between">
-                  <span className="text-sm">Active Users</span>
+                  <span className="text-sm">Active Worker</span>
                   <span className="font-medium">
-                    {analytics?.userStats?.activeUsers.toLocaleString()}
+                    {analytics?.userStats?.WORKER.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm">Jobs Posted</span>
                   <span className="font-medium">
-                    {analytics?.jobStats?.jobsPosted.toLocaleString()}
+                    {analytics?.jobStats?.totalJobs.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-sm">Avg. Job Value</span>
+                  <span className="text-sm">Completed Job</span>
                   <span className="font-medium">
-                    ${analytics?.jobStats?.averageJobValue.toLocaleString()}
+                    ${analytics?.jobStats?.completedJobs.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-sm">Avg. Completion Time</span>
+                  <span className="text-sm">In-Progress Jobs</span>
                   <span className="font-medium">
-                    {analytics?.jobStats?.averageTimeToComplete.toFixed(1)} days
+                    {analytics?.jobStats?.inProgressJobs.toFixed(1)} days
                   </span>
                 </div>
               </div>
@@ -382,7 +386,7 @@ export function Analytics() {
               </div>
             ) : (
               <div className="space-y-3">
-                {analytics?.referralStats?.topReferrers
+                {/* {analytics?.referralStats?.topReferrers
                   .slice(0, 5)
                   .map((referrer, index) => (
                     <div
@@ -405,7 +409,7 @@ export function Analytics() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                  ))} */}
               </div>
             )}
           </CardContent>

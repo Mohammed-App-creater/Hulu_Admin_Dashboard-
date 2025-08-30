@@ -31,6 +31,7 @@ import { useDeleteJob } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type { Job } from '../types';
 import { toast } from 'sonner';
+import { JSX } from 'react';
 
 interface JobTableProps {
   jobs: Job[];
@@ -38,6 +39,13 @@ interface JobTableProps {
   selectedJobs: string[];
   onSelectJob: (jobId: string) => void;
   onSelectAll: (checked: boolean) => void;
+  JobModal: ({
+    title,
+    description,
+  }: {
+    title: string;
+    description: string;
+  }) => JSX.Element;
 }
 
 export function JobTable({
@@ -46,6 +54,7 @@ export function JobTable({
   selectedJobs,
   onSelectJob,
   onSelectAll,
+  JobModal,
 }: JobTableProps) {
   const { setSelectedJob } = useAdminStore();
   const deleteJob = useDeleteJob();
@@ -98,15 +107,12 @@ export function JobTable({
   const handleDelete = async (job: Job) => {
     try {
       await deleteJob.mutateAsync(job.id);
-      toast({
-        title: 'Job Deleted',
+      toast('Job Deleted', {
         description: `${job.title} has been deleted.`,
       });
     } catch (error) {
-      toast({
-        title: 'Error',
+      toast('Error', {
         description: 'Failed to delete job. Please try again.',
-        variant: 'destructive',
       });
     }
   };
@@ -271,8 +277,11 @@ export function JobTable({
                       View Details
                     </DropdownMenuItem>
                     <DropdownMenuItem>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit Job
+                      <Edit className="mr-2 h-4 w-4" />{' '}
+                      <JobModal
+                        title="Edit Job"
+                        description="Provide all required details to edit the job"
+                      />
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem

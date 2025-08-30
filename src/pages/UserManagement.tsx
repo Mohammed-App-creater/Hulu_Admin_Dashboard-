@@ -5,7 +5,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   Pagination,
@@ -21,8 +20,12 @@ import { UserTable } from '../components/UserTable';
 import { UserDetails } from '../components/UserDetails';
 import { useUsers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import type { UserFilters as UserFiltersType } from '../types';
-import { useState } from 'react';
+import type {
+  PaginatedResponse,
+  User,
+  UserFilters as UserFiltersType,
+} from '../types';
+import { useState, useEffect } from 'react';
 
 export function UserManagement() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,11 +33,19 @@ export function UserManagement() {
   const { selectedUser, setSelectedUser, userFilters, setUserFilters } =
     useAdminStore();
 
-  const {
-    data: usersData,
-    isLoading,
-    error,
-  } = useUsers(userFilters, currentPage, 10);
+  // Fetch users with current page
+  const { data, isLoading, error, refetch } = useUsers({
+    ...userFilters,
+    page: currentPage,
+    limit: 10,
+  });
+
+  const usersData = data as PaginatedResponse<User>;
+
+  // Reset selection if data changes
+  useEffect(() => {
+    setSelectedUsers([]);
+  }, [usersData]);
 
   const handleFiltersChange = (filters: UserFiltersType) => {
     setUserFilters(filters);
@@ -56,20 +67,20 @@ export function UserManagement() {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked && usersData?.data) {
-      setSelectedUsers(usersData.data.map((user) => user.id));
+      setSelectedUsers(usersData.data.items.map((user: User) => user.id));
     } else {
       setSelectedUsers([]);
     }
   };
 
   const handleBulkDelete = () => {
-    // Implement bulk delete functionality
     console.log('Bulk delete users:', selectedUsers);
     setSelectedUsers([]);
+    // Optionally refetch data after deletion
+    refetch();
   };
 
   const handleExport = () => {
-    // Implement export functionality
     console.log('Export users');
   };
 
@@ -95,6 +106,52 @@ export function UserManagement() {
       </div>
     );
   }
+
+  // Helper for rendering dynamic page numbers with ellipsis
+  const renderPageNumbers = () => {
+    const totalPages = usersData?.data.meta.total || 1;
+    const pages: (number | 'ellipsis')[] = [];
+
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      // Always show first, last, and 2 around current page
+      if (currentPage > 3) pages.push(1, 'ellipsis');
+      else for (let i = 1; i <= 3; i++) pages.push(i);
+
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+      for (let i = start; i <= end; i++) {
+        if (!pages.includes(i)) pages.push(i);
+      }
+
+      if (currentPage < totalPages - 2) pages.push('ellipsis', totalPages);
+      else
+        for (let i = totalPages - 2; i <= totalPages; i++)
+          if (!pages.includes(i)) pages.push(i);
+    }
+
+    return pages.map((page, idx) => {
+      if (page === 'ellipsis') {
+        return (
+          <PaginationItem key={`e-${idx}`}>
+            <PaginationEllipsis />
+          </PaginationItem>
+        );
+      }
+      return (
+        <PaginationItem key={page}>
+          <PaginationLink
+            onClick={() => setCurrentPage(page as number)}
+            isActive={currentPage === page}
+            className="cursor-pointer"
+          >
+            {page}
+          </PaginationLink>
+        </PaginationItem>
+      );
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -127,7 +184,6 @@ export function UserManagement() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Users ({usersData?.pagination.total || 0})</CardTitle>
               <CardDescription>
                 {selectedUsers.length > 0
                   ? `${selectedUsers.length} user${
@@ -150,16 +206,18 @@ export function UserManagement() {
             )}
           </div>
         </CardHeader>
+
         <CardContent>
           <UserTable
-            users={usersData?.data || []}
+            users={usersData?.data.items || []}
             isLoading={isLoading}
             selectedUsers={selectedUsers}
             onSelectUser={handleSelectUser}
             onSelectAll={handleSelectAll}
           />
         </CardContent>
-        {usersData?.pagination && usersData.pagination.totalPages > 1 && (
+
+        {usersData?.data.meta.total > 1 && (
           <CardContent className="pt-0">
             <Pagination>
               <PaginationContent>
@@ -174,42 +232,17 @@ export function UserManagement() {
                   />
                 </PaginationItem>
 
-                {Array.from(
-                  { length: Math.min(5, usersData.pagination.totalPages) },
-                  (_, i) => {
-                    const page = i + 1;
-                    return (
-                      <PaginationItem key={page}>
-                        <PaginationLink
-                          onClick={() => setCurrentPage(page)}
-                          isActive={currentPage === page}
-                          className="cursor-pointer"
-                        >
-                          {page}
-                        </PaginationLink>
-                      </PaginationItem>
-                    );
-                  }
-                )}
-
-                {usersData.pagination.totalPages > 5 && (
-                  <PaginationItem>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                )}
+                {renderPageNumbers()}
 
                 <PaginationItem>
                   <PaginationNext
                     onClick={() =>
                       setCurrentPage(
-                        Math.min(
-                          usersData.pagination.totalPages,
-                          currentPage + 1
-                        )
+                        Math.min(usersData.data.meta.total, currentPage + 1)
                       )
                     }
                     className={
-                      currentPage === usersData.pagination.totalPages
+                      currentPage === usersData.data.meta.total
                         ? 'pointer-events-none opacity-50'
                         : 'cursor-pointer'
                     }

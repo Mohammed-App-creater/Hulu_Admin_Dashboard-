@@ -23,6 +23,7 @@ import {
   useWalletAnalytics,
 } from '../hooks/useApi';
 import StatCard from '@/components/statCard';
+import { JobStats, UserStats, WalletStats } from '@/types';
 
 export function Dashboard() {
   const {
@@ -88,26 +89,43 @@ export function Dashboard() {
     );
   }
 
+  const analytics = {
+    userStats: userAnalytics as UserStats,
+    walletStats: walletAnalytics as WalletStats,
+    jobStats: activeJobsAnalytics as JobStats,
+    referralStats: referralAnalytics,
+  };
+
   const stats = [
     {
       title: 'Total Users',
-      value: userAnalytics?.data.overview.totalUsers.toLocaleString() || '0',
+      value:
+        (
+          analytics.userStats.WORKER + analytics.userStats.COMPANY
+        ).toLocaleString() || '0',
       description: '+12% from last month',
       icon: Users,
       trend: 'up',
     },
     {
       title: 'Wallets',
-      value:
-        walletAnalytics?.data.overview.totalWallets.toLocaleString() || '0',
+      value: analytics?.walletStats.totalBalance.toLocaleString() || '0',
       description: '+5% from last month',
       icon: DollarSign,
       trend: 'up',
     },
     {
+      title: 'Active Jobs',
+      value: (analytics.jobStats?.activeJobs ?? 0).toLocaleString(),
+      subtitle: `+${
+        isLoading ? '--' : analytics?.jobStats?.completedJobs
+      } completed`,
+      icon: MapPin,
+      trend: 'neutral',
+    },
+    {
       title: 'Referral',
-      value:
-        referralAnalytics?.data.overview.totalReferrals.toLocaleString() || '0',
+      value: analytics.referralStats.toLocaleString() || '0',
       description: '+10% from last month',
       icon: Users,
       trend: 'up',
@@ -126,16 +144,7 @@ export function Dashboard() {
     //   icon: Building2,
     //   trend: 'up',
     // },
-    {
-      title: 'Active Jobs',
-      value:
-        activeJobsAnalytics?.data.overview.activeJobs.toLocaleString() || '0',
-      description: `${
-        activeJobsAnalytics?.data.overview.completedJobs.toLocaleString() || '0'
-      } completed`,
-      icon: MapPin,
-      trend: 'neutral',
-    },
+
     // {
     //   title: 'Total Revenue',
     //   value:

@@ -40,14 +40,13 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    toast({
-      title: 'Copied',
+    toast('Copied', {
       description: `${label} copied to clipboard.`,
     });
   };
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  const getInitials = (email: string) => {
+    return `${email.charAt(0)}`.toUpperCase();
   };
 
   return (
@@ -55,9 +54,9 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
       <SheetContent className="w-[600px] sm:max-w-[600px] overflow-y-auto pb-10">
         <SheetHeader>
           <SheetTitle>User Details</SheetTitle>
-          <SheetDescription>
-            Comprehensive information about {user.firstName} {user.lastName}
-          </SheetDescription>
+          {/* <SheetDescription>
+            Comprehensive information about {user.firstname} {user.lastName}
+          </SheetDescription> */}
         </SheetHeader>
 
         <div className="space-y-6 mt-6">
@@ -66,15 +65,15 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
             <CardHeader>
               <div className="flex items-center gap-4">
                 <Avatar className="h-16 w-16">
-                  <AvatarImage src={user.profileImage || '/placeholder.svg'} />
+                  {/* <AvatarImage src={user.profileImage || '/placeholder.svg'} /> */}
                   <AvatarFallback className="text-lg">
-                    {getInitials(user.firstName, user.lastName)}
+                    {getInitials(user.email)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1">
-                  <CardTitle className="text-xl">
+                  {/* <CardTitle className="text-xl">
                     {user.firstName} {user.lastName}
-                  </CardTitle>
+                  </CardTitle> */}
                   <CardDescription className="flex items-center gap-2">
                     <Mail className="h-4 w-4" />
                     {user.email}
@@ -144,7 +143,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                 </div>
               </div>
 
-              {user.phone && (
+              {/* {user.phone && (
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">
                     Phone
@@ -162,9 +161,9 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     </Button>
                   </div>
                 </div>
-              )}
+              )} */}
 
-              {user.address && (
+              {/* {user.address && (
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">
                     Address
@@ -181,7 +180,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     </div>
                   </div>
                 </div>
-              )}
+              )} */}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -191,11 +190,11 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
                     <span>
-                      {format(new Date(user.dateJoined), 'MMM dd, yyyy')}
+                      {format(new Date(user.createdAt), 'MMM dd, yyyy')}
                     </span>
                   </div>
                 </div>
-                {user.lastLogin && (
+                {/* {user.lastLogin && (
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">
                       Last Login
@@ -207,7 +206,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                       </span>
                     </div>
                   </div>
-                )}
+                )} */}
               </div>
             </CardContent>
           </Card>
@@ -256,7 +255,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
           </Card>
 
           {/* Wallet Information */}
-          <Card>
+          {/* <Card>
             <CardHeader>
               <CardTitle>Wallet Information</CardTitle>
             </CardHeader>
@@ -320,7 +319,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
 
           {/* Action Buttons */}
           <div className="flex gap-2 pt-4">

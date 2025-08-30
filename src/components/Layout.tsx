@@ -184,14 +184,14 @@ export function Layout({ children }: LayoutProps) {
                         <Link to={item.url}>
                           <item.icon />
                           <span>{item.title}</span>
-                          {item.badge && (
+                          {/* {item.badge && (
                             <Badge
                               variant="secondary"
                               className="ml-auto text-xs"
                             >
                               {item.badge}
                             </Badge>
-                          )}
+                          )} */}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

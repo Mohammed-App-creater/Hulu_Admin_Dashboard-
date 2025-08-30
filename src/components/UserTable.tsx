@@ -191,9 +191,9 @@ export function UserTable({
     });
   };
 
-  // const getInitials = (firstName: string, lastName: string) => {
-  //   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  // };
+  const getInitials = (email: string) => {
+    return `${email.charAt(0)}`.toUpperCase();
+  };
 
   const forceLogout = (user: User) => {
     const res = forceLogoutMutation.mutateAsync({
@@ -317,10 +317,10 @@ export function UserTable({
                   <div className="flex items-center gap-3">
                     <Avatar>
                       {/* <AvatarImage
-                      src={user.profileImage || '/placeholder.svg'}
-                    /> */}
+                        src={user.profileImage || '/placeholder.svg'}
+                      /> */}
                       <AvatarFallback>
-                        {/* {getInitials(user.firstName, user.lastName)} */}
+                        {getInitials(user.email.charAt(0).toUpperCase())}
                       </AvatarFallback>
                     </Avatar>
                     <div>

@@ -6,6 +6,7 @@ import {
   CardDescription,
   CardHeader,
 } from '@/components/ui/card';
+
 import {
   Pagination,
   PaginationContent,
@@ -15,6 +16,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
+
 import { UserFilters } from '../components/UserFilters';
 import { UserTable } from '../components/UserTable';
 import { UserDetails } from '../components/UserDetails';

@@ -220,11 +220,11 @@ export function JobTable({
                   </div>
                 </div>
               </TableCell>
-              <TableCell>
+              {/* <TableCell>
                 <div className="font-medium">
                   {job.company?.companyName || 'Unknown'}
                 </div>
-              </TableCell>
+              </TableCell> */}
               <TableCell>{getStatusBadge(job.status)}</TableCell>
               <TableCell>{getSkillBadges(job.requiredSkills || [])}</TableCell>
               <TableCell>

@@ -1,20 +1,14 @@
-import login from '@/pages/login';
 import type {
-  User,
   Job,
-  Company,
-  Transaction,
-  Worker,
-  PaginatedResponse,
   ApiResponse,
   UserFilters,
   JobFilters,
-  TransactionFilters,
   CreateJobForm,
-  UpdateUserForm,
   CompanyFilters,
 } from '../types';
 import { getToken } from '@/lib/Token';
+
+const API_BASE = import.meta.env.VITE_API_URL;
 
 const token = getToken();
 
@@ -24,7 +18,7 @@ console.log('token access', token);
 export const api = {
   //  auth
   async login(email: string, password: string) {
-    const res = await fetch(`/api/auth/login`, {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -53,7 +47,7 @@ export const api = {
       }, {} as Record<string, string>)
     ).toString();
 
-    const res = await fetch(`/api/users?${query}`, {
+    const res = await fetch(`${API_BASE}/api/users?${query}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -74,7 +68,7 @@ export const api = {
     id: string // : Promise<ApiResponse<User>>
   ) {
     console.log('Fetching user by ID:', id);
-    const res = await fetch(`/api/users/${id}`, {
+    const res = await fetch(`${API_BASE}/api/users/${id}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -94,7 +88,7 @@ export const api = {
   async activateUser(
     id: string // : Promise<ApiResponse<User>>
   ) {
-    const res = await fetch(`/api/users/${id}/activate`, {
+    const res = await fetch(`${API_BASE}/api/users/${id}/activate`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -117,7 +111,7 @@ export const api = {
 
   // deactivate user
   async deactivateUser(id: string) {
-    const res = await fetch(`/api/users/${id}/deactivate`, {
+    const res = await fetch(`${API_BASE}/api/users/${id}/deactivate`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -183,7 +177,7 @@ export const api = {
     id: string
     // : Promise<ApiResponse<void>>
   ) {
-    const res = await fetch(`/api/users/${id}/reset-password`, {
+    const res = await fetch(`${API_BASE}/api/users/${id}/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -205,7 +199,7 @@ export const api = {
   },
 
   async forceLogout(id: string) {
-    const res = await fetch(`/api/users/${id}/force-logout`, {
+    const res = await fetch(`${API_BASE}/api/users/${id}/force-logout`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -229,7 +223,7 @@ export const api = {
   async getJobs(
     filters?: JobFilters // : Promise<PaginatedResponse<Job>>
   ) {
-    const res = await fetch(`/api/jobs?${filters}`, {
+    const res = await fetch(`${API_BASE}/api/jobs?${filters}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -247,7 +241,7 @@ export const api = {
   },
 
   async getJobById(id: string): Promise<ApiResponse<Job>> {
-    const res = await fetch(`/api/jobs/${id}`, {
+    const res = await fetch(`${API_BASE}/api/jobs/${id}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -268,7 +262,7 @@ export const api = {
   async createJob(
     data: CreateJobForm // : Promise<ApiResponse<Job>>
   ) {
-    const res = await fetch(`/api/jobs`, {
+    const res = await fetch(`${API_BASE}/api/jobs`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -290,7 +284,7 @@ export const api = {
     id: string,
     data: Partial<Job> // : Promise<ApiResponse<Job>>
   ) {
-    const res = await fetch(`/api/jobs/${id}`, {
+    const res = await fetch(`${API_BASE}/api/jobs/${id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -316,7 +310,7 @@ export const api = {
   async deleteJob(
     id: string // : Promise<ApiResponse<void>>
   ) {
-    const res = await fetch(`/api/jobs/${id}`, {
+    const res = await fetch(`${API_BASE}/api/jobs/${id}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -340,7 +334,7 @@ export const api = {
 
   // get wallet
   async getWallet() {
-    const res = await fetch(`/api/wallets`, {
+    const res = await fetch(`${API_BASE}/api/wallets`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -358,7 +352,7 @@ export const api = {
 
   // Transactions
   async getTransactions() {
-    const res = await fetch(`/api/wallets`, {
+    const res = await fetch(`${API_BASE}/api/wallets`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -401,7 +395,7 @@ export const api = {
   async fetchAnalytics(
     endpoint?: string // : Promise<ApiResponse<Analytics>>
   ) {
-    const res = await fetch(`${endpoint}`, {
+    const res = await fetch(`${API_BASE}${endpoint}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -419,7 +413,7 @@ export const api = {
   // Workers
   async getWorkers() // : Promise<PaginatedResponse<Worker>>
   {
-    const res = await fetch(`/api/workers`, {
+    const res = await fetch(`${API_BASE}/api/workers`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Barear ${token}`,
@@ -446,7 +440,7 @@ export const api = {
         ).toString()
       : '';
 
-    const res = await fetch(`/api/company${queryString}`, {
+    const res = await fetch(`${API_BASE}/api/company${queryString}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,

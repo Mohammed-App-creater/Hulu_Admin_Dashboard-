@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default ({ mode }) => {
-  // Load env variables based on the current mode (development, production, etc.)
   const env = loadEnv(mode, process.cwd(), 'VITE_');
 
   return defineConfig({

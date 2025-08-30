@@ -34,21 +34,21 @@ export type TransactionStatus =
 export interface User {
   id: string;
   email: string;
-  // firstName: string;
-  // lastName: string;
   role: UserRole;
   status: UserStatus;
   verification: VerificationStatus;
   referralCode: string;
   referredBy?: string;
   createdAt: string;
+  // firstName: string;
+  // lastName: string;
+
   // lastLogin?: string;
   // profileImage?: string;
   // phone?: string;
   // address?: Address;
   // wallet: Wallet;
 }
-
 export interface Address {
   street: string;
   city: string;
@@ -59,17 +59,30 @@ export interface Address {
 
 // Worker Management Types
 export interface Worker extends User {
-  role: 'worker';
-  skills: Skill[];
-  experience: Experience[];
-  certifications: Certification[];
-  portfolios: Portfolio[];
-  availability: Availability;
-  hourlyRate: number;
-  rating: number;
-  completedJobs: number;
-  bio?: string;
-  languages: string[];
+  professionalRole: string;
+  profilePhoto: string | null;
+  skills: string[];
+  workType: string[];
+  experience: string;
+  nationalIdUrl: string | null;
+  portfolio: string[];
+  availability: {
+    monday?: string;
+    tuesday?: string;
+    wednesday?: string;
+    thursday?: string;
+    friday?: string;
+    saturday?: string;
+    sunday?: string;
+    [key: string]: string | undefined;
+  };
+  badges: string[];
+  roleId: string | null;
+  categoryId: string | null;
+  category: string | null;
+  Role: string | null;
+  specialities: string[];
+  workTypes: string[];
 }
 
 export interface Skill {
@@ -124,24 +137,25 @@ export interface Availability {
 }
 
 // Company Management Types
-export interface Company extends User {
-  role: 'company';
-  companyName: string;
-  industry: string;
-  companySize: string;
-  website?: string;
-  description: string;
-  contactPerson: {
-    name: string;
-    email: string;
-    phone: string;
-    position: string;
-  };
+export type Company = {
+  id: string;
+  userId: string;
+  companyLogo: string;
+  businessLocation: string;
   verificationDocuments: VerificationDocument[];
-  postedJobs: number;
-  rating: number;
-  establishedYear: number;
-}
+  user: User;
+  jobs: Job[];
+};
+
+export type PaginatedCompanies = {
+  data: Company[];
+  pagination: {
+    total: number;
+    totalPages: number;
+    page: number;
+    limit: number;
+  };
+};
 
 export interface VerificationDocument {
   id: string;
@@ -439,6 +453,11 @@ export interface JobFilters {
   requiredSkills?: string[];
   companyId?: string;
   search?: string;
+}
+
+export interface CompanyFilters {
+  status?: 'ACTIVE' | 'INACTIVE';
+  verfication?: 'APPROVED' | 'PENDING';
 }
 
 export interface TransactionFilters {

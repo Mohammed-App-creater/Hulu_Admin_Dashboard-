@@ -19,7 +19,7 @@ import {
 import { JobTable } from '../components/JobTable';
 import { useDeleteJob, useJobs } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Dialog,
   DialogClose,
@@ -39,7 +39,18 @@ export function JobManagement() {
   const { jobFilters } = useAdminStore();
   const deleteJob = useDeleteJob();
 
+  // fetch all jobs (your API returns full data)
   const { data: jobsData, isLoading, error } = useJobs(jobFilters);
+
+  const jobs = jobsData ?? []; // assume it's just an array
+  const jobsPerPage = 5;
+  const totalPages = Math.ceil(jobs.length / jobsPerPage);
+
+  // slice jobs for current page
+  const paginatedJobs = useMemo(() => {
+    const start = (currentPage - 1) * jobsPerPage;
+    return jobs.slice(start, start + jobsPerPage);
+  }, [jobs, currentPage]);
 
   const handleSelectJob = (jobId: string) => {
     setSelectedJobs((prev) =>
@@ -50,8 +61,8 @@ export function JobManagement() {
   };
 
   const handleSelectAll = (checked: boolean) => {
-    if (checked && jobsData?.data) {
-      setSelectedJobs(jobsData.data.map((job: any) => job.id));
+    if (checked) {
+      setSelectedJobs(paginatedJobs.map((job: any) => job.id));
     } else {
       setSelectedJobs([]);
     }
@@ -94,48 +105,19 @@ export function JobManagement() {
           </DialogHeader>
           <form className="grid gap-4">
             <div className="grid gap-3">
-              <Label
-              // htmlFor="password"
-              >
-                title
-              </Label>
-              <Input
-                id="title"
-                name="title"
-                type="text"
-                // value={newPassword}
-                // onChange={(e) => setNewPassword(e.target.value)}
-              />
+              <Label>title</Label>
+              <Input id="title" name="title" type="text" />
             </div>
 
             <div className="grid gap-3">
-              <Label
-              // htmlFor="password"
-              >
-                description
-              </Label>
-              <Input
-                id="description"
-                name="description"
-                type="text"
-                // value={newPassword}
-                // onChange={(e) => setNewPassword(e.target.value)}
-              />
+              <Label>description</Label>
+              <Input id="description" name="description" type="text" />
             </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
               </DialogClose>
-              <Button
-                // onClick={(e) => {
-                //   e.preventDefault();
-                //   resetPassword(user, newPassword);
-                //   forceLogout(user);
-                // }}
-                type="submit"
-              >
-                Save changes
-              </Button>
+              <Button type="submit">Save changes</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -143,28 +125,28 @@ export function JobManagement() {
     );
   };
 
-  // if (error) {
-  //   return (
-  //     <div className="space-y-6">
-  //       <div>
-  //         <h1 className="text-3xl font-bold tracking-tight">Job Management</h1>
-  //         <p className="text-muted-foreground">
-  //           Manage job postings, applications, and job-related activities.
-  //         </p>
-  //       </div>
-  //       <Card>
-  //         <CardContent className="p-8 text-center">
-  //           <h3 className="text-lg font-semibold text-destructive">
-  //             Error Loading Jobs
-  //           </h3>
-  //           <p className="text-muted-foreground mt-2">
-  //             There was an error loading the job data. Please try again later.
-  //           </p>
-  //         </CardContent>
-  //       </Card>
-  //     </div>
-  //   );
-  // }
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Job Management</h1>
+          <p className="text-muted-foreground">
+            Manage job postings, applications, and job-related activities.
+          </p>
+        </div>
+        <Card>
+          <CardContent className="p-8 text-center">
+            <h3 className="text-lg font-semibold text-destructive">
+              Error Loading Jobs
+            </h3>
+            <p className="text-muted-foreground mt-2">
+              There was an error loading the job data. Please try again later.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -191,7 +173,7 @@ export function JobManagement() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Jobs ({jobsData?.pagination.total || 0})</CardTitle>
+              <CardTitle>Jobs ({jobs.length})</CardTitle>
               <CardDescription>
                 {selectedJobs.length > 0
                   ? `${selectedJobs.length} job${
@@ -216,7 +198,7 @@ export function JobManagement() {
         </CardHeader>
         <CardContent>
           <JobTable
-            jobs={jobsData?.data || []}
+            jobs={paginatedJobs}
             isLoading={isLoading}
             selectedJobs={selectedJobs}
             onSelectJob={handleSelectJob}
@@ -224,7 +206,7 @@ export function JobManagement() {
             JobModal={JobModal}
           />
         </CardContent>
-        {jobsData?.pagination && jobsData.pagination.totalPages > 1 && (
+        {totalPages > 1 && (
           <CardContent className="pt-0">
             <Pagination>
               <PaginationContent>
@@ -239,25 +221,22 @@ export function JobManagement() {
                   />
                 </PaginationItem>
 
-                {Array.from(
-                  { length: Math.min(5, jobsData.pagination.totalPages) },
-                  (_, i) => {
-                    const page = i + 1;
-                    return (
-                      <PaginationItem key={page}>
-                        <PaginationLink
-                          onClick={() => setCurrentPage(page)}
-                          isActive={currentPage === page}
-                          className="cursor-pointer"
-                        >
-                          {page}
-                        </PaginationLink>
-                      </PaginationItem>
-                    );
-                  }
-                )}
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  const page = i + 1;
+                  return (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        onClick={() => setCurrentPage(page)}
+                        isActive={currentPage === page}
+                        className="cursor-pointer"
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                })}
 
-                {jobsData.pagination.totalPages > 5 && (
+                {totalPages > 5 && (
                   <PaginationItem>
                     <PaginationEllipsis />
                   </PaginationItem>
@@ -266,15 +245,10 @@ export function JobManagement() {
                 <PaginationItem>
                   <PaginationNext
                     onClick={() =>
-                      setCurrentPage(
-                        Math.min(
-                          jobsData.pagination.totalPages,
-                          currentPage + 1
-                        )
-                      )
+                      setCurrentPage(Math.min(totalPages, currentPage + 1))
                     }
                     className={
-                      currentPage === jobsData.pagination.totalPages
+                      currentPage === totalPages
                         ? 'pointer-events-none opacity-50'
                         : 'cursor-pointer'
                     }

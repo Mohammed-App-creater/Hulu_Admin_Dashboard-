@@ -57,19 +57,25 @@ export function CompanyTable({
       .slice(0, 2);
   };
 
-  const getVerificationBadge = (verification: string) => {
+  const getVerificationBadge = (verification?: string) => {
+    if (!verification) return <Badge variant="secondary">N/A</Badge>;
+
     const variants = {
-      verified: 'default',
-      unverified: 'secondary',
-      pending: 'outline',
-      rejected: 'destructive',
+      VERIFIED: 'default',
+      UNVERIFIED: 'secondary',
+      PENDING: 'outline',
+      REJECTED: 'destructive',
     } as const;
 
     return (
       <Badge
-        variant={variants[verification as keyof typeof variants] || 'secondary'}
+        variant={
+          variants[verification.toUpperCase() as keyof typeof variants] ||
+          'secondary'
+        }
       >
-        {verification.charAt(0).toUpperCase() + verification.slice(1)}
+        {verification.charAt(0).toUpperCase() +
+          verification.slice(1).toLowerCase()}
       </Badge>
     );
   };
@@ -160,8 +166,8 @@ export function CompanyTable({
             <TableHead>Industry</TableHead>
             <TableHead>Verification</TableHead>
             <TableHead>Posted Jobs</TableHead>
-            <TableHead>Rating</TableHead>
-            <TableHead>Wallet Balance</TableHead>
+            {/* <TableHead>Rating</TableHead>
+            <TableHead>Wallet Balance</TableHead> */}
             <TableHead>Date Joined</TableHead>
             <TableHead className="w-12"></TableHead>
           </TableRow>
@@ -171,7 +177,7 @@ export function CompanyTable({
             <TableRow
               key={company.id}
               className="cursor-pointer"
-              onClick={() => setSelectedUser(company)}
+              onClick={() => setSelectedUser(company.user)}
             >
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <Checkbox
@@ -182,45 +188,51 @@ export function CompanyTable({
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar className="rounded-lg">
-                    <AvatarImage src="/placeholder.svg" />
+                    <AvatarImage
+                      src={company.companyLogo || '/placeholder.svg'}
+                    />
                     <AvatarFallback className="rounded-lg">
-                      {getInitials(company.companyName || '')}
+                      {getInitials(company.user.email || '')}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <div className="font-medium">{company.companyName}</div>
+                    <div className="font-medium">{company.user.email}</div>
                     <div className="text-sm text-muted-foreground flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
-                      {company.address?.city}, {company.address?.country}
+                      {company.businessLocation || 'N/A'}
                     </div>
                   </div>
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="outline">{company.industry || 'N/A'}</Badge>
+                <Badge variant="outline">
+                  {company.businessLocation || 'N/A'}
+                </Badge>
               </TableCell>
               <TableCell>
-                {getVerificationBadge(company.verification)}
+                {getVerificationBadge(company.user.verification)}
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-1">
                   <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <span>{company.postedJobs || 0}</span>
+                  <span>{company.jobs.length}</span>
                 </div>
               </TableCell>
-              <TableCell>
+              {/* <TableCell>
                 <div className="flex items-center gap-1">
-                  <span>{(company.rating || 0).toFixed(1)}</span>
+                  <span>{(company.user?.rating ?? 0).toFixed(1)}</span>
                   <span className="text-muted-foreground">★</span>
                 </div>
-              </TableCell>
-              <TableCell>
+              </TableCell> */}
+              {/* <TableCell>
                 <div className="font-medium">
-                  ${company.wallet.balance.toLocaleString()}
+                  ${company.user?.wallet?.balance?.toLocaleString() ?? 0}
                 </div>
-              </TableCell>
+              </TableCell> */}
               <TableCell>
-                {format(new Date(company.dateJoined), 'MMM dd, yyyy')}
+                {company.user?.createdAt
+                  ? format(new Date(company.user.createdAt), 'MMM dd, yyyy')
+                  : 'N/A'}
               </TableCell>
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <DropdownMenu>
@@ -231,7 +243,9 @@ export function CompanyTable({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => setSelectedUser(company)}>
+                    <DropdownMenuItem
+                      onClick={() => setSelectedUser(company.user)}
+                    >
                       <Eye className="mr-2 h-4 w-4" />
                       View Details
                     </DropdownMenuItem>

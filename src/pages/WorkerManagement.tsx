@@ -21,13 +21,23 @@ import { UserDetails } from '../components/UserDetails';
 import { useWorkers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
+import { Worker } from '@/types';
 
 export function WorkerManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedWorkers, setSelectedWorkers] = useState<string[]>([]);
   const { selectedUser, setSelectedUser } = useAdminStore();
 
-  const { data: workersData, isLoading, error } = useWorkers(currentPage, 10);
+  const { data: workersData, isLoading, error } = useWorkers();
+  const allWorkers = workersData?.data || [];
+
+  const pageSize = 10; // Number of workers per page
+  const totalPages = Math.ceil(allWorkers.length / pageSize);
+
+  const paginatedWorkers = allWorkers.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const handleSelectWorker = (workerId: string) => {
     setSelectedWorkers((prev) =>
@@ -38,8 +48,8 @@ export function WorkerManagement() {
   };
 
   const handleSelectAll = (checked: boolean) => {
-    if (checked && workersData?.data) {
-      setSelectedWorkers(workersData.data.map((worker) => worker.id));
+    if (checked) {
+      setSelectedWorkers(paginatedWorkers.map((worker: Worker) => worker.id));
     } else {
       setSelectedWorkers([]);
     }
@@ -53,6 +63,13 @@ export function WorkerManagement() {
   const handleExport = () => {
     console.log('Export workers');
   };
+
+  const visiblePages = 5;
+  let startPage = Math.max(currentPage - Math.floor(visiblePages / 2), 1);
+  let endPage = Math.min(startPage + visiblePages - 1, totalPages);
+  if (endPage - startPage + 1 < visiblePages) {
+    startPage = Math.max(endPage - visiblePages + 1, 1);
+  }
 
   if (error) {
     return (
@@ -107,9 +124,7 @@ export function WorkerManagement() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>
-                Workers ({workersData?.pagination.total || 0})
-              </CardTitle>
+              <CardTitle>Workers ({allWorkers.length})</CardTitle>
               <CardDescription>
                 {selectedWorkers.length > 0
                   ? `${selectedWorkers.length} worker${
@@ -132,16 +147,19 @@ export function WorkerManagement() {
             )}
           </div>
         </CardHeader>
+
         <CardContent>
           <WorkerTable
-            workers={workersData?.data || []}
+            workers={paginatedWorkers}
             isLoading={isLoading}
             selectedWorkers={selectedWorkers}
             onSelectWorker={handleSelectWorker}
             onSelectAll={handleSelectAll}
           />
         </CardContent>
-        {workersData?.pagination && workersData.pagination.totalPages > 1 && (
+
+        {/* Pagination */}
+        {totalPages > 1 && (
           <CardContent className="pt-0">
             <Pagination>
               <PaginationContent>
@@ -149,32 +167,33 @@ export function WorkerManagement() {
                   <PaginationPrevious
                     onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                     className={
-                      currentPage === 1
-                        ? 'pointer-events-none opacity-50'
-                        : 'cursor-pointer'
+                      currentPage === 1 ? 'pointer-events-none opacity-50' : ''
                     }
                   />
                 </PaginationItem>
 
-                {Array.from(
-                  { length: Math.min(5, workersData.pagination.totalPages) },
-                  (_, i) => {
-                    const page = i + 1;
-                    return (
-                      <PaginationItem key={page}>
-                        <PaginationLink
-                          onClick={() => setCurrentPage(page)}
-                          isActive={currentPage === page}
-                          className="cursor-pointer"
-                        >
-                          {page}
-                        </PaginationLink>
-                      </PaginationItem>
-                    );
-                  }
+                {startPage > 1 && (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
                 )}
 
-                {workersData.pagination.totalPages > 5 && (
+                {Array.from({ length: endPage - startPage + 1 }, (_, i) => {
+                  const page = startPage + i;
+                  return (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        onClick={() => setCurrentPage(page)}
+                        isActive={currentPage === page}
+                        className="cursor-pointer"
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                })}
+
+                {endPage < totalPages && (
                   <PaginationItem>
                     <PaginationEllipsis />
                   </PaginationItem>
@@ -183,17 +202,12 @@ export function WorkerManagement() {
                 <PaginationItem>
                   <PaginationNext
                     onClick={() =>
-                      setCurrentPage(
-                        Math.min(
-                          workersData.pagination.totalPages,
-                          currentPage + 1
-                        )
-                      )
+                      setCurrentPage(Math.min(totalPages, currentPage + 1))
                     }
                     className={
-                      currentPage === workersData.pagination.totalPages
+                      currentPage === totalPages
                         ? 'pointer-events-none opacity-50'
-                        : 'cursor-pointer'
+                        : ''
                     }
                   />
                 </PaginationItem>

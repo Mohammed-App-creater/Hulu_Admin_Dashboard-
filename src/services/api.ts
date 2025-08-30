@@ -12,6 +12,7 @@ import type {
   TransactionFilters,
   CreateJobForm,
   UpdateUserForm,
+  CompanyFilters,
 } from '../types';
 import { getToken } from '@/lib/Token';
 
@@ -416,44 +417,49 @@ export const api = {
   },
 
   // Workers
-  async getWorkers(
-    page = 1,
-    limit = 10 // : Promise<PaginatedResponse<Worker>>
-  ) {
-    // await delay(500);
-    // const workers = generateMockUsers().filter(
-    //   (u) => u.role === 'worker'
-    // ) as Worker[];
-    // return {
-    //   data: workers,
-    //   pagination: {
-    //     page,
-    //     limit,
-    //     total: workers.length,
-    //     totalPages: Math.ceil(workers.length / limit),
-    //   },
-    //   success: true,
-    // };
+  async getWorkers() // : Promise<PaginatedResponse<Worker>>
+  {
+    const res = await fetch(`/api/workers`, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Barear ${token}`,
+      },
+    });
+    if (!res.ok) {
+      const errorData = await res.json();
+      console.log('Error fetching analytics:', errorData);
+      throw new Error(errorData.message || 'Failed to fetch analytics');
+    }
+    const data = await res.json();
+    return data;
   },
 
   // Companies
-  async getCompanies(
-    page = 1,
-    limit = 10 // : Promise<PaginatedResponse<Company>>
-  ) {
-    // await delay(500);
-    // const companies = generateMockUsers().filter(
-    //   (u) => u.role === 'company'
-    // ) as Company[];
-    // return {
-    //   data: companies,
-    //   pagination: {
-    //     page,
-    //     limit,
-    //     total: companies.length,
-    //     totalPages: Math.ceil(companies.length / limit),
-    //   },
-    //   success: true,
-    // };
+  async getCompanies(params?: { filters?: CompanyFilters }) {
+    const queryString = params?.filters
+      ? '?' +
+        new URLSearchParams(
+          Object.entries(params.filters).reduce((acc, [key, value]) => {
+            if (value !== undefined && value !== null) acc[key] = String(value);
+            return acc;
+          }, {} as Record<string, string>)
+        ).toString()
+      : '';
+
+    const res = await fetch(`/api/company${queryString}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      console.log('Error fetching companies:', errorData);
+      throw new Error(errorData.message || 'Failed to fetch companies');
+    }
+
+    const data = await res.json();
+    return data;
   },
 };

@@ -21,17 +21,27 @@ import { UserDetails } from '../components/UserDetails';
 import { useCompanies } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
+import { Company, CompanyFilters } from '@/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export function CompanyManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
+  const [filters, setFilters] = useState<CompanyFilters>({});
   const { selectedUser, setSelectedUser } = useAdminStore();
 
-  const {
-    data: companiesData,
-    isLoading,
-    error,
-  } = useCompanies(currentPage, 10);
+  const { data, isLoading, error } = useCompanies({ filters });
+
+  const companiesData = data as Company[];
+
+  const LIMIT = 10;
+  const totalPages = Math.ceil((companiesData?.length || 0) / LIMIT);
 
   const handleSelectCompany = (companyId: string) => {
     setSelectedCompanies((prev) =>
@@ -42,8 +52,8 @@ export function CompanyManagement() {
   };
 
   const handleSelectAll = (checked: boolean) => {
-    if (checked && companiesData?.data) {
-      setSelectedCompanies(companiesData.data.map((company) => company.id));
+    if (checked && companiesData) {
+      setSelectedCompanies(companiesData.map((company) => company.id));
     } else {
       setSelectedCompanies([]);
     }
@@ -58,31 +68,16 @@ export function CompanyManagement() {
     console.log('Export companies');
   };
 
-  if (error) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Company Management
-          </h1>
-          <p className="text-muted-foreground">
-            Manage company profiles, verification documents, and company-related
-            activities.
-          </p>
-        </div>
-        <Card>
-          <CardContent className="p-8 text-center">
-            <h3 className="text-lg font-semibold text-destructive">
-              Error Loading Companies
-            </h3>
-            <p className="text-muted-foreground mt-2">
-              There was an error loading the company data. Please try again
-              later.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
+  const paginatedCompanies = companiesData?.slice(
+    (currentPage - 1) * LIMIT,
+    currentPage * LIMIT
+  );
+
+  const visiblePages = 5;
+  let startPage = Math.max(currentPage - Math.floor(visiblePages / 2), 1);
+  let endPage = Math.min(startPage + visiblePages - 1, totalPages);
+  if (endPage - startPage + 1 < visiblePages) {
+    startPage = Math.max(endPage - visiblePages + 1, 1);
   }
 
   return (
@@ -98,6 +93,44 @@ export function CompanyManagement() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Select
+            value={filters.status || ''}
+            onValueChange={(value) =>
+              setFilters((prev) => ({
+                ...prev,
+                status: value as 'ACTIVE' | 'INACTIVE' | undefined,
+                verification: prev.verfication, // or update similarly
+              }))
+            }
+          >
+            <SelectTrigger className="w-36">
+              <SelectValue placeholder="Filter by Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="INACTIVE">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={filters.verfication || ''}
+            onValueChange={(value) =>
+              setFilters((prev) => ({
+                ...prev,
+                verification: value || undefined,
+              }))
+            }
+          >
+            <SelectTrigger className="w-36">
+              <SelectValue placeholder="Filter by Verification" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="PENDING">Pending</SelectItem>
+              <SelectItem value="APPROVED">Approved</SelectItem>
+              <SelectItem value="REJECTED">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+
           <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
@@ -113,9 +146,7 @@ export function CompanyManagement() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>
-                Companies ({companiesData?.pagination.total || 0})
-              </CardTitle>
+              <CardTitle>Companies ({companiesData?.length || 0})</CardTitle>
               <CardDescription>
                 {selectedCompanies.length > 0
                   ? `${selectedCompanies.length} compan${
@@ -138,80 +169,74 @@ export function CompanyManagement() {
             )}
           </div>
         </CardHeader>
+
         <CardContent>
           <CompanyTable
-            companies={companiesData?.data || []}
+            companies={paginatedCompanies}
             isLoading={isLoading}
             selectedCompanies={selectedCompanies}
             onSelectCompany={handleSelectCompany}
             onSelectAll={handleSelectAll}
           />
         </CardContent>
-        {companiesData?.pagination &&
-          companiesData.pagination.totalPages > 1 && (
-            <CardContent className="pt-0">
-              <Pagination>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      onClick={() =>
-                        setCurrentPage(Math.max(1, currentPage - 1))
-                      }
-                      className={
-                        currentPage === 1
-                          ? 'pointer-events-none opacity-50'
-                          : 'cursor-pointer'
-                      }
-                    />
-                  </PaginationItem>
 
-                  {Array.from(
-                    {
-                      length: Math.min(5, companiesData.pagination.totalPages),
-                    },
-                    (_, i) => {
-                      const page = i + 1;
-                      return (
-                        <PaginationItem key={page}>
-                          <PaginationLink
-                            onClick={() => setCurrentPage(page)}
-                            isActive={currentPage === page}
-                            className="cursor-pointer"
-                          >
-                            {page}
-                          </PaginationLink>
-                        </PaginationItem>
-                      );
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <CardContent className="pt-0">
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                    className={
+                      currentPage === 1 ? 'pointer-events-none opacity-50' : ''
                     }
-                  )}
+                  />
+                </PaginationItem>
 
-                  {companiesData.pagination.totalPages > 5 && (
-                    <PaginationItem>
-                      <PaginationEllipsis />
-                    </PaginationItem>
-                  )}
-
+                {startPage > 1 && (
                   <PaginationItem>
-                    <PaginationNext
-                      onClick={() =>
-                        setCurrentPage(
-                          Math.min(
-                            companiesData.pagination.totalPages,
-                            currentPage + 1
-                          )
-                        )
-                      }
-                      className={
-                        currentPage === companiesData.pagination.totalPages
-                          ? 'pointer-events-none opacity-50'
-                          : 'cursor-pointer'
-                      }
-                    />
+                    <PaginationEllipsis />
                   </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            </CardContent>
-          )}
+                )}
+
+                {Array.from({ length: endPage - startPage + 1 }, (_, i) => {
+                  const page = startPage + i;
+                  return (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        onClick={() => setCurrentPage(page)}
+                        isActive={currentPage === page}
+                        className="cursor-pointer"
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                })}
+
+                {endPage < totalPages && (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                )}
+
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() =>
+                      setCurrentPage(Math.min(totalPages, currentPage + 1))
+                    }
+                    className={
+                      currentPage === totalPages
+                        ? 'pointer-events-none opacity-50'
+                        : ''
+                    }
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </CardContent>
+        )}
       </Card>
 
       <UserDetails

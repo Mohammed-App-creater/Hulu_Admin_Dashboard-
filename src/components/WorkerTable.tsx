@@ -4,7 +4,6 @@ import {
   Edit,
   CheckCircle,
   XCircle,
-  Star,
   Briefcase,
 } from 'lucide-react';
 import {
@@ -15,7 +14,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -48,17 +46,13 @@ export function WorkerTable({
 }: WorkerTableProps) {
   const { setSelectedUser } = useAdminStore();
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  };
-
-  const getSkillBadges = (skills: any[]) => {
+  const getSkillBadges = (skills: string[]) => {
     const topSkills = skills.slice(0, 3);
     return (
       <div className="flex flex-wrap gap-1">
         {topSkills.map((skill, index) => (
           <Badge key={index} variant="secondary" className="text-xs">
-            {skill.name}
+            {skill}
           </Badge>
         ))}
         {skills.length > 3 && (
@@ -70,83 +64,10 @@ export function WorkerTable({
     );
   };
 
-  const getRatingStars = (rating: number) => {
-    return (
-      <div className="flex items-center gap-1">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star
-            key={i}
-            className={`h-3 w-3 ${
-              i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
-            }`}
-          />
-        ))}
-        <span className="text-sm text-muted-foreground ml-1">
-          ({rating.toFixed(1)})
-        </span>
-      </div>
-    );
-  };
-
   if (isLoading) {
     return (
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12">
-                <Checkbox />
-              </TableHead>
-              <TableHead>Worker</TableHead>
-              <TableHead>Skills</TableHead>
-              <TableHead>Experience</TableHead>
-              <TableHead>Rating</TableHead>
-              <TableHead>Availability</TableHead>
-              <TableHead>Hourly Rate</TableHead>
-              <TableHead>Wallet Balance</TableHead>
-              <TableHead className="w-12"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <TableRow key={i}>
-                <TableCell>
-                  <Checkbox disabled />
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-muted animate-pulse" />
-                    <div className="space-y-1">
-                      <div className="h-4 w-32 bg-muted animate-pulse rounded" />
-                      <div className="h-3 w-48 bg-muted animate-pulse rounded" />
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="h-6 w-32 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-4 w-16 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-4 w-24 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-6 w-20 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-4 w-16 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-4 w-20 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-8 w-8 bg-muted animate-pulse rounded" />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className="rounded-md border p-4 text-center">
+        Loading workers...
       </div>
     );
   }
@@ -171,12 +92,11 @@ export function WorkerTable({
               />
             </TableHead>
             <TableHead>Worker</TableHead>
+            <TableHead>Professional Role</TableHead>
             <TableHead>Skills</TableHead>
             <TableHead>Experience</TableHead>
-            <TableHead>Rating</TableHead>
             <TableHead>Availability</TableHead>
-            <TableHead>Hourly Rate</TableHead>
-            <TableHead>Wallet Balance</TableHead>
+            <TableHead>National ID</TableHead>
             <TableHead className="w-12"></TableHead>
           </TableRow>
         </TableHeader>
@@ -187,59 +107,75 @@ export function WorkerTable({
               className="cursor-pointer"
               onClick={() => setSelectedUser(worker)}
             >
+              {/* selection checkbox */}
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <Checkbox
                   checked={selectedWorkers.includes(worker.id)}
                   onCheckedChange={() => onSelectWorker(worker.id)}
                 />
               </TableCell>
+
+              {/* avatar + email */}
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar>
-                    <AvatarImage
-                      src={worker.profileImage || '/placeholder.svg'}
-                    />
-                    <AvatarFallback>
-                      {getInitials(worker.firstName, worker.lastName)}
-                    </AvatarFallback>
+                    <AvatarImage src={worker.profilePhoto || ''} />
+                    <AvatarFallback></AvatarFallback>
                   </Avatar>
                   <div>
-                    <div className="font-medium">
-                      {worker.firstName} {worker.lastName}
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {worker.email}
-                    </div>
+                    <div className="font-medium">{worker.email}</div>
                   </div>
                 </div>
               </TableCell>
-              <TableCell>{getSkillBadges(worker.skills || [])}</TableCell>
+
+              {/* role */}
+              <TableCell>{worker.professionalRole}</TableCell>
+
+              {/* skills */}
+              <TableCell>{getSkillBadges(worker.skills)}</TableCell>
+
+              {/* experience */}
               <TableCell>
                 <div className="flex items-center gap-1">
                   <Briefcase className="h-4 w-4 text-muted-foreground" />
-                  <span>{worker.experience?.length || 0} roles</span>
+                  <span>{worker.experience}</span>
                 </div>
               </TableCell>
-              <TableCell>{getRatingStars(worker.rating || 0)}</TableCell>
+
+              {/* availability */}
               <TableCell>
-                <Badge
-                  variant={
-                    worker.availability?.isAvailable ? 'default' : 'secondary'
-                  }
-                >
-                  {worker.availability?.isAvailable
-                    ? 'Available'
-                    : 'Unavailable'}
-                </Badge>
+                {worker.availability &&
+                Object.keys(worker.availability).length > 0 ? (
+                  <div className="flex flex-col space-y-1">
+                    {Object.entries(worker.availability).map(([day, time]) => (
+                      <span key={day} className="text-xs">
+                        <strong className="capitalize">{day}:</strong> {time}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground">Unavailable</span>
+                )}
               </TableCell>
+
+              {/* national id */}
               <TableCell>
-                <div className="font-medium">${worker.hourlyRate || 0}/hr</div>
+                {worker.nationalIdUrl ? (
+                  <a
+                    href={worker.nationalIdUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    View
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">N/A</span>
+                )}
               </TableCell>
-              <TableCell>
-                <div className="font-medium">
-                  ${worker.wallet.balance.toLocaleString()}
-                </div>
-              </TableCell>
+
+              {/* actions */}
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

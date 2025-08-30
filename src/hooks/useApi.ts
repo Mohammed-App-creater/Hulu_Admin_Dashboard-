@@ -11,6 +11,7 @@ import type {
   TransactionFilters,
   CreateJobForm,
   UpdateUserForm,
+  CompanyFilters,
 } from '../types';
 
 import { useNavigate } from 'react-router-dom';
@@ -42,7 +43,7 @@ export const queryKeys = {
     timeRange,
   ],
   workers: (page?: number) => ['workers', page],
-  companies: (page?: number) => ['companies', page],
+  companies: (filters?: CompanyFilters) => ['companies', filters],
 };
 
 // User hooks
@@ -278,17 +279,17 @@ export const useReferralAnalytics = (timeRange?: {
 };
 
 // Worker hooks
-export const useWorkers = (page = 1, limit = 10) => {
+export const useWorkers = () => {
   return useQuery({
-    queryKey: queryKeys.workers(page),
-    queryFn: () => api.getWorkers(page, limit),
+    queryKey: queryKeys.workers(),
+    queryFn: () => api.getWorkers(),
   });
 };
 
 // Company hooks
-export const useCompanies = (page = 1, limit = 10) => {
+export const useCompanies = (params?: { filters?: CompanyFilters }) => {
   return useQuery({
-    queryKey: queryKeys.companies(page),
-    queryFn: () => api.getCompanies(page, limit),
+    queryKey: queryKeys.companies(),
+    queryFn: () => api.getCompanies(params),
   });
 };

@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useDeleteJob } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import type { Job } from '../types';
+import type { Job, Skill } from '../types';
 import { toast } from 'sonner';
 import { JSX } from 'react';
 
@@ -60,14 +60,6 @@ export function JobTable({
   const deleteJob = useDeleteJob();
 
   const getStatusBadge = (status: string) => {
-    const variants = {
-      draft: 'secondary',
-      active: 'default',
-      paused: 'outline',
-      completed: 'default',
-      cancelled: 'destructive',
-    } as const;
-
     const colors = {
       draft: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
       active:
@@ -86,7 +78,7 @@ export function JobTable({
     );
   };
 
-  const getSkillBadges = (skills: any[]) => {
+  const getSkillBadges = (skills: Skill[]) => {
     const topSkills = skills.slice(0, 2);
     return (
       <div className="flex flex-wrap gap-1">
@@ -110,7 +102,7 @@ export function JobTable({
       toast('Job Deleted', {
         description: `${job.title} has been deleted.`,
       });
-    } catch (error) {
+    } catch {
       toast('Error', {
         description: 'Failed to delete job. Please try again.',
       });
@@ -131,7 +123,7 @@ export function JobTable({
               <TableHead>Status</TableHead>
               <TableHead>Skills Required</TableHead>
               <TableHead>Location</TableHead>
-              <TableHead>Pay Rate</TableHead>
+              <TableHead>Salary Range</TableHead>
               <TableHead>Applications</TableHead>
               <TableHead>Posted Date</TableHead>
               <TableHead className="w-12"></TableHead>
@@ -162,13 +154,10 @@ export function JobTable({
                   <div className="h-4 w-20 bg-muted animate-pulse rounded" />
                 </TableCell>
                 <TableCell>
-                  <div className="h-4 w-16 bg-muted animate-pulse rounded" />
+                  <div className="h-4 w-24 bg-muted animate-pulse rounded" />
                 </TableCell>
                 <TableCell>
                   <div className="h-4 w-12 bg-muted animate-pulse rounded" />
-                </TableCell>
-                <TableCell>
-                  <div className="h-4 w-24 bg-muted animate-pulse rounded" />
                 </TableCell>
                 <TableCell>
                   <div className="h-8 w-8 bg-muted animate-pulse rounded" />
@@ -204,7 +193,7 @@ export function JobTable({
             <TableHead>Status</TableHead>
             <TableHead>Skills Required</TableHead>
             <TableHead>Location</TableHead>
-            <TableHead>Pay Rate</TableHead>
+            <TableHead>Salary Range</TableHead>
             <TableHead>Applications</TableHead>
             <TableHead>Posted Date</TableHead>
             <TableHead className="w-12"></TableHead>
@@ -241,17 +230,25 @@ export function JobTable({
               <TableCell>
                 <div className="flex items-center gap-1">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span className="capitalize">{job.location.type}</span>
+                  {/* <span>
+                    {[
+                      job.location.address?.country,
+                      job.location.address?.city,
+                      job.location.address?.state,
+                      job.location.address?.zipCode,
+                      job.location.address?.country,
+                    ]
+                      .filter(Boolean) // removes undefined or null
+                      .join(', ')}
+                  </span> */}
                 </div>
               </TableCell>
+
               <TableCell>
                 <div className="flex items-center gap-1">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <span>
-                    {job.payRate.type === 'hourly'
-                      ? `$${job.payRate.amount}/hr`
-                      : `$${job.payRate.amount}`}
-                  </span>
+                  <span>Currency :- {job.payRate.currency}</span>
+                  <span>${job.payRate.amount} </span>
                 </div>
               </TableCell>
               <TableCell>
@@ -277,7 +274,7 @@ export function JobTable({
                       View Details
                     </DropdownMenuItem>
                     <DropdownMenuItem>
-                      <Edit className="mr-2 h-4 w-4" />{' '}
+                      <Edit className="mr-2 h-4 w-4" />
                       <JobModal
                         title="Edit Job"
                         description="Provide all required details to edit the job"

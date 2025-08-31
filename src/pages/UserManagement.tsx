@@ -169,10 +169,10 @@ export function UserManagement() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button>
+          {/* <Button>
             <Plus className="h-4 w-4 mr-2" />
             Add User
-          </Button>
+          </Button> */}
         </div>
       </div>
 

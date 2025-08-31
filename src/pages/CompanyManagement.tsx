@@ -29,12 +29,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import CompanyRegisterModal from '@/components/modal/companyModal';
 
 export function CompanyManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [filters, setFilters] = useState<CompanyFilters>({});
   const { selectedUser, setSelectedUser } = useAdminStore();
+  const [visible, setVisible] = useState(false);
 
   const { data, isLoading, error } = useCompanies({ filters });
 
@@ -79,6 +81,16 @@ export function CompanyManagement() {
   if (endPage - startPage + 1 < visiblePages) {
     startPage = Math.max(endPage - visiblePages + 1, 1);
   }
+
+  // onClose
+  const handleCloseModal = () => {
+    setVisible(false);
+  };
+
+  // onSubmit
+  const handleOnSubmit = () => {
+    setVisible(false);
+  };
 
   return (
     <div className="space-y-6">
@@ -135,7 +147,7 @@ export function CompanyManagement() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button>
+          <Button onClick={() => setVisible(!visible)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Company
           </Button>
@@ -243,6 +255,14 @@ export function CompanyManagement() {
         user={selectedUser}
         open={!!selectedUser}
         onClose={() => setSelectedUser(null)}
+      />
+
+      {/* modal */}
+
+      <CompanyRegisterModal
+        visible={visible}
+        onClose={handleCloseModal}
+        onSubmit={handleOnSubmit}
       />
     </div>
   );

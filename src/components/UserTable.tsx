@@ -383,10 +383,10 @@ export function UserTable({
                         <Eye className="mr-2 h-4 w-4" />
                         View Details
                       </DropdownMenuItem>
-                      <DropdownMenuItem>
+                      {/* <DropdownMenuItem>
                         <Edit className="mr-2 h-4 w-4" />
                         Edit User
-                      </DropdownMenuItem>
+                      </DropdownMenuItem> */}
                       <DropdownMenuSeparator />
                       {user.status === 'pending' && (
                         <>

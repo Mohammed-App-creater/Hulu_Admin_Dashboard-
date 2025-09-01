@@ -18,10 +18,10 @@ import {
 } from '@/components/ui/pagination';
 import { CompanyTable } from '../components/CompanyTable';
 import { UserDetails } from '../components/UserDetails';
-import { useCompanies } from '../hooks/useApi';
+import { useCompanies, useCreateCompany } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
-import { Company, CompanyFilters } from '@/types';
+import { Company, CompanyFilters, CreateCompanyForm } from '@/types';
 import {
   Select,
   SelectContent,
@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import CompanyRegisterModal from '@/components/modal/companyModal';
+import { toast } from 'sonner';
 
 export function CompanyManagement() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,10 +38,11 @@ export function CompanyManagement() {
   const [filters, setFilters] = useState<CompanyFilters>({});
   const { selectedUser, setSelectedUser } = useAdminStore();
   const [visible, setVisible] = useState(false);
+  const { mutate: createCompany, isPending: isCreating } = useCreateCompany();
 
-  const { data, isLoading, error } = useCompanies({ filters });
+  const { data: companies, isLoading } = useCompanies({ filters });
 
-  const companiesData = data as Company[];
+  const companiesData = companies as Company[];
 
   const LIMIT = 10;
   const totalPages = Math.ceil((companiesData?.length || 0) / LIMIT);
@@ -88,7 +90,8 @@ export function CompanyManagement() {
   };
 
   // onSubmit
-  const handleOnSubmit = () => {
+  const handleOnSubmit = (data: CreateCompanyForm) => {
+    createCompany(data);
     setVisible(false);
   };
 
@@ -258,11 +261,11 @@ export function CompanyManagement() {
       />
 
       {/* modal */}
-
       <CompanyRegisterModal
         visible={visible}
         onClose={handleCloseModal}
         onSubmit={handleOnSubmit}
+        isCreating={isCreating}
       />
     </div>
   );

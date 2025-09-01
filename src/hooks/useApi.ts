@@ -12,10 +12,12 @@ import type {
   CreateJobForm,
   UpdateUserForm,
   CompanyFilters,
+  CreateCompanyForm,
 } from '../types';
 
 import { useNavigate } from 'react-router-dom';
 import { use } from 'react';
+import { toast } from 'sonner';
 
 // Query keys
 export const queryKeys = {
@@ -44,6 +46,7 @@ export const queryKeys = {
   ],
   workers: (page?: number) => ['workers', page],
   companies: (filters?: CompanyFilters) => ['companies', filters],
+  company: (id: string) => ['company', id],
 };
 
 // User hooks
@@ -286,10 +289,69 @@ export const useWorkers = () => {
   });
 };
 
-// Company hooks
+// company
+
+// get company
 export const useCompanies = (params?: { filters?: CompanyFilters }) => {
   return useQuery({
-    queryKey: queryKeys.companies(),
+    queryKey: queryKeys.companies(params?.filters),
     queryFn: () => api.getCompanies(params),
   });
 };
+
+//  Create a company
+export const useCreateCompany = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateCompanyForm) => api.createCompany(data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast('Company created', {
+        description: data.message,
+      });
+    },
+    onError: (error: any) => {
+      console.log('errors', error, error.message, error.errors);
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+
+        toast('Validation Error', {
+          description: messages,
+        });
+      } else {
+        const message =
+          error?.message || 'Something went wrong. Please try again.';
+        toast('Could not create Company', {
+          description: message,
+        });
+      }
+    },
+  });
+};
+
+// Update a company
+// export const useEditCompany = () => {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: (data: UpdateCompanyForm & { id: string }) =>
+//       api.updateCompany(data.id, data),
+//     onSuccess: (_, { id }) => {
+//       // Invalidate both list + single company
+//       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+//       queryClient.invalidateQueries({ queryKey: queryKeys.company(id) });
+//     },
+//   });
+// };
+
+// Delete a company
+// export const useDeleteCompany = () => {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: (id: string) => api.deleteCompany(id),
+//     onSuccess: (_, id) => {
+//       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+//       queryClient.invalidateQueries({ queryKey: queryKeys.company(id) });
+//     },
+//   })};

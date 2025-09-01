@@ -492,6 +492,17 @@ export interface CreateJobForm {
   requirements: string[];
 }
 
+export interface CreateCompanyForm {
+  fullName: string;
+  phone: string;
+  email: string;
+  password: string;
+  location: string;
+  companyLogo: string;
+  businessLocation: string;
+  verificationDocuments: string[];
+}
+
 export interface UpdateUserForm {
   firstName?: string;
   lastName?: string;

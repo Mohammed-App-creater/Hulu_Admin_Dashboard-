@@ -1,34 +1,26 @@
+import { CreateCompanyForm } from '@/types';
 import React, { useState } from 'react';
 
 interface CompanyRegisterModalProps {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (data: CompanyFormData) => void;
-}
-
-export interface CompanyFormData {
-  fullName: string;
-  phone: string;
-  email: string;
-  password: string;
-  location: string;
-  companyLogo: File | null;
-  businessLocation: string;
-  verificationDocuments: File[];
+  onSubmit: (data: CreateCompanyForm) => void;
+  isCreating: boolean;
 }
 
 const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
   visible,
   onClose,
   onSubmit,
+  isCreating,
 }) => {
-  const [formData, setFormData] = useState<CompanyFormData>({
+  const [formData, setFormData] = useState<CreateCompanyForm>({
     fullName: '',
     phone: '',
     email: '',
     password: '',
     location: '',
-    companyLogo: null,
+    companyLogo: '',
     businessLocation: '',
     verificationDocuments: [],
   });
@@ -45,17 +37,20 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     if (e.target.name === 'companyLogo') {
-      setFormData({ ...formData, companyLogo: e.target.files[0] });
+      setFormData({ ...formData, companyLogo: e.target.files[0].name });
     } else if (e.target.name === 'verificationDocuments') {
       setFormData({
         ...formData,
-        verificationDocuments: Array.from(e.target.files),
+        verificationDocuments: Array.from(e.target.files).map(
+          (file) => file.name
+        ),
       });
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('form data from company', formData);
     onSubmit(formData);
   };
 
@@ -191,6 +186,12 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
                   className="hidden"
                 />
               </div>
+
+              {formData.companyLogo && (
+                <div className="mt-2 text-sm text-gray-700">
+                  Selected logo: {formData.companyLogo}
+                </div>
+              )}
             </div>
 
             <div>
@@ -232,6 +233,14 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
                   className="hidden"
                 />
               </div>
+
+              {formData.verificationDocuments.length > 0 && (
+                <ul className="mt-2 text-sm text-gray-700 list-disc pl-5">
+                  {formData.verificationDocuments.map((file, idx) => (
+                    <li key={idx}>{file}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 
@@ -247,8 +256,9 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
             <button
               type="submit"
               className="px-5 py-2 rounded-md bg-black text-white font-medium hover:bg-gray-900"
+              disabled={isCreating}
             >
-              Register
+              {isCreating ? 'Creating...' : 'Create Company'}
             </button>
           </div>
         </form>

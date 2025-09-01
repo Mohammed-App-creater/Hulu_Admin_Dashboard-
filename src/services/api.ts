@@ -5,6 +5,7 @@ import type {
   JobFilters,
   CreateJobForm,
   CompanyFilters,
+  CreateCompanyForm,
 } from '../types';
 import { getToken } from '@/lib/Token';
 
@@ -455,5 +456,31 @@ export const api = {
 
     const data = await res.json();
     return data;
+  },
+
+  async createCompany(
+    data: CreateCompanyForm // : Promise<ApiResponse<Job>>
+  ) {
+    const res = await fetch(`${API_BASE}/api/company/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json();
+      console.log('error', errorData);
+      throw errorData;
+    }
+
+    const result = await res.json();
+    return {
+      data: result,
+      success: true,
+      message: 'Company created successfully',
+    };
   },
 };

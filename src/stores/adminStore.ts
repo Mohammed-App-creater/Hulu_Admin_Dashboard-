@@ -15,6 +15,7 @@ interface AdminState {
   selectedJob: Job | null;
   selectedCompany: Company | null;
   selectedTransaction: Transaction | null;
+  companies: Company[] | null;
 
   // Filters
   userFilters: UserFilters;
@@ -36,6 +37,7 @@ interface AdminState {
   setSidebarOpen: (open: boolean) => void;
   setCurrentPage: (page: string) => void;
   clearSelections: () => void;
+  setCompanies: (companies: Company[] | null) => void;
 }
 
 export const useAdminStore = create<AdminState>((set) => ({
@@ -49,6 +51,7 @@ export const useAdminStore = create<AdminState>((set) => ({
   transactionFilters: {},
   sidebarOpen: true,
   currentPage: 'dashboard',
+  companies: null,
 
   // Actions
   setSelectedUser: (user) => set({ selectedUser: user }),
@@ -68,4 +71,5 @@ export const useAdminStore = create<AdminState>((set) => ({
       selectedCompany: null,
       selectedTransaction: null,
     }),
+  setCompanies: (companies) => set({ companies: companies }),
 }));

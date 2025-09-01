@@ -238,6 +238,7 @@ export const api = {
     }
 
     const result = await res.json();
+    console.log(result);
     return result;
   },
 
@@ -458,6 +459,7 @@ export const api = {
     return data;
   },
 
+  // create company
   async createCompany(
     data: CreateCompanyForm // : Promise<ApiResponse<Job>>
   ) {

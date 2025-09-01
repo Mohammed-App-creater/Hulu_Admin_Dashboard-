@@ -31,7 +31,8 @@ import { useDeleteJob } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type { Job, Skill } from '../types';
 import { toast } from 'sonner';
-import { JSX } from 'react';
+import JobDialog from './modal/JobModal';
+import { useState } from 'react';
 
 interface JobTableProps {
   jobs: Job[];
@@ -39,13 +40,6 @@ interface JobTableProps {
   selectedJobs: string[];
   onSelectJob: (jobId: string) => void;
   onSelectAll: (checked: boolean) => void;
-  JobModal: ({
-    title,
-    description,
-  }: {
-    title: string;
-    description: string;
-  }) => JSX.Element;
 }
 
 export function JobTable({
@@ -54,10 +48,10 @@ export function JobTable({
   selectedJobs,
   onSelectJob,
   onSelectAll,
-  JobModal,
 }: JobTableProps) {
   const { setSelectedJob } = useAdminStore();
   const deleteJob = useDeleteJob();
+  const [visible, setVisible] = useState(false);
 
   const getStatusBadge = (status: string) => {
     const colors = {
@@ -107,6 +101,10 @@ export function JobTable({
         description: 'Failed to delete job. Please try again.',
       });
     }
+  };
+
+  const handleCloseModal = () => {
+    setVisible(false);
   };
 
   if (isLoading) {
@@ -260,6 +258,15 @@ export function JobTable({
               <TableCell>
                 {format(new Date(job.createdAt), 'MMM dd, yyyy')}
               </TableCell>
+
+              {/* <JobDialog
+                open={visible}
+                onOpenChange={handleCloseModal}
+                onSubmit={onSubmit}
+                isSubmitting={false}
+                initialData={job}
+              /> */}
+
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -275,10 +282,6 @@ export function JobTable({
                     </DropdownMenuItem>
                     <DropdownMenuItem>
                       <Edit className="mr-2 h-4 w-4" />
-                      <JobModal
-                        title="Edit Job"
-                        description="Provide all required details to edit the job"
-                      />
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem

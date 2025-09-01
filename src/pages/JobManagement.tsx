@@ -32,10 +32,12 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@radix-ui/react-dropdown-menu';
+import CreateJobDialog from '@/components/modal/JobModal';
 
 export function JobManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
+  const [visible, setVisible] = useState(false);
   const { jobFilters } = useAdminStore();
   const deleteJob = useDeleteJob();
 
@@ -83,48 +85,6 @@ export function JobManagement() {
     console.log('Export jobs');
   };
 
-  const JobModal = ({
-    title,
-    description,
-  }: {
-    title: string;
-    description: string;
-  }) => {
-    return (
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            {title}
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-          <form className="grid gap-4">
-            <div className="grid gap-3">
-              <Label>title</Label>
-              <Input id="title" name="title" type="text" />
-            </div>
-
-            <div className="grid gap-3">
-              <Label>description</Label>
-              <Input id="description" name="description" type="text" />
-            </div>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
-              </DialogClose>
-              <Button type="submit">Save changes</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    );
-  };
-
   if (error) {
     return (
       <div className="space-y-6">
@@ -148,6 +108,14 @@ export function JobManagement() {
     );
   }
 
+  const onClose = () => {
+    setVisible(false);
+  };
+
+  const onSubmit = () => {
+    setVisible(false);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -162,10 +130,10 @@ export function JobManagement() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <JobModal
-            title="Create Job"
-            description="Provide all required details to post a job"
-          />
+          <Button onClick={() => setVisible(!visible)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Create Job
+          </Button>
         </div>
       </div>
 
@@ -203,7 +171,6 @@ export function JobManagement() {
             selectedJobs={selectedJobs}
             onSelectJob={handleSelectJob}
             onSelectAll={handleSelectAll}
-            JobModal={JobModal}
           />
         </CardContent>
         {totalPages > 1 && (
@@ -259,6 +226,13 @@ export function JobManagement() {
           </CardContent>
         )}
       </Card>
+
+      <CreateJobDialog
+        open={visible}
+        onOpenChange={onClose}
+        onSubmit={onSubmit}
+        isSubmitting={false}
+      />
     </div>
   );
 }

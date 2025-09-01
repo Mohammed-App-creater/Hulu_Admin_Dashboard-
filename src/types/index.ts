@@ -480,16 +480,14 @@ export interface CreateJobForm {
   title: string;
   description: string;
   requiredSkills: string[];
-  optionalSkills: string[];
-  location: JobLocation;
-  payRate: PayRate;
-  category: string;
-  experienceLevel: string;
+  jobLocation: string;
+  payRate: number;
   jobType: string;
-  duration?: string;
-  deadline?: string;
-  benefits?: string[];
-  requirements: string[];
+  startDate: string;
+  duration: string;
+  numbersNeedWorker: number;
+  additionalInfo: string;
+  companyId: string;
 }
 
 export interface CreateCompanyForm {

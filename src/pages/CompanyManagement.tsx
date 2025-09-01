@@ -20,7 +20,7 @@ import { CompanyTable } from '../components/CompanyTable';
 import { UserDetails } from '../components/UserDetails';
 import { useCompanies, useCreateCompany } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Company, CompanyFilters, CreateCompanyForm } from '@/types';
 import {
   Select,
@@ -36,13 +36,19 @@ export function CompanyManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [filters, setFilters] = useState<CompanyFilters>({});
-  const { selectedUser, setSelectedUser } = useAdminStore();
+  const { selectedUser, setSelectedUser, setCompanies } = useAdminStore();
   const [visible, setVisible] = useState(false);
   const { mutate: createCompany, isPending: isCreating } = useCreateCompany();
 
   const { data: companies, isLoading } = useCompanies({ filters });
 
   const companiesData = companies as Company[];
+
+  useEffect(() => {
+    if (companiesData) {
+      setCompanies(companiesData);
+    }
+  }, [companiesData, setCompanies]);
 
   const LIMIT = 10;
   const totalPages = Math.ceil((companiesData?.length || 0) / LIMIT);

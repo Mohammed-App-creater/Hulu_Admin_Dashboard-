@@ -4,20 +4,21 @@ import {
   useQueryClient,
   QueryKey,
 } from '@tanstack/react-query';
-import { api } from '../services/api';
+import { fetchWithAuth } from '../services/fetchWithAuth';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 import type {
   UserFilters,
   JobFilters,
-  TransactionFilters,
   CreateJobForm,
-  UpdateUserForm,
   CompanyFilters,
   CreateCompanyForm,
+  Job,
+  ReferralStats,
+  Worker,
 } from '../types';
-
-import { useNavigate } from 'react-router-dom';
-import { use } from 'react';
-import { toast } from 'sonner';
+import type { UserStats, JobStats, WalletStats } from '@/types';
+import { api } from '@/services/api';
 
 // Query keys
 export const queryKeys = {
@@ -28,28 +29,33 @@ export const queryKeys = {
   wallet: () => ['wallet'],
   transactions: () => ['transactions'],
   transaction: (id: string) => ['transaction', id],
-  userAnalytics: (timeRange?: { start: string; end: string }) => [
-    'userAnalytics',
-    timeRange,
-  ],
-  activeJobAnalytics: (timeRange?: { start: string; end: string }) => [
-    'activeJobAnalytics',
-    timeRange,
-  ],
-  referralAnalytics: (timeRange?: { start: string; end: string }) => [
-    'referralAnalytics',
-    timeRange,
-  ],
-  walletAnalytics: (timeRange?: { start: string; end: string }) => [
-    'walletAnalytics',
-    timeRange,
-  ],
-  workers: (page?: number) => ['workers', page],
   companies: (filters?: CompanyFilters) => ['companies', filters],
   company: (id: string) => ['company', id],
+  workers: (page?: number) => ['workers', page],
 };
 
-// User hooks
+type TimeRange = {
+  start?: string;
+  end?: string;
+};
+
+// Generic analytics hook
+function useAnalytics<T>(
+  queryKey: QueryKey,
+  endpoint: string,
+  timeRange?: TimeRange
+) {
+  const params = timeRange
+    ? '?' + new URLSearchParams(timeRange as Record<string, string>).toString()
+    : '';
+
+  return useQuery<T, Error>({
+    queryKey,
+    queryFn: () => api.fetchAnalytics(`${endpoint}${params}`),
+  });
+}
+
+// ------------------ User Hooks ------------------
 export const useUsers = (filters?: UserFilters) => {
   return useQuery({
     queryKey: queryKeys.users(filters),
@@ -65,7 +71,6 @@ export const useUser = (id: string) => {
   });
 };
 
-// activate user
 export const useActivateUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -73,11 +78,11 @@ export const useActivateUser = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('User activated');
     },
   });
 };
 
-// deactivate user
 export const useDeactivateUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -85,48 +90,26 @@ export const useDeactivateUser = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('User deactivated');
     },
   });
 };
 
-// export const useApproveUser = () => {
-//   const queryClient = useQueryClient();
-//   return useMutation({
-//     mutationFn: (id: string) => api.approveUser(id),
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['users'] });
-//       queryClient.invalidateQueries({ queryKey: ['user'] });
-//     },
-//   });
-// };
-
-// export const useRejectUser = () => {
-//   const queryClient = useQueryClient();
-//   return useMutation({
-//     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-//       api.rejectUser(id, reason),
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ['users'] });
-//       queryClient.invalidateQueries({ queryKey: ['user'] });
-//     },
-//   });
-// };
-
 export const useResetPassword = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ newPassword, id }: { newPassword: string; id: string }) =>
+    mutationFn: ({ id, newPassword }: { id: string; newPassword: string }) =>
       api.resetPassword(newPassword, id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('Password reset successfully');
     },
   });
 };
 
 export const useForceLogout = () => {
   const navigate = useNavigate();
-
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id }: { id: string }) => api.forceLogout(id),
@@ -134,12 +117,13 @@ export const useForceLogout = () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
       localStorage.removeItem('auth-storage');
+      toast.success('User logged out');
       navigate('/login', { replace: true });
     },
   });
 };
 
-// Job hooks
+// ------------------ Job Hooks ------------------
 export const useJobs = (filters?: JobFilters) => {
   return useQuery({
     queryKey: queryKeys.jobs(filters),
@@ -158,9 +142,18 @@ export const useJob = (id: string) => {
 export const useCreateJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreateJobForm) => api.createJob(data),
+    mutationFn: ({
+      data,
+      companyId,
+    }: {
+      data: CreateJobForm;
+      companyId: string;
+    }) => api.createJob({ data, companyId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      toast.success('Job Created for successfully!', {
+        description: 'The company has been added to the list.',
+      });
     },
   });
 };
@@ -181,24 +174,60 @@ export const useDeleteJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.deleteJob(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
   });
 };
 
-export const useTransactions = (filters?: any, page = 1, limit = 10) => {
-  return useQuery({
-    queryKey: queryKeys.wallet(),
-    queryFn: () => api.getTransactions(),
-  });
+// ------------------ Analytics Hooks ------------------
+
+// User analytics
+export const useUserAnalytics = (timeRange?: TimeRange) => {
+  return useAnalytics<UserStats>(
+    ['userAnalytics', timeRange],
+    '/api/analytics/users',
+    timeRange
+  );
 };
 
-// Transaction hooks
+// Active job analytics
+export const useActiveJobAnalytics = (timeRange?: TimeRange) => {
+  return useAnalytics<JobStats>(
+    ['activeJobAnalytics', timeRange],
+    '/api/analytics/jobs',
+    timeRange
+  );
+};
+
+// Wallet analytics
+export const useWalletAnalytics = (timeRange?: TimeRange) => {
+  return useAnalytics<WalletStats>(
+    ['walletAnalytics', timeRange],
+    '/api/analytics/wallets',
+    timeRange
+  );
+};
+
+// Referral analytics
+export const useReferralAnalytics = (timeRange?: TimeRange) => {
+  return useAnalytics<ReferralStats>(
+    ['referralAnalytics', timeRange],
+    '/api/analytics/referrals',
+    timeRange
+  );
+};
+
+// ------------------ Wallet / Transactions ------------------
 export const useWallet = () => {
   return useQuery({
     queryKey: queryKeys.wallet(),
     queryFn: () => api.getWallet(),
+  });
+};
+
+export const useTransactions = () => {
+  return useQuery({
+    queryKey: queryKeys.transactions(),
+    queryFn: () => api.getTransactions(),
   });
 };
 
@@ -223,135 +252,51 @@ export const useAdjustWalletBalance = () => {
       reason: string;
     }) => api.adjustWalletBalance(userId, amount, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['wallet'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
     },
   });
 };
 
-// Analytics hooks
-function useAnalytics(queryKey: QueryKey, endpoint: string) {
+// ------------------ Companies ------------------
+export const useCompanies = (filters?: CompanyFilters) => {
   return useQuery({
-    queryKey,
-    queryFn: () => api.fetchAnalytics(endpoint),
-  });
-}
-
-// user analytics
-export const useUserAnalytics = (timeRange?: {
-  start: string;
-  end: string;
-}) => {
-  return useAnalytics(
-    queryKeys.userAnalytics(timeRange),
-    '/api/analytics/users'
-  );
-};
-
-// active job analytics
-export const useActiveJobAnalytics = (timeRange?: {
-  start: string;
-  end: string;
-}) => {
-  return useAnalytics(
-    queryKeys.activeJobAnalytics(timeRange),
-    '/api/analytics/jobs'
-  );
-};
-
-// wallet analytics
-export const useWalletAnalytics = (timeRange?: {
-  start: string;
-  end: string;
-}) => {
-  return useAnalytics(
-    queryKeys.walletAnalytics(timeRange),
-    '/api/analytics/wallets'
-  );
-};
-
-// referral analytics
-export const useReferralAnalytics = (timeRange?: {
-  start: string;
-  end: string;
-}) => {
-  return useAnalytics(
-    queryKeys.referralAnalytics(timeRange),
-    '/api/analytics/referrals'
-  );
-};
-
-// Worker hooks
-export const useWorkers = () => {
-  return useQuery({
-    queryKey: queryKeys.workers(),
-    queryFn: () => api.getWorkers(),
+    queryKey: queryKeys.companies(filters),
+    queryFn: () => api.getCompanies({ filters }),
   });
 };
 
-// company
-
-// get company
-export const useCompanies = (params?: { filters?: CompanyFilters }) => {
-  return useQuery({
-    queryKey: queryKeys.companies(params?.filters),
-    queryFn: () => api.getCompanies(params),
-  });
-};
-
-//  Create a company
 export const useCreateCompany = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateCompanyForm) => api.createCompany(data),
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
-      toast('Company created', {
-        description: data.message,
+      toast.success('Company registered successfully!', {
+        description: 'The company has been added to the list.',
       });
     },
     onError: (error: any) => {
-      console.log('errors', error, error.message, error.errors);
       if (error?.errors) {
         const messages = error.errors
           .map((e: any) => `${e.path}: ${e.message}`)
           .join('\n');
 
-        toast('Validation Error', {
-          description: messages,
-        });
+        toast.error('Validation Error', { description: messages });
       } else {
-        const message =
-          error?.message || 'Something went wrong. Please try again.';
-        toast('Could not create Company', {
-          description: message,
+        toast.error('Could not create Company', {
+          description: error?.message || 'Something went wrong.',
         });
       }
     },
   });
 };
 
-// Update a company
-// export const useEditCompany = () => {
-//   const queryClient = useQueryClient();
-//   return useMutation({
-//     mutationFn: (data: UpdateCompanyForm & { id: string }) =>
-//       api.updateCompany(data.id, data),
-//     onSuccess: (_, { id }) => {
-//       // Invalidate both list + single company
-//       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
-//       queryClient.invalidateQueries({ queryKey: queryKeys.company(id) });
-//     },
-//   });
-// };
+// ------------------ worker ------------------
 
-// Delete a company
-// export const useDeleteCompany = () => {
-//   const queryClient = useQueryClient();
-//   return useMutation({
-//     mutationFn: (id: string) => api.deleteCompany(id),
-//     onSuccess: (_, id) => {
-//       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
-//       queryClient.invalidateQueries({ queryKey: queryKeys.company(id) });
-//     },
-//   })};
+export const useWorkers = () => {
+  return useQuery({
+    queryKey: queryKeys.workers(),
+    queryFn: async () => (await api.getWorkers()).data,
+  });
+};

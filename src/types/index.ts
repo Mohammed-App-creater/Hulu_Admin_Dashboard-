@@ -1,5 +1,5 @@
 // Base types
-export type UserRole = 'admin' | 'worker' | 'company' | 'user';
+export type UserRole = 'ADMIN' | 'WORKER' | 'COMPANY' | 'USER';
 export type UserStatus = 'active' | 'inactive' | 'suspended' | 'pending';
 export type VerificationStatus =
   | 'verified'
@@ -40,7 +40,8 @@ export interface User {
   referralCode: string;
   referredBy?: string;
   createdAt: string;
-  // firstName: string;
+  fullName?: string;
+  location?: string;
   // lastName: string;
 
   // lastLogin?: string;
@@ -495,10 +496,15 @@ export interface CreateCompanyForm {
   phone: string;
   email: string;
   password: string;
-  location: string;
-  companyLogo: string;
-  businessLocation: string;
-  verificationDocuments: string[];
+  location?: string;
+  businessLocation?: string;
+  // Store uploaded URLs after submission
+  companyLogo?: string;
+  verificationDocuments?: string[];
+
+  // store files separately for upload
+  companyLogoFile?: File | null;
+  verificationFiles?: File[];
 }
 
 export interface UpdateUserForm {
@@ -520,4 +526,12 @@ export interface AdminAction {
   details: Record<string, any>;
   timestamp: string;
   reason?: string;
+}
+
+// worker
+
+export interface WorkerResponse {
+  data: Worker[];
+  success: boolean;
+  message: string;
 }

@@ -29,7 +29,7 @@ export function WorkerManagement() {
   const { selectedUser, setSelectedUser } = useAdminStore();
 
   const { data: workersData, isLoading, error } = useWorkers();
-  const allWorkers = workersData?.data || [];
+  const allWorkers = workersData || [];
 
   const pageSize = 10; // Number of workers per page
   const totalPages = Math.ceil(allWorkers.length / pageSize);

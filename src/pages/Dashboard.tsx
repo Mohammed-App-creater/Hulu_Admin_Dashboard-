@@ -125,7 +125,7 @@ export function Dashboard() {
     },
     {
       title: 'Referral',
-      value: analytics.referralStats.toLocaleString() || '0',
+      value: (analytics.referralStats ?? 0).toLocaleString(),
       description: '+10% from last month',
       icon: Users,
       trend: 'up',

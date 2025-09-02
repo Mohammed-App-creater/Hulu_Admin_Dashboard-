@@ -1,5 +1,9 @@
-import { CreateCompanyForm } from '@/types';
 import React, { useState } from 'react';
+import { CreateCompanyForm } from '@/types';
+import { toast } from 'sonner';
+import { getToken } from '@/lib/Token';
+
+const API_BASE = import.meta.env.VITE_API_URL;
 
 interface CompanyRegisterModalProps {
   visible: boolean;
@@ -14,44 +18,139 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
   onSubmit,
   isCreating,
 }) => {
-  const [formData, setFormData] = useState<CreateCompanyForm>({
+  const [formData, setFormData] = useState<
+    Omit<
+      CreateCompanyForm,
+      | 'companyLogo'
+      | 'verificationDocuments'
+      | 'companyLogoFile'
+      | 'verificationFiles'
+    >
+  >({
     fullName: '',
     phone: '',
     email: '',
     password: '',
     location: '',
-    companyLogo: '',
     businessLocation: '',
-    verificationDocuments: [],
   });
 
+  const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
+  const [verificationFiles, setVerificationFiles] = useState<File[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+
   if (!visible) return null;
+
+  const token = getToken();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     if (e.target.name === 'companyLogo') {
-      setFormData({ ...formData, companyLogo: e.target.files[0].name });
+      setCompanyLogoFile(e.target.files[0]);
     } else if (e.target.name === 'verificationDocuments') {
-      setFormData({
-        ...formData,
-        verificationDocuments: Array.from(e.target.files).map(
-          (file) => file.name
-        ),
-      });
+      setVerificationFiles(Array.from(e.target.files));
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('form data from company', formData);
-    onSubmit(formData);
+    if (loading || isCreating) return;
+
+    try {
+      setLoading(true);
+      setUploadProgress(0);
+
+      // Upload company logo
+      let uploadedLogoUrl = '';
+      if (companyLogoFile) {
+        const logoFormData = new FormData();
+        logoFormData.append('file', companyLogoFile);
+
+        const res = await fetch(`${API_BASE}/api/storage/profile-picture`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: logoFormData,
+        });
+
+        if (!res.ok) {
+          const errorData = await res.json();
+
+          if (errorData?.errors && Array.isArray(errorData.errors)) {
+            const messages = errorData.errors
+              .map((err: any) => err.message)
+              .join('\n');
+            toast.error(messages);
+          } else {
+            toast.error(errorData.message || 'Upload failed');
+          }
+          return;
+        }
+
+        const result = await res.json();
+        uploadedLogoUrl = result.url;
+      }
+
+      // Upload verification documents in parallel
+      const uploadedDocsUrls: string[] = [];
+      for (let i = 0; i < verificationFiles.length; i++) {
+        const file = verificationFiles[i];
+        const docFormData = new FormData();
+        docFormData.append('file', file);
+
+        const res = await fetch(`${API_BASE}/api/storage/file`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: docFormData,
+        });
+
+        if (!res.ok) {
+          const errorData = await res.json();
+
+          if (errorData?.errors && Array.isArray(errorData.errors)) {
+            const messages = errorData.errors
+              .map((err: any) => err.message)
+              .join('\n');
+            toast.error(messages);
+          } else {
+            toast.error(errorData.message || 'Upload failed');
+          }
+          return;
+        }
+
+        const result = await res.json();
+        uploadedDocsUrls.push(result.url);
+
+        // Update progress
+        setUploadProgress(
+          Math.round(((i + 1) / verificationFiles.length) * 100)
+        );
+      }
+
+      // Submit final form
+      onSubmit({
+        ...formData,
+        companyLogo: uploadedLogoUrl,
+        verificationDocuments: uploadedDocsUrls,
+      });
+    } catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : 'Upload failed');
+    } finally {
+      setLoading(false);
+      setUploadProgress(0);
+    }
   };
 
   return (
@@ -71,80 +170,45 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
         {/* Form */}
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-5">
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
-                required
-              />
-            </div>
+            {/* Standard Inputs */}
+            {[
+              {
+                label: 'Full Name',
+                name: 'fullName',
+                type: 'text',
+                required: true,
+              },
+              { label: 'Phone', name: 'phone', type: 'text', required: true },
+              { label: 'Email', name: 'email', type: 'email', required: true },
+              {
+                label: 'Password',
+                name: 'password',
+                type: 'password',
+                required: true,
+              },
+              { label: 'Location', name: 'location', type: 'text' },
+              {
+                label: 'Business Location',
+                name: 'businessLocation',
+                type: 'text',
+              },
+            ].map((field) => (
+              <div key={field.name}>
+                <label className="block text-sm font-medium mb-1">
+                  {field.label}
+                </label>
+                <input
+                  type={field.type}
+                  name={field.name}
+                  value={formData[field.name as keyof typeof formData]}
+                  onChange={handleChange}
+                  className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
+                  required={field.required}
+                />
+              </div>
+            ))}
 
-            <div>
-              <label className="block text-sm font-medium mb-1">Phone</label>
-              <input
-                type="text"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">Email</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">Password</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">Location</label>
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Business Location
-              </label>
-              <input
-                type="text"
-                name="businessLocation"
-                value={formData.businessLocation}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 p-2.5 focus:border-black focus:ring-1 focus:ring-black"
-              />
-            </div>
-
+            {/* Company Logo */}
             <div>
               <label className="block text-sm font-medium mb-2">
                 Company Logo
@@ -152,26 +216,10 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
               <div className="flex items-center justify-center w-full">
                 <label
                   htmlFor="companyLogo"
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer hover:bg-gray-900 transition"
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer hover:bg-gray-200 transition"
                 >
-                  <svg
-                    className="w-8 h-8 mb-2 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6h.1a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                    />
-                  </svg>
-                  <p className="text-sm text-gray-400">
-                    <span className="font-semibold text-white">
-                      Click to upload
-                    </span>{' '}
-                    or drag & drop
+                  <p className="text-sm text-gray-700 font-semibold">
+                    Click to upload or drag & drop
                   </p>
                   <p className="text-xs text-gray-500">
                     PNG, JPG, SVG (max. 2MB)
@@ -186,14 +234,14 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
                   className="hidden"
                 />
               </div>
-
-              {formData.companyLogo && (
+              {companyLogoFile && (
                 <div className="mt-2 text-sm text-gray-700">
-                  Selected logo: {formData.companyLogo}
+                  Selected logo: {companyLogoFile.name}
                 </div>
               )}
             </div>
 
+            {/* Verification Documents */}
             <div>
               <label className="block text-sm font-medium mb-2">
                 Verification Documents
@@ -201,26 +249,10 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
               <div className="flex items-center justify-center w-full">
                 <label
                   htmlFor="verificationDocuments"
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer hover:bg-gray-900 transition"
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer hover:bg-gray-200 transition"
                 >
-                  <svg
-                    className="w-8 h-8 mb-2 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6h.1a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                    />
-                  </svg>
-                  <p className="text-sm text-gray-400">
-                    <span className="font-semibold text-white">
-                      Click to upload
-                    </span>{' '}
-                    or drag & drop
+                  <p className="text-sm text-gray-700 font-semibold">
+                    Click to upload or drag & drop
                   </p>
                   <p className="text-xs text-gray-500">PDF, DOCX (max. 5MB)</p>
                 </label>
@@ -233,13 +265,17 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
                   className="hidden"
                 />
               </div>
-
-              {formData.verificationDocuments.length > 0 && (
+              {verificationFiles.length > 0 && (
                 <ul className="mt-2 text-sm text-gray-700 list-disc pl-5">
-                  {formData.verificationDocuments.map((file, idx) => (
-                    <li key={idx}>{file}</li>
+                  {verificationFiles.map((file, idx) => (
+                    <li key={idx}>{file.name}</li>
                   ))}
                 </ul>
+              )}
+              {uploadProgress > 0 && (
+                <p className="mt-1 text-sm text-blue-600">
+                  Uploading: {uploadProgress}%
+                </p>
               )}
             </div>
           </div>
@@ -256,9 +292,9 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
             <button
               type="submit"
               className="px-5 py-2 rounded-md bg-black text-white font-medium hover:bg-gray-900"
-              disabled={isCreating}
+              disabled={isCreating || loading}
             >
-              {isCreating ? 'Creating...' : 'Create Company'}
+              {loading || isCreating ? 'Creating...' : 'Create Company'}
             </button>
           </div>
         </form>

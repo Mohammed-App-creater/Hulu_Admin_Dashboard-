@@ -30,7 +30,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import CompanyRegisterModal from '@/components/modal/companyModal';
-import { toast } from 'sonner';
 
 export function CompanyManagement() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -40,7 +39,7 @@ export function CompanyManagement() {
   const [visible, setVisible] = useState(false);
   const { mutate: createCompany, isPending: isCreating } = useCreateCompany();
 
-  const { data: companies, isLoading } = useCompanies({ filters });
+  const { data: companies, isLoading } = useCompanies(filters);
 
   const companiesData = companies as Company[];
 

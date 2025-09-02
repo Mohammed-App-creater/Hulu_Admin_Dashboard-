@@ -20,18 +20,7 @@ import { JobTable } from '../components/JobTable';
 import { useDeleteJob, useJobs } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState, useMemo } from 'react';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@radix-ui/react-dropdown-menu';
+
 import CreateJobDialog from '@/components/modal/JobModal';
 
 export function JobManagement() {

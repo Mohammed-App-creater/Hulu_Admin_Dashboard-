@@ -1,4 +1,4 @@
-import { CreateJobForm } from '@/types';
+import { Company, CreateJobForm } from '@/types';
 import { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAdminStore } from '@/stores/adminStore';
+import { useCompanies } from '@/hooks/useApi';
 
 interface JobDialogProps {
   open: boolean;
@@ -36,7 +36,10 @@ export default function JobDialog({
   isSubmitting,
   initialData,
 }: JobDialogProps) {
-  const companies = useAdminStore((state) => state.companies);
+  const { data: companyData, isLoading } = useCompanies();
+  const companies = companyData as Company[];
+
+  console.log('companiess', companies);
 
   const [formData, setFormData] = useState<CreateJobForm>({
     title: '',
@@ -118,32 +121,31 @@ export default function JobDialog({
               />
             </div>
 
-            {!isEditMode && (
-              <div>
-                <label className="text-sm font-medium mb-1">
-                  Choose Company
-                </label>
-                <Select
-                  name="companyId"
-                  value={formData.companyId}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, companyId: value })
-                  }
-                  required
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a company" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {companies?.map((company) => (
-                      <SelectItem key={company.id} value={company.id}>
-                        {company.id}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            <div>
+              <label className="text-sm font-medium mb-1">Choose Company</label>
+              <Select
+                name="companyId"
+                value={formData.companyId}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, companyId: value })
+                }
+                required
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select a company" />
+                </SelectTrigger>
+                <SelectContent>
+                  {companies?.map((company) => (
+                    <SelectItem
+                      key={company.id}
+                      value={company.user.id.toString()}
+                    >
+                      {isLoading ? 'loading' : company.user.fullName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="sm:col-span-2">
               <label className="text-sm font-medium">Description</label>

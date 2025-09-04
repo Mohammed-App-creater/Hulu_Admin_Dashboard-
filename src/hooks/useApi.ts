@@ -16,6 +16,8 @@ import type {
   Job,
   ReferralStats,
   Worker,
+  RegisterWorkerForm,
+  WorkerProfile,
 } from '../types';
 import type { UserStats, JobStats, WalletStats } from '@/types';
 import { api } from '@/services/api';
@@ -32,6 +34,7 @@ export const queryKeys = {
   companies: (filters?: CompanyFilters) => ['companies', filters],
   company: (id: string) => ['company', id],
   workers: (page?: number) => ['workers', page],
+  worker: (id: string) => ['company', id],
 };
 
 type TimeRange = {
@@ -142,18 +145,25 @@ export const useJob = (id: string) => {
 export const useCreateJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      data,
-      companyId,
-    }: {
-      data: CreateJobForm;
-      companyId: string;
-    }) => api.createJob({ data, companyId }),
+    mutationFn: (data: CreateJobForm) => api.createJob(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       toast.success('Job Created for successfully!', {
         description: 'The company has been added to the list.',
       });
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not create Company', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
     },
   });
 };
@@ -221,6 +231,33 @@ export const useWallet = () => {
   return useQuery({
     queryKey: queryKeys.wallet(),
     queryFn: () => api.getWallet(),
+  });
+};
+
+export const useCreateWallet = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => api.createWallet(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.wallet() });
+      toast.success('Wallet created successfully!', {
+        description: 'Your new wallet is ready and available in your account.',
+      });
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Failed to create wallet', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+    },
   });
 };
 
@@ -298,5 +335,95 @@ export const useWorkers = () => {
   return useQuery({
     queryKey: queryKeys.workers(),
     queryFn: async () => (await api.getWorkers()).data,
+  });
+};
+
+export const useCreateWorker = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: RegisterWorkerForm) => api.createWorker(data),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.workers() });
+      toast.success('Worker registered successfully!', {
+        description: 'The Worker has been added to the list.',
+      });
+    },
+
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not create Worker', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+    },
+  });
+};
+
+export const useWorker = (id: string) => {
+  return useQuery({
+    queryKey: queryKeys.workers(),
+    queryFn: async () => (await api.getWorker(id)).data,
+  });
+};
+export const useWorkerCategories = () => {
+  return useQuery({
+    queryKey: ['workerCategories'],
+    queryFn: () => api.getWorkerCategories(),
+  });
+};
+
+export const useWorkerRoles = () => {
+  return useQuery({
+    queryKey: ['workerRoles'],
+    queryFn: () => api.getWorkerRoles(),
+  });
+};
+
+export const useWorkerSpecialities = () => {
+  return useQuery({
+    queryKey: ['workerSpecialities'],
+    queryFn: () => api.getWorkerSpecialities(),
+  });
+};
+
+export const useWorkerWorkType = () => {
+  return useQuery({
+    queryKey: ['workerWorkTypes'],
+    queryFn: () => api.getWorkerWorkTypes(),
+  });
+};
+
+export const useUpdateWorkerProfile = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: WorkerProfile) => api.updateWorkerProfile(data),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.workers() });
+      toast.success('Worker updated successfully!', {
+        description: 'The Worker has been updated.',
+      });
+    },
+
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not update Worker', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+    },
   });
 };

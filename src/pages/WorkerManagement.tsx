@@ -18,26 +18,41 @@ import {
 } from '@/components/ui/pagination';
 import { WorkerTable } from '../components/WorkerTable';
 import { UserDetails } from '../components/UserDetails';
-import { useWorkers } from '../hooks/useApi';
+import { useCreateWorker, useWorkers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
-import { Worker } from '@/types';
+import { RegisterWorkerForm, Worker } from '@/types';
+import RegisterWorkerDialog from '@/components/modal/WorkerModal';
+import { da } from 'date-fns/locale';
 
 export function WorkerManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedWorkers, setSelectedWorkers] = useState<string[]>([]);
   const { selectedUser, setSelectedUser } = useAdminStore();
+  const [open, setOpen] = useState(false);
 
   const { data: workersData, isLoading, error } = useWorkers();
   const allWorkers = workersData || [];
 
-  const pageSize = 10; // Number of workers per page
+  // console.log('all user worldfsd', allWorkers);
+
+  const {
+    mutate: createWorker,
+    isPending,
+    error: createWorkerError,
+    isError,
+    isSuccess,
+  } = useCreateWorker();
+
+  const pageSize = 10;
   const totalPages = Math.ceil(allWorkers.length / pageSize);
 
   const paginatedWorkers = allWorkers.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
+
+  // console.log('paginated workers', paginatedWorkers);
 
   const handleSelectWorker = (workerId: string) => {
     setSelectedWorkers((prev) =>
@@ -70,6 +85,18 @@ export function WorkerManagement() {
   if (endPage - startPage + 1 < visiblePages) {
     startPage = Math.max(endPage - visiblePages + 1, 1);
   }
+
+  const handleCloseModal = () => {
+    setOpen(false);
+  };
+
+  const handleSubmit = (data: RegisterWorkerForm) => {
+    console.log('form', data);
+    createWorker(data);
+    if (isSuccess || isError) {
+      setOpen(false);
+    }
+  };
 
   if (error) {
     return (
@@ -109,11 +136,11 @@ export function WorkerManagement() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExport}>
+          {/* <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
-          </Button>
-          <Button>
+          </Button> */}
+          <Button onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Worker
           </Button>
@@ -221,6 +248,15 @@ export function WorkerManagement() {
         user={selectedUser}
         open={!!selectedUser}
         onClose={() => setSelectedUser(null)}
+      />
+
+      <RegisterWorkerDialog
+        open={open}
+        onOpenChange={handleCloseModal}
+        onSubmit={handleSubmit}
+        isSubmitting={false}
+        isCreate={true}
+        workerId={''}
       />
     </div>
   );

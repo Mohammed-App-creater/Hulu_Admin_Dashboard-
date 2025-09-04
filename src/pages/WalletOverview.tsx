@@ -24,15 +24,18 @@ import {
 } from '@/components/ui/pagination';
 import { TransactionFilters } from '../components/TransactionFilters';
 import { TransactionTable } from '../components/TransactionTable';
-import { WalletBalanceAdjustment } from '../components/WalletBalanceAdjustment';
-import { useWallet, useWalletAnalytics } from '../hooks/useApi';
+import { WalletBalanceAdjustment } from '../components/modal/WalletBalanceAdjustment';
+import { useUsers, useWallet, useWalletAnalytics } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type {
   ApiWalletResponse,
+  PaginatedResponse,
   TransactionFilters as TransactionFiltersType,
+  User,
   WalletStats,
 } from '../types';
 import { useState } from 'react';
+import UserSelectDialog from '@/components/modal/UserSelectDialog';
 
 export function WalletOverview() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -41,6 +44,8 @@ export function WalletOverview() {
   );
   const [showBalanceAdjustment, setShowBalanceAdjustment] = useState(false);
   const { transactionFilters, setTransactionFilters } = useAdminStore();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState('');
 
   const {
     data,
@@ -105,6 +110,16 @@ export function WalletOverview() {
   const averageTransaction =
     totalTransactions > 0 ? totalAmount / totalTransactions : 0;
 
+  // Pagination logic
+  const visiblePages = 5;
+  let startPage = Math.max(currentPage - Math.floor(visiblePages / 2), 1);
+  let endPage = Math.min(startPage + visiblePages - 1, totalPages);
+  if (endPage - startPage + 1 < visiblePages) {
+    startPage = Math.max(endPage - visiblePages + 1, 1);
+  }
+
+  // create a wallet
+
   if (transactionsError) {
     return (
       <div className="space-y-6">
@@ -129,14 +144,6 @@ export function WalletOverview() {
     );
   }
 
-  // Pagination logic
-  const visiblePages = 5;
-  let startPage = Math.max(currentPage - Math.floor(visiblePages / 2), 1);
-  let endPage = Math.min(startPage + visiblePages - 1, totalPages);
-  if (endPage - startPage + 1 < visiblePages) {
-    startPage = Math.max(endPage - visiblePages + 1, 1);
-  }
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -148,9 +155,13 @@ export function WalletOverview() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExport}>
+          <Button variant="link" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
+          </Button>
+          <Button variant="outline" onClick={() => setDialogOpen(true)}>
+            <Settings className="h-4 w-4 mr-2" />
+            Add Wallet
           </Button>
           <Button onClick={() => setShowBalanceAdjustment(true)}>
             <Settings className="h-4 w-4 mr-2" />
@@ -321,6 +332,13 @@ export function WalletOverview() {
         onClose={() => setShowBalanceAdjustment(false)}
         userId="1"
         currentBalance={2500}
+      />
+
+      <UserSelectDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        onSelect={setSelectedUser}
+        currentPage={currentPage}
       />
     </div>
   );

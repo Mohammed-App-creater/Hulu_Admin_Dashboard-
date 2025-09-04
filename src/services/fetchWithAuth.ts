@@ -8,7 +8,7 @@ export async function fetchWithAuth<T>(
 ): Promise<T> {
   const token = getToken();
 
-  // console.log('token ', token);
+  console.log('token ', token);
 
   const res = await fetch(`${API_BASE}${endpoint}`, {
     ...options,

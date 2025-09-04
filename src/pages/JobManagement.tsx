@@ -17,11 +17,12 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { JobTable } from '../components/JobTable';
-import { useDeleteJob, useJobs } from '../hooks/useApi';
+import { useCreateJob, useDeleteJob, useJobs } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState, useMemo } from 'react';
 
 import CreateJobDialog from '@/components/modal/JobModal';
+import { CreateJobForm, Job } from '@/types';
 
 export function JobManagement() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,10 +31,12 @@ export function JobManagement() {
   const { jobFilters } = useAdminStore();
   const deleteJob = useDeleteJob();
 
-  // fetch all jobs (your API returns full data)
+  const { mutate: createJob, isPending } = useCreateJob();
+
   const { data: jobsData, isLoading, error } = useJobs(jobFilters);
 
-  const jobs = jobsData ?? []; // assume it's just an array
+  const jobs: Job[] = Array.isArray(jobsData) ? jobsData : [];
+
   const jobsPerPage = 5;
   const totalPages = Math.ceil(jobs.length / jobsPerPage);
 
@@ -74,6 +77,15 @@ export function JobManagement() {
     console.log('Export jobs');
   };
 
+  const onClose = () => {
+    setVisible(false);
+  };
+
+  const onSubmit = (data: CreateJobForm) => {
+    createJob(data);
+    setVisible(false);
+  };
+
   if (error) {
     return (
       <div className="space-y-6">
@@ -96,14 +108,6 @@ export function JobManagement() {
       </div>
     );
   }
-
-  const onClose = () => {
-    setVisible(false);
-  };
-
-  const onSubmit = () => {
-    setVisible(false);
-  };
 
   return (
     <div className="space-y-6">
@@ -220,7 +224,7 @@ export function JobManagement() {
         open={visible}
         onOpenChange={onClose}
         onSubmit={onSubmit}
-        isSubmitting={false}
+        isSubmitting={isPending}
       />
     </div>
   );

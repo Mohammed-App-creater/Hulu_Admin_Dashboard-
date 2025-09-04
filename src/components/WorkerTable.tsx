@@ -27,7 +27,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAdminStore } from '../stores/adminStore';
-import type { Worker } from '../types';
+import type { RegisterWorkerForm, Worker, WorkerProfile } from '../types';
+import { useState } from 'react';
+import RegisterWorkerDialog from './modal/WorkerModal';
+import { useUpdateWorkerProfile } from '@/hooks/useApi';
 
 interface WorkerTableProps {
   workers: Worker[];
@@ -45,6 +48,30 @@ export function WorkerTable({
   onSelectAll,
 }: WorkerTableProps) {
   const { setSelectedUser } = useAdminStore();
+  const [open, setOpen] = useState(false);
+  const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
+  const { mutate: editWorkerDetail, isSuccess } = useUpdateWorkerProfile();
+
+  const handleEdit = (worker: Worker) => {
+    setEditingWorker(worker);
+    setOpen(true);
+  };
+
+  const handleEditClose = () => {
+    setOpen(false);
+    setEditingWorker(null);
+  };
+
+  const handleEditSubmit = (data: any) => {
+    // submit logic here
+
+    editWorkerDetail(data);
+
+    if (isSuccess) {
+      setOpen(false);
+      setEditingWorker(null);
+    }
+  };
 
   const getSkillBadges = (skills: string[]) => {
     const topSkills = skills.slice(0, 3);
@@ -101,114 +128,130 @@ export function WorkerTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {workers.map((worker) => (
-            <TableRow
-              key={worker.id}
-              className="cursor-pointer"
-              onClick={() => setSelectedUser(worker)}
-            >
-              {/* selection checkbox */}
-              <TableCell onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  checked={selectedWorkers.includes(worker.id)}
-                  onCheckedChange={() => onSelectWorker(worker.id)}
-                />
-              </TableCell>
+          {workers.map((worker) => {
+            return (
+              <TableRow
+                key={worker.id}
+                className="cursor-pointer"
+                onClick={() => setSelectedUser(worker)}
+              >
+                {/* selection checkbox */}
+                <TableCell onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    checked={selectedWorkers.includes(worker.id)}
+                    onCheckedChange={() => onSelectWorker(worker.id)}
+                  />
+                </TableCell>
 
-              {/* avatar + email */}
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src={worker.profilePhoto || ''} />
-                    <AvatarFallback></AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="font-medium">{worker.email}</div>
+                {/* avatar + email */}
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarImage src={worker.profilePhoto || ''} />
+                      <AvatarFallback></AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="font-medium">{worker.email}</div>
+                    </div>
                   </div>
-                </div>
-              </TableCell>
+                </TableCell>
 
-              {/* role */}
-              <TableCell>{worker.professionalRole}</TableCell>
+                {/* role */}
+                <TableCell>{worker.professionalRole}</TableCell>
 
-              {/* skills */}
-              <TableCell>{getSkillBadges(worker.skills)}</TableCell>
+                {/* skills */}
+                <TableCell>{getSkillBadges(worker.skills)}</TableCell>
 
-              {/* experience */}
-              <TableCell>
-                <div className="flex items-center gap-1">
-                  <Briefcase className="h-4 w-4 text-muted-foreground" />
-                  <span>{worker.experience}</span>
-                </div>
-              </TableCell>
-
-              {/* availability */}
-              <TableCell>
-                {worker.availability &&
-                Object.keys(worker.availability).length > 0 ? (
-                  <div className="flex flex-col space-y-1">
-                    {Object.entries(worker.availability).map(([day, time]) => (
-                      <span key={day} className="text-xs">
-                        <strong className="capitalize">{day}:</strong> {time}
-                      </span>
-                    ))}
+                {/* experience */}
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    <Briefcase className="h-4 w-4 text-muted-foreground" />
+                    <span>{worker.experience}</span>
                   </div>
-                ) : (
-                  <span className="text-muted-foreground">Unavailable</span>
-                )}
-              </TableCell>
+                </TableCell>
 
-              {/* national id */}
-              <TableCell>
-                {worker.nationalIdUrl ? (
-                  <a
-                    href={worker.nationalIdUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 underline"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    View
-                  </a>
-                ) : (
-                  <span className="text-muted-foreground">N/A</span>
-                )}
-              </TableCell>
+                {/* availability */}
+                <TableCell>
+                  {worker.availability &&
+                  Object.keys(worker.availability).length > 0 ? (
+                    <div className="flex flex-col space-y-1">
+                      {Object.entries(worker.availability).map(
+                        ([day, time]) => (
+                          <span key={day} className="text-xs">
+                            <strong className="capitalize">{day}:</strong>{' '}
+                            {time}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground">Unavailable</span>
+                  )}
+                </TableCell>
 
-              {/* actions */}
-              <TableCell onClick={(e) => e.stopPropagation()}>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => setSelectedUser(worker)}>
-                      <Eye className="mr-2 h-4 w-4" />
-                      View Details
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit Profile
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <CheckCircle className="mr-2 h-4 w-4" />
-                      Approve Certifications
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <XCircle className="mr-2 h-4 w-4" />
-                      Review Portfolio
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
-            </TableRow>
-          ))}
+                {/* national id */}
+                <TableCell>
+                  {worker.nationalIdUrl ? (
+                    <a
+                      href={worker.nationalIdUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 underline"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      View
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground">N/A</span>
+                  )}
+                </TableCell>
+
+                {/* actions */}
+                <TableCell onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem onClick={() => setSelectedUser(worker)}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View Details
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleEdit(worker)}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit Profile
+                      </DropdownMenuItem>
+
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem>
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Approve Certifications
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <XCircle className="mr-2 h-4 w-4" />
+                        Review Portfolio
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
+
+      {editingWorker && (
+        <RegisterWorkerDialog
+          open={open}
+          onOpenChange={handleEditClose}
+          onSubmit={handleEditSubmit}
+          isSubmitting={false}
+          workerId={editingWorker.id}
+        />
+      )}
     </div>
   );
 }

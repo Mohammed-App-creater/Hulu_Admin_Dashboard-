@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAdjustWalletBalance } from '../hooks/useApi';
+import { useAdjustWalletBalance } from '../../hooks/useApi';
 import { useMemo, useState } from 'react';
 
 interface WalletBalanceAdjustmentProps {

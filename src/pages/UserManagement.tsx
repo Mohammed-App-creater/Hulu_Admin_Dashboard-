@@ -165,10 +165,10 @@ export function UserManagement() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExport}>
+          {/* <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
-          </Button>
+          </Button> */}
           {/* <Button>
             <Plus className="h-4 w-4 mr-2" />
             Add User

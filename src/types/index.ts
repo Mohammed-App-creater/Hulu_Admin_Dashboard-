@@ -86,6 +86,27 @@ export interface Worker extends User {
   workTypes: string[];
 }
 
+export interface WorkerProfile {
+  skills: string[];
+  portfolio: string[];
+  availability: {
+    days: {
+      monday: boolean;
+      tuesday: boolean;
+      wednesday: boolean;
+      thursday: boolean;
+      friday: boolean;
+      saturday: boolean;
+      sunday: boolean;
+    };
+    time: string[]; // e.g. ["morning", "afternoon", "evening"]
+  };
+  category: string;
+  professionalRole: string;
+  experience: string;
+  id: string;
+}
+
 export interface Skill {
   id: string;
   name: string;
@@ -516,6 +537,38 @@ export interface UpdateUserForm {
   role?: UserRole;
 }
 
+// woker aviability
+export interface DaysAvailability {
+  days: {
+    monday: boolean;
+    tuesday: boolean;
+    wednesday: boolean;
+    thursday: boolean;
+    friday: boolean;
+    saturday: boolean;
+    sunday: boolean;
+  };
+  time: string[];
+}
+
+// worker rigester
+export interface RegisterWorkerForm {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: string;
+  skills: string[];
+  categoryId: string | null;
+  portfolio: string[];
+  specialityIds: string[];
+  workTypeIds: string[];
+  availability: DaysAvailability;
+  professionalRole: string;
+  experience: string;
+  id: string;
+}
+
 // Admin Action Types
 export interface AdminAction {
   id: string;
@@ -530,8 +583,67 @@ export interface AdminAction {
 
 // worker
 
-export interface WorkerResponse {
+export interface WorkersResponse {
   data: Worker[];
   success: boolean;
   message: string;
+}
+
+export interface WorkerResponse {
+  data: {
+    id: string;
+    userId: string;
+    categoryId: string | null;
+    professionalRole: string;
+    profilePhoto: string | null;
+    skills: string[];
+    workType: string[];
+    experience: string;
+    nationalIdUrl: string | null;
+    portfolio: string[];
+    availability: DaysAvailability;
+    badges: any[];
+    role: string;
+    user: User;
+    licenses: any[];
+  };
+  success: boolean;
+  message: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface RoleOrSpeciality {
+  id: string;
+  name: string;
+  description: string;
+  categoryId: string;
+  category: Category;
+}
+
+export interface Role {
+  id: string;
+  name: string;
+  description: string;
+  categoryId: string;
+}
+
+export interface Speciality {
+  id: string;
+  name: string;
+  description: string;
+  roleId?: string;
+  role: Role;
+}
+
+export interface WorkType {
+  id: string;
+  name: string;
+  description: string;
+  specialityId: string;
+  speciality: Speciality;
 }

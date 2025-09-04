@@ -9,6 +9,9 @@ import type {
   CreateCompanyForm,
   WorkerResponse,
   User,
+  RegisterWorkerForm,
+  WorkerProfile,
+  WorkersResponse,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -71,8 +74,9 @@ export const api = {
     return fetchWithAuth(`/api/jobs/${id}`);
   },
 
-  createJob({ data, companyId }: { data: CreateJobForm; companyId: string }) {
-    return fetchWithAuth(`/api/jobs/${companyId}`, {
+  createJob(data: CreateJobForm) {
+    console.log('data comapny id', data.companyId);
+    return fetchWithAuth(`/api/jobs/${data.companyId}`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -92,6 +96,10 @@ export const api = {
   /** Wallet & Transactions */
   getWallet() {
     return fetchWithAuth('/api/wallets');
+  },
+
+  createWallet(id: string) {
+    return fetchWithAuth(`/api/${id}/create`);
   },
 
   getTransactions() {
@@ -116,8 +124,57 @@ export const api = {
 
   /** Workers */
   getWorkers() {
-    const worker = fetchWithAuth<WorkerResponse>('/api/workers');
+    const worker = fetchWithAuth<WorkersResponse>('/api/workers');
     return worker;
+  },
+
+  createWorker(data: RegisterWorkerForm) {
+    return fetchWithAuth('/api/workers/workerRegister', {
+      method: 'POST',
+      body: JSON.stringify({ data }),
+    });
+  },
+
+  getWorker(id: string) {
+    return fetchWithAuth<WorkerResponse>(`/api/workers/${id}`);
+  },
+
+  updateWorkerApprove(id: string) {
+    return fetchWithAuth(`/api/worker/${id}/approve`, {
+      method: 'PATCH',
+    });
+  },
+
+  updateWorkerReject(id: string) {
+    return fetchWithAuth(`/api/worker/${id}/reject`, {
+      method: 'PATCH',
+    });
+  },
+
+  updateWorkerProfile(data: WorkerProfile) {
+    const { id, ...rest } = data;
+    console.log('data update detail', rest);
+
+    return fetchWithAuth(`/api/workers/${id}/details`, {
+      method: 'PATCH',
+      body: JSON.stringify(rest),
+    });
+  },
+
+  getWorkerCategories() {
+    return fetchWithAuth(`/api/workers/categories`);
+  },
+
+  getWorkerRoles() {
+    return fetchWithAuth('/api/workers/roles');
+  },
+
+  getWorkerSpecialities() {
+    return fetchWithAuth('/api/workers/specialities');
+  },
+
+  getWorkerWorkTypes() {
+    return fetchWithAuth<[]>('/api/workers/work-types');
   },
 
   /** Companies */

@@ -46,65 +46,33 @@ export function TransactionTable({
 }: TransactionTableProps) {
   const { setSelectedTransaction } = useAdminStore();
 
-  const getStatusBadge = (status: string) => {
-    const variants = {
-      pending: 'outline',
-      completed: 'default',
-      failed: 'destructive',
-      cancelled: 'secondary',
-    } as const;
-
-    const colors = {
-      pending:
-        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-      completed:
-        'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-      failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-      cancelled:
-        'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
-    } as const;
-
-    return (
-      <Badge
-        className={colors[status as keyof typeof colors] || colors.pending}
-      >
-        {status.charAt(0).toUpperCase() + status.slice(1)}
-      </Badge>
-    );
-  };
-
   const getTypeBadge = (type: string) => {
+    const normalizedType = type.toUpperCase();
+
     const colors = {
-      deposit:
+      DEPOSIT:
         'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-      withdrawal:
-        'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
-      payment:
-        'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
-      refund:
-        'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300',
-      referral_bonus:
-        'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300',
-      fee: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
+      WITHDRAWAL: 'bg-red-100 text-red-800 dark:bg-blue-900 dark:text-blue-300',
     } as const;
 
     return (
-      <Badge className={colors[type as keyof typeof colors] || colors.fee}>
-        {type.replace('_', ' ').charAt(0).toUpperCase() +
-          type.replace('_', ' ').slice(1)}
+      <Badge className={colors[normalizedType as keyof typeof colors]}>
+        {normalizedType.charAt(0) + normalizedType.slice(1).toLowerCase()}
       </Badge>
     );
   };
 
   const getTransactionIcon = (type: string) => {
-    switch (type) {
-      case 'deposit':
-      case 'refund':
-      case 'referral_bonus':
+    const normalizedType = type.toUpperCase();
+
+    switch (normalizedType) {
+      case 'DEPOSIT':
+      case 'REFUND':
+      case 'REFERRAL_BONUS':
         return <ArrowDownLeft className="h-4 w-4 text-green-600" />;
-      case 'withdrawal':
-      case 'payment':
-      case 'fee':
+      case 'WITHDRAWAL':
+      case 'PAYMENT':
+      case 'FEE':
         return <ArrowUpRight className="h-4 w-4 text-red-600" />;
       default:
         return <RefreshCw className="h-4 w-4 text-blue-600" />;
@@ -112,15 +80,25 @@ export function TransactionTable({
   };
 
   const formatAmount = (amount: number, type: string) => {
-    const isIncoming = ['deposit', 'refund', 'referral_bonus'].includes(type);
-    const sign = isIncoming ? '+' : '-';
-    const color = isIncoming ? 'text-green-600' : 'text-red-600';
+    const normalizedType = type.toUpperCase();
+    console.log('normalized type', normalizedType);
 
-    return (
-      <span className={`font-medium ${color}`}>
-        {sign}${amount.toLocaleString()}
-      </span>
-    );
+    switch (normalizedType) {
+      case 'DEPOSIT':
+      case 'REFUND':
+      case 'REFERRAL_BONUS':
+        return (
+          <span className={`font-medium text-green-600`}>
+            +${amount.toLocaleString()}
+          </span>
+        );
+      default:
+        return (
+          <span className={`font-medium text-red-600`}>
+            -${amount.toLocaleString()}
+          </span>
+        );
+    }
   };
 
   if (isLoading) {
@@ -136,7 +114,7 @@ export function TransactionTable({
               <TableHead>User</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Amount</TableHead>
-              <TableHead>Status</TableHead>
+              {/* <TableHead>Status</TableHead> */}
               <TableHead>Date</TableHead>
               <TableHead>Fee</TableHead>
               <TableHead className="w-12"></TableHead>
@@ -206,7 +184,7 @@ export function TransactionTable({
             <TableHead>User</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Amount</TableHead>
-            <TableHead>Status</TableHead>
+            {/* <TableHead>Status</TableHead> */}
             <TableHead>Date</TableHead>
             <TableHead>Fee</TableHead>
             <TableHead className="w-12"></TableHead>
@@ -234,7 +212,6 @@ export function TransactionTable({
                     </div>
                     <div className="text-sm text-muted-foreground">
                       description
-                      {/* {transaction.transactions[0].description} */}
                     </div>
                   </div>
                 </div>
@@ -253,10 +230,7 @@ export function TransactionTable({
                   transaction.transactions[0].type
                 )}
               </TableCell>
-              <TableCell>
-                {/* {getStatusBadge(transaction.transactions[0].status)} */}
-                this is status
-              </TableCell>
+              {/* <TableCell>this is status</TableCell> */}
               <TableCell>
                 {format(
                   new Date(transaction.transactions[0].createdAt),
@@ -264,7 +238,6 @@ export function TransactionTable({
                 )}
               </TableCell>
               <TableCell>
-                {/* change this to fee */}
                 {transaction.balance ? (
                   <span className="text-muted-foreground">
                     ${transaction.balance.toFixed(2)}
@@ -289,7 +262,6 @@ export function TransactionTable({
                       View Details
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    {/* {transaction.status === 'pending' && ( */}
                     <>
                       <DropdownMenuItem>
                         <DollarSign className="mr-2 h-4 w-4" />
@@ -300,7 +272,6 @@ export function TransactionTable({
                         Cancel Transaction
                       </DropdownMenuItem>
                     </>
-                    {/* )} */}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

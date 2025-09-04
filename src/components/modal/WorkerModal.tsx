@@ -260,15 +260,92 @@ export default function RegisterWorkerDialog({
                       <SelectValue placeholder="Select role(s)" />
                     </SelectTrigger>
                     <SelectContent>
-                      {rolesData?.map((r: any) => (
-                        <SelectItem key={r.id} value={r.id}>
-                          {r.name}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="ADMIN">Admin</SelectItem>
+                      <SelectItem value="WORKER">Worker</SelectItem>
+                      <SelectItem value="COMPANY">Company</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
+              </>
+            )}
 
+            {/* <div>
+              <label className="text-sm font-medium text-gray-700">
+                Professional Role
+              </label>
+              <Input
+                type="text"
+                name="professionalRole"
+                value={formData.professionalRole}
+                onChange={handleChange}
+                className="mt-1"
+              />
+            </div> */}
+
+            {/* Professional Role */}
+            <div>
+              <label className="text-sm font-medium text-gray-700">
+                Professional Role
+              </label>
+              <Select
+                value={formData.professionalRole ?? ''}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, professionalRole: val })
+                }
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select a Proffessional Role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {rolesData?.map((r: any) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Category */}
+            <div>
+              <label className="text-sm font-medium text-gray-700">
+                Category
+              </label>
+              <Select
+                value={formData.categoryId ?? ''}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, categoryId: val })
+                }
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categoriesData?.map((c: any) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Experience */}
+            <div>
+              <label className="text-sm font-medium text-gray-700">
+                Experience
+              </label>
+              <Input
+                type="text"
+                name="experience"
+                value={formData.experience}
+                onChange={handleChange}
+                className="mt-1"
+              />
+            </div>
+
+            {isCreate && (
+              <>
                 {/* Specialities */}
                 <div>
                   <label className="text-sm font-medium text-gray-700">
@@ -324,58 +401,6 @@ export default function RegisterWorkerDialog({
                 </div>
               </>
             )}
-
-            {/* Professional Role */}
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Professional Role
-              </label>
-              <Input
-                type="text"
-                name="professionalRole"
-                value={formData.professionalRole}
-                onChange={handleChange}
-                className="mt-1"
-              />
-            </div>
-
-            {/* Experience */}
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Experience
-              </label>
-              <Input
-                type="text"
-                name="experience"
-                value={formData.experience}
-                onChange={handleChange}
-                className="mt-1"
-              />
-            </div>
-
-            {/* Category */}
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Category
-              </label>
-              <Select
-                value={formData.categoryId ?? ''}
-                onValueChange={(val) =>
-                  setFormData({ ...formData, categoryId: val })
-                }
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Select a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categoriesData?.map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
 
             {/* Skills */}
             <div className="sm:col-span-2">

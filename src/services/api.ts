@@ -174,7 +174,7 @@ export const api = {
   },
 
   getWorkerWorkTypes() {
-    return fetchWithAuth<[]>('/api/workers/work-types');
+    return fetchWithAuth('/api/workers/work-types');
   },
 
   /** Companies */

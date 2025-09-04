@@ -51,7 +51,7 @@ export default function UserSelectDialog({
 
   const fetchedUser = fetchedData as PaginatedResponse<User>;
 
-  const users = fetchedUser.data.items;
+  const users = fetchedUser?.data.items;
 
   useEffect(() => {
     setSelectedUserId(initialUserId || '');
@@ -82,7 +82,7 @@ export default function UserSelectDialog({
             <SelectValue placeholder="Select a user" />
           </SelectTrigger>
           <SelectContent>
-            {users.map((user) => (
+            {users?.map((user) => (
               <SelectItem key={user.id} value={user.id}>
                 {user.fullName} {user.email ? `(${user.email})` : ''}
               </SelectItem>

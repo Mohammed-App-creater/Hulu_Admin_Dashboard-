@@ -21,7 +21,12 @@ import { UserDetails } from '../components/UserDetails';
 import { useCompanies, useCreateCompany } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useEffect, useState } from 'react';
-import { Company, CompanyFilters, CreateCompanyForm } from '@/types';
+import {
+  Company,
+  CompanyFilters,
+  CreateCompanyForm,
+  EditCompanyForm,
+} from '@/types';
 import {
   Select,
   SelectContent,
@@ -73,9 +78,9 @@ export function CompanyManagement() {
     setSelectedCompanies([]);
   };
 
-  const handleExport = () => {
-    console.log('Export companies');
-  };
+  // const handleExport = () => {
+  //   console.log('Export companies');
+  // };
 
   const paginatedCompanies = companiesData?.slice(
     (currentPage - 1) * LIMIT,
@@ -89,14 +94,12 @@ export function CompanyManagement() {
     startPage = Math.max(endPage - visiblePages + 1, 1);
   }
 
-  // onClose
-  const handleCloseModal = () => {
-    setVisible(false);
-  };
-
   // onSubmit
-  const handleOnSubmit = (data: CreateCompanyForm) => {
-    createCompany(data);
+  const handleOnSubmit = (data: CreateCompanyForm | EditCompanyForm) => {
+    const createData = data as CreateCompanyForm;
+
+    console.log('create company data', createData);
+    createCompany(createData);
     setVisible(false);
   };
 
@@ -151,10 +154,10 @@ export function CompanyManagement() {
             </SelectContent>
           </Select>
 
-          <Button variant="outline" onClick={handleExport}>
+          {/* <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
-          </Button>
+          </Button> */}
           <Button onClick={() => setVisible(!visible)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Company
@@ -268,9 +271,10 @@ export function CompanyManagement() {
       {/* modal */}
       <CompanyRegisterModal
         visible={visible}
-        onClose={handleCloseModal}
+        onClose={() => setVisible(false)}
         onSubmit={handleOnSubmit}
         isCreating={isCreating}
+        mode="register"
       />
     </div>
   );

@@ -52,6 +52,8 @@ export function WorkerTable({
   const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
   const { mutate: editWorkerDetail, isSuccess } = useUpdateWorkerProfile();
 
+  console.log('worker inside worker table', workers);
+
   const handleEdit = (worker: Worker) => {
     setEditingWorker(worker);
     setOpen(true);
@@ -171,7 +173,7 @@ export function WorkerTable({
                 </TableCell>
 
                 {/* availability */}
-                <TableCell>
+                {/* <TableCell>
                   {worker.availability &&
                   Object.keys(worker.availability).length > 0 ? (
                     <div className="flex flex-col space-y-1">
@@ -183,6 +185,40 @@ export function WorkerTable({
                           </span>
                         )
                       )}
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground">Unavailable</span>
+                  )}
+                </TableCell> */}
+
+                <TableCell>
+                  {worker.availability?.days ? (
+                    <div className="flex flex-col space-y-1 text-xs">
+                      {/* Days */}
+                      <span>
+                        <strong>Days:</strong>{' '}
+                        {Array.isArray(worker.availability.days)
+                          ? worker.availability.days.join(', ') // array of strings
+                          : typeof worker.availability.days === 'object'
+                          ? Object.entries(worker.availability.days)
+                              .filter(([_, available]) => available) // only true days
+                              .map(
+                                ([day]) =>
+                                  day.charAt(0).toUpperCase() + day.slice(1)
+                              )
+                              .join(', ')
+                          : String(worker.availability.days)}{' '}
+                        {/* fallback if other */}
+                      </span>
+
+                      {/* Hours / time */}
+                      <span>
+                        <strong>Hours:</strong>{' '}
+                        {worker.availability.hours ||
+                          (Array.isArray(worker.availability.time)
+                            ? worker.availability.time.join(', ')
+                            : 'N/A')}
+                      </span>
                     </div>
                   ) : (
                     <span className="text-muted-foreground">Unavailable</span>
@@ -220,7 +256,12 @@ export function WorkerTable({
                         <Eye className="mr-2 h-4 w-4" />
                         View Details
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleEdit(worker)}>
+                      <DropdownMenuItem
+                        onClick={() => {
+                          handleEdit(worker);
+                          console.log('woker id in edit', worker);
+                        }}
+                      >
                         <Edit className="mr-2 h-4 w-4" />
                         Edit Profile
                       </DropdownMenuItem>
@@ -249,7 +290,7 @@ export function WorkerTable({
           onOpenChange={handleEditClose}
           onSubmit={handleEditSubmit}
           isSubmitting={false}
-          workerId={editingWorker.id}
+          workerId={editingWorker.userId}
         />
       )}
     </div>

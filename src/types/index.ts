@@ -84,6 +84,7 @@ export interface Worker extends User {
   Role: string | null;
   specialities: string[];
   workTypes: string[];
+  userId: string;
 }
 
 export interface WorkerProfile {
@@ -164,7 +165,7 @@ export type Company = {
   userId: string;
   companyLogo: string;
   businessLocation: string;
-  verificationDocuments: VerificationDocument[];
+  verificationDocuments: string[];
   user: User;
   jobs: Job[];
 };
@@ -179,19 +180,19 @@ export type PaginatedCompanies = {
   };
 };
 
-export interface VerificationDocument {
-  id: string;
-  type:
-    | 'business_license'
-    | 'tax_certificate'
-    | 'incorporation_certificate'
-    | 'other';
-  name: string;
-  documentUrl: string;
-  uploadDate: string;
-  status: VerificationStatus;
-  reviewNotes?: string;
-}
+// export interface VerificationDocument {
+//   id: string;
+//   type:
+//     | 'business_license'
+//     | 'tax_certificate'
+//     | 'incorporation_certificate'
+//     | 'other';
+//   name: string;
+//   documentUrl: string;
+//   uploadDate: string;
+//   status: VerificationStatus;
+//   reviewNotes?: string;
+// }
 
 // Job Management Types
 export interface Job {
@@ -528,6 +529,12 @@ export interface CreateCompanyForm {
   verificationFiles?: File[];
 }
 
+export interface EditCompanyForm {
+  companyLogo?: string;
+  businessLocation?: string;
+  verificationDocuments?: string[];
+}
+
 export interface UpdateUserForm {
   firstName?: string;
   lastName?: string;
@@ -563,7 +570,10 @@ export interface RegisterWorkerForm {
   portfolio: string[];
   specialityIds: string[];
   workTypeIds: string[];
-  availability: DaysAvailability;
+  availability: {
+    days: string;
+    time: string;
+  };
   professionalRole: string;
   experience: string;
   id: string;

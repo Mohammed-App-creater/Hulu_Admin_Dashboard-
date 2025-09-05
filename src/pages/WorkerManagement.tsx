@@ -23,7 +23,6 @@ import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
 import { RegisterWorkerForm, Worker } from '@/types';
 import RegisterWorkerDialog from '@/components/modal/WorkerModal';
-import { da } from 'date-fns/locale';
 
 export function WorkerManagement() {
   const [currentPage, setCurrentPage] = useState(1);

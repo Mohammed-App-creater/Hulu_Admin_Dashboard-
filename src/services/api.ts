@@ -21,6 +21,7 @@ export const api = {
   login(email: string, password: string) {
     return fetchWithAuth('/api/auth/login', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
   },
@@ -76,15 +77,20 @@ export const api = {
 
   createJob(data: CreateJobForm) {
     console.log('data comapny id', data.companyId);
+    const { companyId, ...rest } = data;
+
+    console.log('job post payload', rest);
     return fetchWithAuth(`/api/jobs/${data.companyId}`, {
       method: 'POST',
-      body: JSON.stringify(data),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rest),
     });
   },
 
   updateJob(id: string, data: Partial<Job>) {
     return fetchWithAuth(`/api/jobs/${id}`, {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
   },
@@ -113,6 +119,7 @@ export const api = {
   adjustWalletBalance(userId: string, amount: number, reason: string) {
     return fetchWithAuth(`/api/wallets/adjust`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, amount, reason }),
     });
   },
@@ -131,7 +138,8 @@ export const api = {
   createWorker(data: RegisterWorkerForm) {
     return fetchWithAuth('/api/workers/workerRegister', {
       method: 'POST',
-      body: JSON.stringify({ data }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
     });
   },
 
@@ -153,10 +161,11 @@ export const api = {
 
   updateWorkerProfile(data: WorkerProfile) {
     const { id, ...rest } = data;
-    console.log('data update detail', rest);
+    console.log('data update detail', rest, id);
 
     return fetchWithAuth(`/api/workers/${id}/details`, {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(rest),
     });
   },
@@ -192,8 +201,10 @@ export const api = {
   },
 
   createCompany(data: CreateCompanyForm) {
+    console.log('huuhuhuuuu', data);
     return fetchWithAuth('/api/company/register', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
   },
@@ -201,11 +212,20 @@ export const api = {
   updateCompany(id: string, data: Partial<CreateCompanyForm>) {
     return fetchWithAuth(`/api/company/${id}`, {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
   },
 
-  deleteCompany(id: string) {
-    return fetchWithAuth(`/api/company/${id}`, { method: 'DELETE' });
+  updateCompanyApprove(id: string) {
+    return fetchWithAuth(`/api/company/${id}`, {
+      method: 'PATCH',
+    });
+  },
+
+  updateCompanyReject(id: string) {
+    return fetchWithAuth(`/api/company/${id}`, {
+      method: 'PATCH',
+    });
   },
 };

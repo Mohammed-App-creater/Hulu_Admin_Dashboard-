@@ -29,7 +29,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAdminStore } from '../stores/adminStore';
-import type { Company } from '../types';
+import type { Company, EditCompanyForm, User } from '../types';
+import CompanyRegisterModal from './modal/companyModal';
+import { useState } from 'react';
 
 interface CompanyTableProps {
   companies: Company[];
@@ -47,6 +49,12 @@ export function CompanyTable({
   onSelectAll,
 }: CompanyTableProps) {
   const { setSelectedUser } = useAdminStore();
+  const [open, setOpen] = useState(false);
+  const [selectCompany, setSelectCompany] = useState<EditCompanyForm>({
+    companyLogo: '',
+    businessLocation: '',
+    verificationDocuments: [],
+  });
 
   const getInitials = (companyName: string) => {
     return companyName
@@ -56,6 +64,8 @@ export function CompanyTable({
       .toUpperCase()
       .slice(0, 2);
   };
+
+  const handleEdit = () => {};
 
   const getVerificationBadge = (verification?: string) => {
     if (!verification) return <Badge variant="secondary">N/A</Badge>;
@@ -249,7 +259,16 @@ export function CompanyTable({
                       <Eye className="mr-2 h-4 w-4" />
                       View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setOpen(false);
+                        setSelectCompany({
+                          businessLocation: company.businessLocation,
+                          verificationDocuments: company.verificationDocuments,
+                          companyLogo: company.companyLogo,
+                        });
+                      }}
+                    >
                       <Edit className="mr-2 h-4 w-4" />
                       Edit Company
                     </DropdownMenuItem>
@@ -269,6 +288,15 @@ export function CompanyTable({
           ))}
         </TableBody>
       </Table>
+
+      <CompanyRegisterModal
+        visible={open}
+        onClose={() => setOpen(false)}
+        onSubmit={handleEdit}
+        isCreating={false}
+        mode="edit"
+        initialData={selectCompany}
+      />
     </div>
   );
 }

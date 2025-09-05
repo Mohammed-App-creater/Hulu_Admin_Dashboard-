@@ -119,10 +119,10 @@ export function JobManagement() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExport}>
+          {/* <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
-          </Button>
+          </Button> */}
           <Button onClick={() => setVisible(!visible)}>
             <Plus className="h-4 w-4 mr-2" />
             Create Job

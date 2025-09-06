@@ -25,7 +25,12 @@ import {
 import { TransactionFilters } from '../components/TransactionFilters';
 import { TransactionTable } from '../components/TransactionTable';
 import { WalletBalanceAdjustment } from '../components/modal/WalletBalanceAdjustment';
-import { useUsers, useWallet, useWalletAnalytics } from '../hooks/useApi';
+import {
+  useCreateWallet,
+  useUsers,
+  useWallet,
+  useWalletAnalytics,
+} from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type {
   ApiWalletResponse,
@@ -57,6 +62,8 @@ export function WalletOverview() {
   const { data: analyticsData, isLoading: analyticsLoading } =
     useWalletAnalytics();
   const walletStats = analyticsData as WalletStats;
+
+  const { mutate: createWalletHook } = useCreateWallet();
 
   const pageSize = 10; // Transactions per page
   const totalPages = transactionsData
@@ -119,6 +126,11 @@ export function WalletOverview() {
   }
 
   // create a wallet
+  const createWallet = () => {
+    createWalletHook(selectedUser);
+
+    setDialogOpen(false);
+  };
 
   if (transactionsError) {
     return (
@@ -155,10 +167,10 @@ export function WalletOverview() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="link" onClick={handleExport}>
+          {/* <Button variant="link" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
-          </Button>
+          </Button> */}
           <Button variant="outline" onClick={() => setDialogOpen(true)}>
             <Settings className="h-4 w-4 mr-2" />
             Add Wallet
@@ -330,8 +342,6 @@ export function WalletOverview() {
       <WalletBalanceAdjustment
         open={showBalanceAdjustment}
         onClose={() => setShowBalanceAdjustment(false)}
-        userId="1"
-        currentBalance={2500}
       />
 
       <UserSelectDialog
@@ -339,6 +349,7 @@ export function WalletOverview() {
         onOpenChange={setDialogOpen}
         onSelect={setSelectedUser}
         currentPage={currentPage}
+        onSubmit={() => createWallet()}
       />
     </div>
   );

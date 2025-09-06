@@ -277,7 +277,7 @@ export const useReferralAnalytics = (
 export const useWallet = (opts: HookOptions = {}) => {
   return useQuery({
     queryKey: queryKeys.wallet(),
-    queryFn: () => api.getWallet(),
+    queryFn: () => api.getWallets(),
     ...opts,
   });
 };
@@ -334,12 +334,12 @@ export const useAdjustWalletBalance = (opts: HookOptions = {}) => {
     mutationFn: ({
       userId,
       amount,
-      reason,
+      type,
     }: {
       userId: string;
       amount: number;
-      reason: string;
-    }) => api.adjustWalletBalance(userId, amount, reason),
+      type: string;
+    }) => api.adjustWalletBalance(userId, amount, type),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });

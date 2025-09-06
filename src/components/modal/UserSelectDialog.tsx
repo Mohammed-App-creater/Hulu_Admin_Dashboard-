@@ -25,6 +25,7 @@ interface UserSelectDialogProps {
   onSelect: (userId: string) => void;
   initialUserId?: string;
   currentPage: number;
+  onSubmit: () => void;
 }
 
 export default function UserSelectDialog({
@@ -33,6 +34,7 @@ export default function UserSelectDialog({
   currentPage,
   onSelect,
   initialUserId,
+  onSubmit,
 }: UserSelectDialogProps) {
   const [selectedUserId, setSelectedUserId] = useState(initialUserId || '');
 
@@ -45,8 +47,6 @@ export default function UserSelectDialog({
     refetch,
   } = useUsers({
     ...userFilters,
-    page: currentPage,
-    limit: 10,
   });
 
   const fetchedUser = fetchedData as PaginatedResponse<User>;
@@ -60,7 +60,7 @@ export default function UserSelectDialog({
   const handleConfirm = () => {
     const user = users.find((u) => u.id === selectedUserId);
     if (user) onSelect(user.id);
-    onOpenChange(false);
+    onSubmit();
   };
 
   return (

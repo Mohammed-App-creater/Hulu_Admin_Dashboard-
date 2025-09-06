@@ -19,35 +19,47 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAdjustWalletBalance } from '../../hooks/useApi';
+import { useAdjustWalletBalance, useUsers } from '../../hooks/useApi';
 import { useMemo, useState } from 'react';
+import { PaginatedResponse, User } from '@/types';
+import { useAdminStore } from '@/stores/adminStore';
 
 interface WalletBalanceAdjustmentProps {
   open: boolean;
   onClose: () => void;
-  userId?: string;
-  currentBalance?: number;
 }
 
 export function WalletBalanceAdjustment({
   open,
   onClose,
-  userId,
-  currentBalance = 0,
 }: WalletBalanceAdjustmentProps) {
-  const [adjustmentType, setAdjustmentType] = useState<'add' | 'subtract'>(
-    'add'
-  );
+  const [adjustmentType, setAdjustmentType] = useState<
+    'DEPOSIT' | 'WITHDRAWAL'
+  >('DEPOSIT');
   const [amount, setAmount] = useState('');
-  const [reason, setReason] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [userId, setUserId] = useState('');
+
+  const currentBalance = 2500;
 
   const adjustBalance = useAdjustWalletBalance();
 
+  // fetch the user
+  const { userFilters } = useAdminStore();
+
+  const { data: fetchedData, isLoading: isLoadingUser } = useUsers({
+    ...userFilters,
+  });
+
+  const fetchedUser = fetchedData as PaginatedResponse<User>;
+
+  const users = fetchedUser?.data.items;
+
+  // handle button
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!userId || !amount || !reason) {
+    if (!userId || !amount || !adjustmentType) {
       toast('Error', {
         description: 'Please fill in all required fields.',
       });
@@ -63,26 +75,31 @@ export function WalletBalanceAdjustment({
     }
 
     const finalAmount =
-      adjustmentType === 'subtract' ? -adjustmentAmount : adjustmentAmount;
+      adjustmentType === 'WITHDRAWAL' ? -adjustmentAmount : adjustmentAmount;
 
     setIsLoading(true);
+
+    const payload = {
+      userId,
+      amount: finalAmount,
+      type: adjustmentType,
+    };
+
+    console.log('payload ', payload);
+
     try {
-      await adjustBalance.mutateAsync({
-        userId,
-        amount: finalAmount,
-        reason,
-      });
+      await adjustBalance.mutateAsync(payload);
 
       toast('Balance Adjusted', {
         description: `Wallet balance has been ${
-          adjustmentType === 'add' ? 'increased' : 'decreased'
+          adjustmentType === 'DEPOSIT' ? 'increased' : 'decreased'
         } by $${adjustmentAmount.toFixed(2)}.`,
       });
 
       // Reset form
       setAmount('');
-      setReason('');
-      setAdjustmentType('add');
+      setUserId('');
+      setAdjustmentType('DEPOSIT');
       onClose();
     } catch (error) {
       toast('Error', {
@@ -96,7 +113,7 @@ export function WalletBalanceAdjustment({
   const newBalance = useMemo(() => {
     const adjustmentAmount = Number.parseFloat(amount) || 0;
     const finalAmount =
-      adjustmentType === 'subtract' ? -adjustmentAmount : adjustmentAmount;
+      adjustmentType === 'DEPOSIT' ? -adjustmentAmount : adjustmentAmount;
     return currentBalance + finalAmount;
   }, [currentBalance, amount, adjustmentType]);
 
@@ -113,6 +130,27 @@ export function WalletBalanceAdjustment({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
+            <Label htmlFor="adjustment-type">Select User</Label>
+            <Select value={userId} onValueChange={setUserId} required>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a user" />
+              </SelectTrigger>
+              <SelectContent>
+                {isLoadingUser ? (
+                  <SelectItem value="null">loading users....</SelectItem>
+                ) : (
+                  users?.map((user) => (
+                    <SelectItem key={user.id} value={user.id}>
+                      {user.fullName} {user.email ? `(${user.email})` : ''}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+              -
+            </Select>
+          </div>
+
+          <div className="space-y-2">
             <Label>Current Balance</Label>
             <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
               <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -126,21 +164,22 @@ export function WalletBalanceAdjustment({
             <Label htmlFor="adjustment-type">Adjustment Type</Label>
             <Select
               value={adjustmentType}
-              onValueChange={(value: 'add' | 'subtract') =>
+              onValueChange={(value: 'DEPOSIT' | 'WITHDRAWAL') =>
                 setAdjustmentType(value)
               }
+              required
             >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="add">
+                <SelectItem value="DEPOSIT">
                   <div className="flex items-center gap-2">
                     <Plus className="h-4 w-4 text-green-600" />
                     Add to Balance
                   </div>
                 </SelectItem>
-                <SelectItem value="subtract">
+                <SelectItem value="WITHDRAWAL">
                   <div className="flex items-center gap-2">
                     <Minus className="h-4 w-4 text-red-600" />
                     Subtract from Balance
@@ -176,18 +215,6 @@ export function WalletBalanceAdjustment({
                 ${newBalance.toLocaleString()}
               </span>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="reason">Reason for Adjustment</Label>
-            <Textarea
-              id="reason"
-              placeholder="Explain why this balance adjustment is necessary..."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              required
-              rows={3}
-            />
           </div>
 
           <DialogFooter>

@@ -100,12 +100,14 @@ export const api = {
   },
 
   /** Wallet & Transactions */
-  getWallet() {
+  getWallets() {
     return fetchWithAuth('/api/wallets');
   },
 
   createWallet(id: string) {
-    return fetchWithAuth(`/api/${id}/create`);
+    return fetchWithAuth(`/api/wallets/${id}/create`, {
+      method: 'POST',
+    });
   },
 
   getTransactions() {
@@ -116,11 +118,12 @@ export const api = {
     return fetchWithAuth(`/api/transactions/${id}`);
   },
 
-  adjustWalletBalance(userId: string, amount: number, reason: string) {
-    return fetchWithAuth(`/api/wallets/adjust`, {
-      method: 'POST',
+  adjustWalletBalance(userId: string, amount: number, type: string) {
+    console.log('payload for the adjust', userId, amount, type);
+    return fetchWithAuth(`/api/wallets/${userId}/adjust`, {
+      method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, amount, reason }),
+      body: JSON.stringify({ amount, type }),
     });
   },
 

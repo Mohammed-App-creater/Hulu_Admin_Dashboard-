@@ -33,6 +33,13 @@ import type { Job, Skill } from '../types';
 import { toast } from 'sonner';
 import JobDialog from './modal/JobModal';
 import { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 
 interface JobTableProps {
   jobs: Job[];
@@ -41,6 +48,12 @@ interface JobTableProps {
   onSelectJob: (jobId: string) => void;
   onSelectAll: (checked: boolean) => void;
 }
+
+type SkillModalProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  skills: string[];
+};
 
 export function JobTable({
   jobs,
@@ -52,8 +65,11 @@ export function JobTable({
   const { setSelectedJob } = useAdminStore();
   const deleteJob = useDeleteJob();
   const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [skillOnModal, setSkillOnModal] = useState<string[]>([]);
 
   const getStatusBadge = (status: string) => {
+    status = status.toLocaleLowerCase();
     const colors = {
       draft: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
       active:
@@ -72,13 +88,13 @@ export function JobTable({
     );
   };
 
-  const getSkillBadges = (skills: Skill[]) => {
+  const getSkillBadges = (skills: string[]) => {
     const topSkills = skills.slice(0, 2);
     return (
       <div className="flex flex-wrap gap-1">
         {topSkills.map((skill, index) => (
           <Badge key={index} variant="outline" className="text-xs">
-            {skill.name}
+            {skill}
           </Badge>
         ))}
         {skills.length > 2 && (
@@ -87,6 +103,26 @@ export function JobTable({
           </Badge>
         )}
       </div>
+    );
+  };
+
+  const SkillModal = ({ open, onOpenChange, skills }: SkillModalProps) => {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Required Skills</DialogTitle>
+          </DialogHeader>
+
+          <ul className="list-disc pl-6 space-y-2">
+            {skills.map((skill, index) => (
+              <li key={index} className="text-sm text-gray-700">
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
     );
   };
 
@@ -106,6 +142,8 @@ export function JobTable({
   const handleCloseModal = () => {
     setVisible(false);
   };
+
+  console.log('this is paginated jobs', jobs);
 
   if (isLoading) {
     return (
@@ -190,6 +228,7 @@ export function JobTable({
             <TableHead>Company</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Skills Required</TableHead>
+            <TableHead>Job Type</TableHead>
             <TableHead>Location</TableHead>
             <TableHead>Salary Range</TableHead>
             <TableHead>Applications</TableHead>
@@ -218,39 +257,34 @@ export function JobTable({
                   </div>
                 </div>
               </TableCell>
-              {/* <TableCell>
-                <div className="font-medium">
-                  {job.company?.companyName || 'Unknown'}
-                </div>
-              </TableCell> */}
+              <TableCell>
+                <div className="font-medium">{job.company.user.fullName}</div>
+              </TableCell>
               <TableCell>{getStatusBadge(job.status)}</TableCell>
-              <TableCell>{getSkillBadges(job.requiredSkills || [])}</TableCell>
+              <TableCell
+                onClick={() => {
+                  setOpen(true);
+                  setSkillOnModal(job.requiredSkills);
+                }}
+              >
+                {getSkillBadges(job.requiredSkills)}
+              </TableCell>
+              <TableCell>{job.jobType}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-1">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  {/* <span>
-                    {[
-                      job.location.address?.country,
-                      job.location.address?.city,
-                      job.location.address?.state,
-                      job.location.address?.zipCode,
-                      job.location.address?.country,
-                    ]
-                      .filter(Boolean) // removes undefined or null
-                      .join(', ')}
-                  </span> */}
+                  <span>{job.jobLocation}</span>
                 </div>
               </TableCell>
 
               <TableCell>
                 <div className="flex items-center gap-1">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <span>Currency :- {job.payRate.currency}</span>
-                  <span>${job.payRate.amount} </span>
+                  <span>{job.payRate} </span>
                 </div>
               </TableCell>
               <TableCell>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-3 ml-3">
                   <Users className="h-4 w-4 text-muted-foreground" />
                   <span>{job.applications?.length || 0}</span>
                 </div>
@@ -298,6 +332,12 @@ export function JobTable({
           ))}
         </TableBody>
       </Table>
+
+      <SkillModal
+        open={open}
+        onOpenChange={() => setOpen(false)}
+        skills={skillOnModal}
+      />
     </div>
   );
 }

@@ -199,10 +199,10 @@ export interface Job {
   id: string;
   title: string;
   description: string;
-  requiredSkills: Skill[];
+  requiredSkills: string[];
   optionalSkills: Skill[];
-  location: JobLocation;
-  payRate: PayRate;
+  jobLocation: string;
+  payRate: string;
   status: JobStatus;
   companyId: string;
   company: Company;

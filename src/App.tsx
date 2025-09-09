@@ -33,8 +33,6 @@ function App() {
 function AppRoutes() {
   const { isAuthenticated } = useAuthStore();
 
-  // const isAuthenticated = true;
-
   if (!isAuthenticated) {
     return (
       <Routes>

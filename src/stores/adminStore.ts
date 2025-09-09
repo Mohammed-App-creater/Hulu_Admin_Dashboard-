@@ -7,6 +7,8 @@ import type {
   UserFilters,
   JobFilters,
   TransactionFilters,
+  WorkerFilters,
+  WorkerEntity,
 } from '../types';
 
 interface AdminState {
@@ -14,6 +16,7 @@ interface AdminState {
   selectedUser: User | null;
   selectedJob: Job | null;
   selectedCompany: Company | null;
+  selectedWorker: WorkerEntity | null;
   selectedTransaction: Transaction | null;
   companies: Company[] | null;
 
@@ -21,6 +24,7 @@ interface AdminState {
   userFilters: UserFilters;
   jobFilters: JobFilters;
   transactionFilters: TransactionFilters;
+  workerFilters: WorkerFilters;
 
   // UI state
   sidebarOpen: boolean;
@@ -30,9 +34,11 @@ interface AdminState {
   setSelectedUser: (user: User | null) => void;
   setSelectedJob: (job: Job | null) => void;
   setSelectedCompany: (company: Company | null) => void;
+  setSelectedWorker: (worker: WorkerEntity | null) => void;
   setSelectedTransaction: (transaction: Transaction | null) => void;
   setUserFilters: (filters: UserFilters) => void;
   setJobFilters: (filters: JobFilters) => void;
+  setWorkerFilters: (filters: WorkerFilters) => void;
   setTransactionFilters: (filters: TransactionFilters) => void;
   setSidebarOpen: (open: boolean) => void;
   setCurrentPage: (page: string) => void;
@@ -45,9 +51,11 @@ export const useAdminStore = create<AdminState>((set) => ({
   selectedUser: null,
   selectedJob: null,
   selectedCompany: null,
+  selectedWorker: null,
   selectedTransaction: null,
   userFilters: {},
   jobFilters: {},
+  workerFilters: {},
   transactionFilters: {},
   sidebarOpen: true,
   currentPage: 'dashboard',
@@ -57,10 +65,12 @@ export const useAdminStore = create<AdminState>((set) => ({
   setSelectedUser: (user) => set({ selectedUser: user }),
   setSelectedJob: (job) => set({ selectedJob: job }),
   setSelectedCompany: (company) => set({ selectedCompany: company }),
+  setSelectedWorker: (worker) => set({ selectedWorker: worker }),
   setSelectedTransaction: (transaction) =>
     set({ selectedTransaction: transaction }),
   setUserFilters: (filters) => set({ userFilters: filters }),
   setJobFilters: (filters) => set({ jobFilters: filters }),
+  setWorkerFilters: (filters) => set({ workerFilters: filters }),
   setTransactionFilters: (filters) => set({ transactionFilters: filters }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setCurrentPage: (page) => set({ currentPage: page }),

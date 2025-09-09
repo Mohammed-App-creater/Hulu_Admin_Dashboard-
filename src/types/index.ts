@@ -30,6 +30,12 @@ export type TransactionStatus =
   | 'failed'
   | 'cancelled';
 
+// types.ts (or wherever you keep your types)
+export type GenericFilters = Record<
+  string,
+  string | number | string[] | undefined
+>;
+
 // User Management Types
 export interface User {
   id: string;
@@ -59,32 +65,72 @@ export interface Address {
 }
 
 // Worker Management Types
-export interface Worker extends User {
-  professionalRole: string;
+export interface WorkerEntity {
+  id: string;
+  professionalRole: string | null;
   profilePhoto: string | null;
   skills: string[];
-  workType: string[];
   experience: string;
   nationalIdUrl: string | null;
   portfolio: string[];
+
   availability: {
-    monday?: string;
-    tuesday?: string;
-    wednesday?: string;
-    thursday?: string;
-    friday?: string;
-    saturday?: string;
-    sunday?: string;
-    [key: string]: string | undefined;
+    days: {
+      monday: boolean;
+      tuesday: boolean;
+      wednesday: boolean;
+      thursday: boolean;
+      friday: boolean;
+      saturday: boolean;
+      sunday: boolean;
+      [key: string]: boolean;
+    };
+    time: string[]; // ["morning", "afternoon"]
   };
+
   badges: string[];
-  roleId: string | null;
+
   categoryId: string | null;
-  category: string | null;
-  Role: string | null;
-  specialities: string[];
-  workTypes: string[];
+  category: {
+    id: string;
+    name: string;
+  } | null;
+
+  roleId: string | null;
+  Role: {
+    id: string;
+    name: string;
+  }; // if backend sends it as a field
+
+  specialities: {
+    workerId: string;
+    specialityId: string;
+    speciality: {
+      id: string;
+      name: string;
+      description: string;
+      roleId: string;
+    };
+  }[];
+
+  workTypes: {
+    workerId: string;
+    workTypeId: string;
+    workType: {
+      id: string;
+      name: string;
+      description: string;
+      specialityId: string;
+    };
+  }[];
+
   userId: string;
+  user: User;
+
+  _count?: {
+    applications: number;
+    reviews: number;
+  };
 }
 
 export interface WorkerProfile {
@@ -296,11 +342,13 @@ export interface Wallet {
   userId: string;
   balance: number;
   currency: string;
-  escrowBalance: number;
-  totalEarnings: number;
-  totalSpent: number;
-  pendingWithdrawals: number;
-  lastUpdated: string;
+  user: User;
+  transactions: Transaction[];
+  // escrowBalance: number;
+  // totalEarnings: number;
+  // totalSpent: number;
+  // pendingWithdrawals: number;
+  // lastUpdated: string;
 }
 
 export interface Transaction {
@@ -457,17 +505,36 @@ export interface PaginatedResponse<T> {
   };
 }
 
+export interface UnPaginatedResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
+
 // Filter and Search Types
-export interface UserFilters {
+export interface UserFilters extends GenericFilters {
   eamil?: string;
   role?: UserRole[];
   status?: UserStatus[];
   verification?: VerificationStatus[];
-  dataFrom?: string;
-  dataTo?: string;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
   limit?: number;
   search?: string;
+}
+
+export interface WorkerFilters extends GenericFilters {
+  categoryId?: string;
+  roleId?: string;
+  specialtyId?: string;
+  workTypeId?: string;
+  title?: string;
+  jobLocation?: string;
+  payRate?: number;
+  jobType?: string;
+  startDate?: string; // ISO date string
+  requiredSkills?: string[]; // array of strings
 }
 
 export interface JobFilters {
@@ -478,7 +545,7 @@ export interface JobFilters {
   search?: string;
 }
 
-export interface CompanyFilters {
+export interface CompanyFilters extends GenericFilters {
   status?: 'ACTIVE' | 'INACTIVE';
   verfication?: 'APPROVED' | 'PENDING';
 }
@@ -592,35 +659,6 @@ export interface AdminAction {
 }
 
 // worker
-
-export interface WorkersResponse {
-  data: Worker[];
-  success: boolean;
-  message: string;
-}
-
-export interface WorkerResponse {
-  data: {
-    id: string;
-    userId: string;
-    categoryId: string | null;
-    professionalRole: string;
-    profilePhoto: string | null;
-    skills: string[];
-    workType: string[];
-    experience: string;
-    nationalIdUrl: string | null;
-    portfolio: string[];
-    availability: DaysAvailability;
-    badges: any[];
-    role: string;
-    user: User;
-    licenses: any[];
-  };
-  success: boolean;
-  message: string;
-}
-
 export interface Category {
   id: string;
   name: string;

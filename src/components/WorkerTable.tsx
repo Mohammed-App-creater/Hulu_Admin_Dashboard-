@@ -5,6 +5,8 @@ import {
   CheckCircle,
   XCircle,
   Briefcase,
+  PowerOff,
+  Power,
 } from 'lucide-react';
 import {
   Table,
@@ -27,13 +29,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAdminStore } from '../stores/adminStore';
-import type { RegisterWorkerForm, Worker, WorkerProfile } from '../types';
+import type { RegisterWorkerForm, WorkerEntity, WorkerProfile } from '../types';
 import { useState } from 'react';
 import RegisterWorkerDialog from './modal/WorkerModal';
 import { useUpdateWorkerProfile } from '@/hooks/useApi';
+import { toast } from 'sonner';
 
 interface WorkerTableProps {
-  workers: Worker[];
+  workers: WorkerEntity[];
   isLoading: boolean;
   selectedWorkers: string[];
   onSelectWorker: (workerId: string) => void;
@@ -47,14 +50,14 @@ export function WorkerTable({
   onSelectWorker,
   onSelectAll,
 }: WorkerTableProps) {
-  const { setSelectedUser } = useAdminStore();
+  const { setSelectedWorker } = useAdminStore();
   const [open, setOpen] = useState(false);
-  const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
+  const [editingWorker, setEditingWorker] = useState<WorkerEntity | null>(null);
   const { mutate: editWorkerDetail, isSuccess } = useUpdateWorkerProfile();
 
   console.log('worker inside worker table', workers);
 
-  const handleEdit = (worker: Worker) => {
+  const handleEdit = (worker: WorkerEntity) => {
     setEditingWorker(worker);
     setOpen(true);
   };
@@ -74,6 +77,33 @@ export function WorkerTable({
       setEditingWorker(null);
     }
   };
+
+  // handle reject and approval
+  // const handleStatusToggle = async (worker: WorkerEntity) => {
+  //   const newStatus =
+  //     worker.status.toLocaleLowerCase() === 'active' ? 'inactive' : 'active';
+  //   try {
+  //     if (newStatus === 'active') {
+  //       const res = await activate.mutateAsync({
+  //         id: worker.id,
+  //       });
+  //       // console.log('Activate response:', res);
+  //     } else {
+  //       const res = await deactivate.mutateAsync({
+  //         id: worker.id,
+  //       });
+
+  //       // console.log('Deactivate response:', res);
+  //     }
+  //     toast('Status Updated', {
+  //       description: `worker status changed to ${newStatus}.`,
+  //     });
+  //   } catch (error) {
+  //     toast('Error', {
+  //       description: 'Failed to update worker status. Please try again.',
+  //     });
+  //   }
+  // };
 
   const getSkillBadges = (skills: string[]) => {
     const topSkills = skills.slice(0, 3);
@@ -102,7 +132,7 @@ export function WorkerTable({
   }
 
   return (
-    <div className="rounded-md border">
+    <div className="rounded-md border ">
       <Table>
         <TableHeader>
           <TableRow>
@@ -125,7 +155,7 @@ export function WorkerTable({
             <TableHead>Skills</TableHead>
             <TableHead>Experience</TableHead>
             <TableHead>Availability</TableHead>
-            <TableHead>National ID</TableHead>
+
             <TableHead className="w-12"></TableHead>
           </TableRow>
         </TableHeader>
@@ -135,7 +165,7 @@ export function WorkerTable({
               <TableRow
                 key={worker.id}
                 className="cursor-pointer"
-                onClick={() => setSelectedUser(worker)}
+                onClick={() => setSelectedWorker(worker)}
               >
                 {/* selection checkbox */}
                 <TableCell onClick={(e) => e.stopPropagation()}>
@@ -150,10 +180,12 @@ export function WorkerTable({
                   <div className="flex items-center gap-3">
                     <Avatar>
                       <AvatarImage src={worker.profilePhoto || ''} />
-                      <AvatarFallback></AvatarFallback>
+                      <AvatarFallback>
+                        {worker.user.fullName?.charAt(0).toLocaleUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                     <div>
-                      <div className="font-medium">{worker.email}</div>
+                      <div className="font-medium">{worker.user.fullName}</div>
                     </div>
                   </div>
                 </TableCell>
@@ -173,24 +205,6 @@ export function WorkerTable({
                 </TableCell>
 
                 {/* availability */}
-                {/* <TableCell>
-                  {worker.availability &&
-                  Object.keys(worker.availability).length > 0 ? (
-                    <div className="flex flex-col space-y-1">
-                      {Object.entries(worker.availability).map(
-                        ([day, time]) => (
-                          <span key={day} className="text-xs">
-                            <strong className="capitalize">{day}:</strong>{' '}
-                            {time}
-                          </span>
-                        )
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-muted-foreground">Unavailable</span>
-                  )}
-                </TableCell> */}
-
                 <TableCell>
                   {worker.availability?.days ? (
                     <div className="flex flex-col space-y-1 text-xs">
@@ -214,31 +228,14 @@ export function WorkerTable({
                       {/* Hours / time */}
                       <span>
                         <strong>Hours:</strong>{' '}
-                        {worker.availability.hours ||
-                          (Array.isArray(worker.availability.time)
-                            ? worker.availability.time.join(', ')
-                            : 'N/A')}
+                        {Array.isArray(worker.availability.time) &&
+                        worker.availability.time.length > 0
+                          ? worker.availability.time.join(', ')
+                          : 'N/A'}
                       </span>
                     </div>
                   ) : (
                     <span className="text-muted-foreground">Unavailable</span>
-                  )}
-                </TableCell>
-
-                {/* national id */}
-                <TableCell>
-                  {worker.nationalIdUrl ? (
-                    <a
-                      href={worker.nationalIdUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 underline"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      View
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">N/A</span>
                   )}
                 </TableCell>
 
@@ -252,7 +249,9 @@ export function WorkerTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => setSelectedUser(worker)}>
+                      <DropdownMenuItem
+                        onClick={() => setSelectedWorker(worker)}
+                      >
                         <Eye className="mr-2 h-4 w-4" />
                         View Details
                       </DropdownMenuItem>
@@ -267,13 +266,20 @@ export function WorkerTable({
                       </DropdownMenuItem>
 
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem>
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Approve Certifications
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <XCircle className="mr-2 h-4 w-4" />
-                        Review Portfolio
+                      <DropdownMenuItem
+                      // onClick={() => handleStatusToggle(worker)}
+                      >
+                        {/* {worker.user.status === 'active' ? (
+                          <>
+                            <PowerOff className="mr-2 h-4 w-4" />
+                            Deactivate
+                          </>
+                        ) : (
+                          <>
+                            <Power className="mr-2 h-4 w-4" />
+                            Activate
+                          </>
+                        )} */}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

@@ -42,9 +42,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAdminStore } from '../stores/adminStore';
 import { useEffect } from 'react';
+import { useAuthStore } from '@/stores/authStore';
 
 //dropdown for user
 const UserDropDown = () => {
+  // logout
+  const logout = useAuthStore((state) => state.logout);
+
   return (
     <>
       <DropdownMenuContent
@@ -73,7 +77,7 @@ const UserDropDown = () => {
           Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={() => logout()}>
           <LogOut />
           Log out
         </DropdownMenuItem>
@@ -232,7 +236,7 @@ export function Layout({ children }: LayoutProps) {
       {/* nav in side the board */}
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
+          {/* <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
             <div className="h-4 w-px bg-sidebar-border" />
             <div className="flex flex-1 items-center gap-4">
@@ -245,7 +249,7 @@ export function Layout({ children }: LayoutProps) {
                 />
               </div>
             </div>
-          </div>
+          </div> */}
           <div className="ml-auto px-4">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="relative">

@@ -4,7 +4,6 @@ import {
   useQueryClient,
   QueryKey,
 } from '@tanstack/react-query';
-import { fetchWithAuth } from '../services/fetchWithAuth';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import type {
@@ -16,6 +15,9 @@ import type {
   ReferralStats,
   RegisterWorkerForm,
   WorkerProfile,
+  WorkerFilters,
+  WorkerEntity,
+  Company,
 } from '../types';
 import type { UserStats, JobStats, WalletStats } from '@/types';
 import { api } from '@/services/api';
@@ -26,12 +28,17 @@ export const queryKeys = {
   user: (id: string) => ['user', id],
   jobs: (filters?: JobFilters, page?: number) => ['jobs', filters, page],
   job: (id: string) => ['job', id],
-  wallet: () => ['wallet'],
+  wallets: () => ['wallet'],
+  wallet: (id: string) => ['wallet', id],
   transactions: () => ['transactions'],
   transaction: (id: string) => ['transaction', id],
   companies: (filters?: CompanyFilters) => ['companies', filters],
   company: (id: string) => ['company', id],
-  workers: (page?: number) => ['workers', page],
+  workers: (filters?: WorkerFilters, page?: number) => [
+    'workers',
+    filters,
+    page,
+  ],
   worker: (id: string) => ['company', id],
 };
 
@@ -80,14 +87,14 @@ export const useUser = (id: string, opts: HookOptions = {}) => {
   });
 };
 
+// status activate and deactivate for all (user, worker, company)
 export const useActivateUser = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: { id: string }) => api.activateUser(id),
+    mutationFn: ({ id }: { id: string }) => api.activate(id),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
-      toast.success('User activated');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
@@ -99,11 +106,41 @@ export const useActivateUser = (opts: HookOptions = {}) => {
 export const useDeactivateUser = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: { id: string }) => api.deactivateUser(id),
+    mutationFn: ({ id }: { id: string }) => api.deactivate(id),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
-      toast.success('User deactivated');
+      opts.onSuccess?.(data);
+    },
+    onError: (err) => {
+      opts.onError?.(err);
+    },
+  });
+};
+
+// verification for all (user, worker, company)
+export const useApproveUser = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) => api.approve(id),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      opts.onSuccess?.(data);
+    },
+    onError: (err) => {
+      opts.onError?.(err);
+    },
+  });
+};
+
+export const useRejectUser = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) => api.reject(id),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['user'] });
       opts.onSuccess?.(data);
     },
     onError: (err) => {
@@ -276,7 +313,7 @@ export const useReferralAnalytics = (
 // ------------------ Wallet / Transactions ------------------
 export const useWallet = (opts: HookOptions = {}) => {
   return useQuery({
-    queryKey: queryKeys.wallet(),
+    queryKey: queryKeys.wallets(),
     queryFn: () => api.getWallets(),
     ...opts,
   });
@@ -288,7 +325,7 @@ export const useCreateWallet = (opts: HookOptions = {}) => {
   return useMutation({
     mutationFn: (id: string) => api.createWallet(id),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.wallet() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.wallets() });
       toast.success('Wallet created successfully!', {
         description: 'Your new wallet is ready and available in your account.',
       });
@@ -319,10 +356,10 @@ export const useTransactions = (opts: HookOptions = {}) => {
   });
 };
 
-export const useTransaction = (id: string, opts: HookOptions = {}) => {
+export const useWalletById = (id: string, opts: HookOptions = {}) => {
   return useQuery({
-    queryKey: queryKeys.transaction(id),
-    queryFn: () => api.getTransactionById(id),
+    queryKey: queryKeys.wallet(id),
+    queryFn: () => api.getWalletById(id),
     enabled: !!id,
     ...opts,
   });
@@ -356,10 +393,10 @@ export const useCompanies = (
   filters?: CompanyFilters,
   opts: HookOptions = {}
 ) => {
-  return useQuery({
+  return useQuery<Company[]>({
     queryKey: queryKeys.companies(filters),
-    queryFn: () => api.getCompanies({ filters }),
-    ...opts,
+    queryFn: () => api.getCompanies(filters),
+    enabled: filters !== undefined,
   });
 };
 
@@ -482,13 +519,16 @@ export const useCompanyReject = (opts: HookOptions = {}) => {
 export const useWorkers = ({
   onSuccess,
   onError,
+  filters,
 }: {
-  onSuccess?: (data: any) => void;
+  onSuccess?: (data: WorkerEntity[]) => void;
   onError?: (error: any) => void;
+  filters?: WorkerFilters;
 } = {}) => {
-  return useQuery({
-    queryKey: queryKeys.workers(),
-    queryFn: async () => (await api.getWorkers()).data,
+  return useQuery<WorkerEntity[]>({
+    queryKey: queryKeys.workers(filters ?? {}),
+    queryFn: () => api.getWorkers(filters),
+    enabled: filters !== undefined,
   });
 };
 

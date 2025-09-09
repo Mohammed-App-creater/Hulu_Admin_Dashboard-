@@ -7,13 +7,43 @@ import type {
   UpdateUserForm,
   CompanyFilters,
   CreateCompanyForm,
-  WorkerResponse,
   User,
   RegisterWorkerForm,
   WorkerProfile,
-  WorkersResponse,
+  WorkerFilters,
+  GenericFilters,
+  PaginatedResponse,
+  WorkerEntity,
+  Company,
+  Wallet,
+  UnPaginatedResponse,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
+
+// utils/queryBuilder.ts
+export function buildQueryString<T extends GenericFilters>(
+  filters?: T
+): string {
+  if (!filters) return '';
+
+  const params = Object.entries(filters).reduce<Record<string, string>>(
+    (acc, [key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        if (Array.isArray(value)) {
+          acc[key] = value.join(','); // Handle arrays like requiredSkills
+        } else {
+          acc[key] = String(value); // Convert to string, no toUpperCase for numbers/dates
+        }
+      }
+      return acc;
+    },
+    {}
+  );
+
+  return Object.keys(params).length > 0
+    ? `?${new URLSearchParams(params).toString()}`
+    : '';
+}
 
 // All API endpoints wrapped with fetchWithAuth
 export const api = {
@@ -26,30 +56,33 @@ export const api = {
     });
   },
 
+  // status activate and deactivate
+  activate(id: string) {
+    return fetchWithAuth(`/api/auth/activate/${id}`, { method: 'POST' });
+  },
+
+  deactivate(id: string) {
+    return fetchWithAuth(`/api/auth/deactivate/${id}`, { method: 'POST' });
+  },
+
+  // verifiy approve and reject
+  approve(id: string) {
+    return fetchWithAuth(`/api/auth/approve/${id}`, { method: 'POST' });
+  },
+
+  reject(id: string) {
+    return fetchWithAuth(`/api/auth/reject/${id}`, { method: 'POST' });
+  },
+
   /** Users */
   getUsers(filters?: UserFilters) {
-    const query = filters
-      ? '?' +
-        new URLSearchParams(
-          Object.entries(filters).reduce((acc, [k, v]) => {
-            if (v !== undefined && v !== null && v !== '') acc[k] = String(v);
-            return acc;
-          }, {} as Record<string, string>)
-        ).toString()
-      : '';
+    const query = buildQueryString(filters);
+    console.log('filter for user managements', query);
     return fetchWithAuth(`/api/users${query}`);
   },
 
   getUserById(id: string) {
     return fetchWithAuth(`/api/users/${id}`);
-  },
-
-  activateUser(id: string) {
-    return fetchWithAuth(`/api/users/${id}/activate`, { method: 'PATCH' });
-  },
-
-  deactivateUser(id: string) {
-    return fetchWithAuth(`/api/users/${id}/deactivate`, { method: 'PATCH' });
   },
 
   resetPassword(newPassword: string, id: string) {
@@ -114,8 +147,12 @@ export const api = {
     return fetchWithAuth('/api/wallets/transactions');
   },
 
-  getTransactionById(id: string) {
-    return fetchWithAuth(`/api/transactions/${id}`);
+  getWalletById(id: string): Promise<Wallet> {
+    return fetchWithAuth<UnPaginatedResponse<Wallet>>(
+      `/api/wallets/${id}`
+    ).then((res) => {
+      return res.data;
+    });
   },
 
   adjustWalletBalance(userId: string, amount: number, type: string) {
@@ -133,9 +170,13 @@ export const api = {
   },
 
   /** Workers */
-  getWorkers() {
-    const worker = fetchWithAuth<WorkersResponse>('/api/workers');
-    return worker;
+  getWorkers(filters?: WorkerFilters): Promise<WorkerEntity[]> {
+    const query = filters ? buildQueryString(filters) : '';
+    return fetchWithAuth<PaginatedResponse<WorkerEntity>>(
+      `/api/workers${query}`
+    ).then((res) => {
+      return res.data.items;
+    });
   },
 
   createWorker(data: RegisterWorkerForm) {
@@ -147,7 +188,7 @@ export const api = {
   },
 
   getWorker(id: string) {
-    return fetchWithAuth<WorkerResponse>(`/api/workers/${id}`);
+    return fetchWithAuth<PaginatedResponse<Worker>>(`/api/workers/${id}`);
   },
 
   updateWorkerApprove(id: string) {
@@ -190,17 +231,14 @@ export const api = {
   },
 
   /** Companies */
-  getCompanies(params?: { filters?: CompanyFilters }) {
-    const query = params?.filters
-      ? '?' +
-        new URLSearchParams(
-          Object.entries(params.filters).reduce((acc, [k, v]) => {
-            if (v !== undefined && v !== null) acc[k] = String(v);
-            return acc;
-          }, {} as Record<string, string>)
-        ).toString()
-      : '';
-    return fetchWithAuth(`/api/company${query}`);
+  getCompanies(filters?: CompanyFilters): Promise<Company[]> {
+    const query = filters ? buildQueryString(filters) : '';
+    return fetchWithAuth<PaginatedResponse<Company>>(
+      `/api/company${query}`
+    ).then((res) => {
+      console.log('company from the server', res);
+      return res.data.items;
+    });
   },
 
   createCompany(data: CreateCompanyForm) {

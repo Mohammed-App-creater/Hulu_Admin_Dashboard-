@@ -20,6 +20,7 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import type { UserFilters as UserFiltersType } from '../types';
 import { useState } from 'react';
+import { useAdminStore } from '@/stores/adminStore';
 
 interface UserFiltersProps {
   filters: UserFiltersType;
@@ -59,7 +60,10 @@ export function UserFilters({
     if (value === 'all') {
       onFiltersChange({ ...filters, verification: undefined });
     } else {
-      onFiltersChange({ ...filters, verification: [value as any] });
+      onFiltersChange({
+        ...filters,
+        verification: [value as any],
+      });
     }
   };
 
@@ -67,9 +71,8 @@ export function UserFilters({
     if (dateFrom && dateTo) {
       onFiltersChange({
         ...filters,
-
-        dataFrom: dateFrom.toISOString(),
-        dataTo: dateTo.toISOString(),
+        dateFrom: dateFrom.toISOString(),
+        dateTo: dateTo.toISOString(),
       });
     }
   };
@@ -84,7 +87,8 @@ export function UserFilters({
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by email, name, or referral code..."
+                placeholder="Search by email"
+                // , name, or referral code..."
                 value={filters.search || ''}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="pl-8"
@@ -113,7 +117,8 @@ export function UserFilters({
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="worker">Worker</SelectItem>
                 <SelectItem value="company">Company</SelectItem>
-                <SelectItem value="user">User</SelectItem>
+                <SelectItem value="owner">Owner</SelectItem>
+                <SelectItem value="broker">Broker</SelectItem>
               </SelectContent>
             </Select>
 
@@ -128,7 +133,6 @@ export function UserFilters({
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
               </SelectContent>
             </Select>
@@ -142,8 +146,9 @@ export function UserFilters({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Verification</SelectItem>
-                <SelectItem value="verified">Verified</SelectItem>
-                <SelectItem value="unverified">Unverified</SelectItem>
+                {/* <SelectItem value="verified">Verified</SelectItem> */}
+                <SelectItem value="approved">Approved</SelectItem>
+                {/* <SelectItem value="unverified">Unverified</SelectItem> */}
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="rejected">Rejected</SelectItem>
               </SelectContent>

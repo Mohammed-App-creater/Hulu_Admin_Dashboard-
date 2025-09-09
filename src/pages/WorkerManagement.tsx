@@ -21,19 +21,26 @@ import { UserDetails } from '../components/UserDetails';
 import { useCreateWorker, useWorkers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
-import { RegisterWorkerForm, Worker } from '@/types';
+import { RegisterWorkerForm, WorkerFilters, WorkerEntity } from '@/types';
 import RegisterWorkerDialog from '@/components/modal/WorkerModal';
+import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
+import { WorkerDetails } from '@/components/WorkerDetail';
 
 export function WorkerManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedWorkers, setSelectedWorkers] = useState<string[]>([]);
-  const { selectedUser, setSelectedUser } = useAdminStore();
+  const { selectedWorker, setSelectedWorker, workerFilters, setWorkerFilters } =
+    useAdminStore();
   const [open, setOpen] = useState(false);
 
-  const { data: workersData, isLoading, error } = useWorkers();
+  const {
+    data: workersData,
+    isLoading,
+    error,
+  } = useWorkers({ filters: workerFilters });
   const allWorkers = workersData || [];
 
-  // console.log('all user worldfsd', allWorkers);
+  console.log('all user worldfsd', allWorkers);
 
   const {
     mutate: createWorker,
@@ -63,7 +70,9 @@ export function WorkerManagement() {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedWorkers(paginatedWorkers.map((worker: Worker) => worker.id));
+      setSelectedWorkers(
+        paginatedWorkers.map((worker: WorkerEntity) => worker.id)
+      );
     } else {
       setSelectedWorkers([]);
     }
@@ -96,6 +105,45 @@ export function WorkerManagement() {
       setOpen(false);
     }
   };
+
+  // filter option for worker
+
+  const workerFilterOptions: FilterOption[] = [
+    {
+      key: 'categoryId',
+      label: 'Category',
+      type: 'select',
+      options: ['Cat1', 'Cat2'],
+    },
+    {
+      key: 'roleId',
+      label: 'Role',
+      type: 'select',
+      options: ['Role1', 'Role2'],
+    },
+    {
+      key: 'specialtyId',
+      label: 'Specialty',
+      type: 'select',
+      options: ['Spec1', 'Spec2'],
+    },
+    {
+      key: 'workTypeId',
+      label: 'Work Type',
+      type: 'select',
+      options: ['Full-time', 'Part-time'],
+    },
+    { key: 'title', label: 'Job Title', type: 'search' },
+    { key: 'jobLocation', label: 'Location', type: 'search' },
+    { key: 'payRate', label: 'Pay Rate', type: 'search' },
+    {
+      key: 'jobType',
+      label: 'Job Type',
+      type: 'select',
+      options: ['Contract', 'Permanent'],
+    },
+    { key: 'startDate', label: 'Start Date', type: 'date' },
+  ];
 
   if (error) {
     return (
@@ -174,7 +222,16 @@ export function WorkerManagement() {
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-6 max-w-[76rem]">
+          {/* fliter */}
+          <GenericFiltersUI<WorkerFilters>
+            filters={workerFilters}
+            onFiltersChange={setWorkerFilters}
+            onClearFilters={() => setWorkerFilters({})}
+            searchKey="title"
+            filterOptions={workerFilterOptions}
+          />
+
           <WorkerTable
             workers={paginatedWorkers}
             isLoading={isLoading}
@@ -243,10 +300,10 @@ export function WorkerManagement() {
         )}
       </Card>
 
-      <UserDetails
-        user={selectedUser}
-        open={!!selectedUser}
-        onClose={() => setSelectedUser(null)}
+      <WorkerDetails
+        worker={selectedWorker}
+        open={!!selectedWorker}
+        onClose={() => setSelectedWorker(null)}
       />
 
       <RegisterWorkerDialog

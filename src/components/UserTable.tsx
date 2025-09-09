@@ -80,8 +80,7 @@ export function UserTable({
   const getStatusBadge = (status: string) => {
     const variants = {
       active: 'default',
-      inactive: 'secondary',
-      suspended: 'destructive',
+      inactive: 'destructive',
       pending: 'outline',
     } as const;
 
@@ -93,8 +92,10 @@ export function UserTable({
   };
 
   const getVerificationBadge = (verification: string) => {
+    console.log('get verification badge', verification);
+
     const variants = {
-      verified: 'default',
+      approved: 'default',
       unverified: 'secondary',
       pending: 'outline',
       rejected: 'destructive',
@@ -178,6 +179,7 @@ export function UserTable({
         description: `User status changed to ${newStatus}.`,
       });
     } catch (error) {
+      console.log('Failed to update user status', error);
       toast('Error', {
         description: 'Failed to update user status. Please try again.',
       });
@@ -196,13 +198,13 @@ export function UserTable({
   };
 
   const forceLogout = (user: User) => {
-    const res = forceLogoutMutation.mutateAsync({
+    forceLogoutMutation.mutateAsync({
       id: user.id,
     });
   };
 
   const resetPassword = (user: User, newPassword: string) => {
-    const res = resetPasswordMutation.mutateAsync({
+    resetPasswordMutation.mutateAsync({
       newPassword,
       id: user.id,
     });

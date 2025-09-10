@@ -18,14 +18,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import PaymentModal from '../modal/PaymentModal';
-
-export interface Payment {
-  bankId: string;
-  planId: string;
-  amount: number;
-  referenceNo: string;
-  screenshot: string;
-}
+import { Payment } from '@/types';
 
 interface PaymentTableProps {
   payments: Payment[];
@@ -41,19 +34,16 @@ export default function PaymentTable({
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const getBankName = (id: string) =>
-    banks.find((b) => b.id === id)?.name || 'N/A';
-  const getPlanName = (id: string) =>
-    plans.find((p) => p.id === id)?.name || 'N/A';
-
   return (
     <div className="rounded-md border bg-white shadow-sm p-4">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Bank</TableHead>
+            <TableHead>Account Name</TableHead>
+            <TableHead>Account Number</TableHead>
             <TableHead>Plan</TableHead>
             <TableHead>Amount</TableHead>
+            <TableHead>Role</TableHead>
             <TableHead>Reference</TableHead>
             <TableHead>Screenshot</TableHead>
             <TableHead className="w-12"></TableHead>
@@ -62,9 +52,15 @@ export default function PaymentTable({
         <TableBody>
           {payments.map((p, i) => (
             <TableRow key={i} className="hover:bg-gray-50">
-              <TableCell>{getBankName(p.bankId)}</TableCell>
-              <TableCell>{getPlanName(p.planId)}</TableCell>
+              <TableCell>{p.bank?.accountName}</TableCell>
+              <TableCell>{p.bank?.accountNo}</TableCell>
+
+              <TableCell>{p.plan?.name}</TableCell>
               <TableCell>${p.amount.toLocaleString()}</TableCell>
+              <TableCell>
+                {p.user?.role.charAt(0).toLocaleUpperCase()}
+                {p.user?.role.slice(1).toLocaleLowerCase()}
+              </TableCell>
               <TableCell>{p.referenceNo}</TableCell>
               <TableCell>
                 {p.screenshot ? (
@@ -106,15 +102,7 @@ export default function PaymentTable({
         </TableBody>
       </Table>
 
-      {modalOpen && selectedPayment && (
-        <PaymentModal
-          visible={modalOpen}
-          onClose={() => setModalOpen(false)}
-          payment={selectedPayment}
-          bankName={getBankName(selectedPayment.bankId)}
-          planName={getPlanName(selectedPayment.planId)}
-        />
-      )}
+      {/* payment detail */}
     </div>
   );
 }

@@ -20,6 +20,7 @@ import type {
   Company,
   BankFilters,
   CreateBank,
+  PaymentForm,
 } from '../types';
 import type { UserStats, JobStats, WalletStats } from '@/types';
 import { api } from '@/services/api';
@@ -770,6 +771,46 @@ export const useDeleteBank = () => {
         toast.error('Validation Error', { description: messages });
       } else {
         toast.error('Could not delete Bank', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+    },
+  });
+};
+
+// payment
+export const usePayments = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess?: (data: any) => void;
+  onError?: (error: any) => void;
+} = {}) => {
+  return useQuery({
+    queryKey: ['Payments'],
+    queryFn: () => api.getPayments(),
+  });
+};
+
+export const useCreatePayment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: PaymentForm) => api.createPayment(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['Payments'] });
+      queryClient.invalidateQueries({ queryKey: ['Payment'] });
+      toast.success('Payment created successfully!', {
+        description: 'The Payment has been added to the list.',
+      });
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not create Payment', {
           description: error?.message || 'Something went wrong.',
         });
       }

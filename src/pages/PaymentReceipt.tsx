@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,14 +7,30 @@ import {
   CardDescription,
   CardHeader,
 } from '@/components/ui/card';
-import PaymentTable, { Payment } from '../components/Payment/PaymentTable';
+import PaymentTable from '../components/Payment/PaymentTable';
 import PaymentModal from '../components/modal/PaymentModal';
+import { Bank, Payment, PaymentForm } from '@/types';
+import { useBanks, useCreatePayment, usePayments } from '@/hooks/useApi';
 
 export function PaymentManagement() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedPayments, setSelectedPayments] = useState<string[]>([]);
+
+  const { data: FetchedBanks } = useBanks();
+
+  const BanksData = FetchedBanks as Bank[];
+
+  const { data: FetchedPayments } = usePayments();
+
+  const { mutate: CreatePayment } = useCreatePayment();
+
+  useEffect(() => {
+    if (FetchedPayments) {
+      setPayments(FetchedPayments);
+    }
+  }, [FetchedPayments]);
 
   const handleAddPayment = () => {
     setSelectedPayment(null);
@@ -26,6 +42,9 @@ export function PaymentManagement() {
     setSelectedPayments([]);
   };
 
+  const handleCreatePayment = (data: PaymentForm) => {
+    CreatePayment(data);
+  };
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -61,19 +80,15 @@ export function PaymentManagement() {
         </CardHeader>
 
         <CardContent>
-          <PaymentTable payments={payments} banks={[]} plans={[]} />
+          <PaymentTable payments={payments} banks={BanksData} plans={[]} />
         </CardContent>
       </Card>
 
-      {modalOpen && selectedPayment && (
-        <PaymentModal
-          visible={modalOpen}
-          onClose={() => setModalOpen(false)}
-          payment={selectedPayment}
-          bankName="Bank Name"
-          planName="Plan Name"
-        />
-      )}
+      <PaymentModal
+        visible={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleCreatePayment}
+      />
     </div>
   );
 }

@@ -692,3 +692,53 @@ export interface CreateBank {
   type: 'BANK' | 'WALLET';
   status: 'ACTIVE' | 'INACTIVE';
 }
+
+// payment receipt
+export interface Payment {
+  id: string;
+  userId: string;
+  bankId: string;
+  planId: string;
+  amount: number;
+  referenceNo: string;
+  screenshot: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  verifiedById: string;
+  transactionId: string;
+  createdAt: string;
+  updatedAt: string;
+  user?: User;
+  bank?: Bank;
+  plan?: Plan;
+  transaction?: Transaction;
+}
+
+export interface PaymentForm {
+  bankId: string;
+  planId: string;
+  amount: number;
+  referenceNo: string;
+  screenshot: string;
+}
+
+// plan
+export interface Plan {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  interval: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+  features: string[];
+  status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlanForm {
+  name: string;
+  description: string;
+  price: number;
+  interval: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+  features: string[];
+  status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
+}

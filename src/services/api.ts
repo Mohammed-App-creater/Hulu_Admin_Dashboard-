@@ -20,6 +20,10 @@ import type {
   ApiWalletResponse,
   Bank,
   CreateBank,
+  Payment,
+  PaymentForm,
+  Plan,
+  PlanForm,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -314,6 +318,86 @@ export const api = {
 
   deleteBank(id: string) {
     return fetchWithAuth(`/api/banks/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // payment
+  getPayments(): Promise<Payment[]> {
+    return fetchWithAuth<UnPaginatedResponse<Payment[]>>(
+      '/api/receipts/admin/all'
+    ).then((res) => {
+      console.log('payment from endpoint', res.data);
+      return res.data;
+    });
+  },
+
+  getPayment(id: string): Promise<Payment> {
+    return fetchWithAuth<UnPaginatedResponse<Payment>>(
+      `/api/receipts/admin/${id}`
+    ).then((res) => {
+      console.log('payment from endpoint', res.data);
+      return res.data;
+    });
+  },
+
+  createPayment(data: PaymentForm) {
+    return fetchWithAuth('/api/receipts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  },
+
+  approvePayment(id: string) {
+    return fetchWithAuth(`/api/receipts/admin/${id}/approve`, {
+      method: 'POST',
+    });
+  },
+
+  rejectPayment(id: string) {
+    return fetchWithAuth(`/api/receipts/admin/${id}/reject`, {
+      method: 'POST',
+    });
+  },
+
+  // plan
+  getPlans(): Promise<Plan[]> {
+    return fetchWithAuth<UnPaginatedResponse<Plan[]>>('/api/plans').then(
+      (res) => {
+        console.log('plans from endpoint', res.data);
+        return res.data;
+      }
+    );
+  },
+
+  getPlan(id: string): Promise<Plan> {
+    return fetchWithAuth<UnPaginatedResponse<Plan>>(`/api/plans/${id}`).then(
+      (res) => {
+        console.log('plans from endpoint', res.data);
+        return res.data;
+      }
+    );
+  },
+
+  createPlan(data: PlanForm) {
+    return fetchWithAuth('/api/plans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  },
+
+  updatePlan(data: PlanForm, id: string) {
+    return fetchWithAuth(`/api/plans/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  },
+
+  deletePlan(id: string) {
+    return fetchWithAuth(`/api/plans/${id}`, {
       method: 'DELETE',
     });
   },

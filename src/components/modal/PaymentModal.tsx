@@ -1,58 +1,131 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { PaymentForm } from '@/types';
 
-interface PaymentModalProps {
+interface CreatePaymentModalProps {
   visible: boolean;
   onClose: () => void;
-  payment: any;
-  bankName: string;
-  planName: string;
+  onSubmit: (data: PaymentForm) => void;
 }
 
-export default function PaymentModal({
+export default function CreatePaymentModal({
   visible,
   onClose,
-  payment,
-  bankName,
-  planName,
-}: PaymentModalProps) {
-  if (!visible) return null;
+  onSubmit,
+}: CreatePaymentModalProps) {
+  const [form, setForm] = useState<PaymentForm>({
+    bankId: '',
+    planId: '',
+    amount: 0,
+    referenceNo: '',
+    screenshot: '',
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: name === 'amount' ? Number(value) : value,
+    }));
+  };
+
+  const handleSubmit = () => {
+    onSubmit(form);
+    onClose();
+    setForm({
+      bankId: '',
+      planId: '',
+      amount: 0,
+      referenceNo: '',
+      screenshot: '',
+    });
+  };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 m-2">
-        <h2 className="text-xl font-semibold mb-4">Payment Details</h2>
-        <div className="space-y-2">
-          <div>
-            <strong>Bank:</strong> {bankName}
+    <Dialog open={visible} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Create Payment</DialogTitle>
+          <DialogDescription>
+            Fill in the details to create a new payment.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-4 py-4">
+          <div className="grid gap-1">
+            <Label htmlFor="bankId">Bank ID</Label>
+            <Input
+              id="bankId"
+              name="bankId"
+              value={form.bankId}
+              onChange={handleChange}
+              placeholder="Enter Bank ID"
+            />
           </div>
-          <div>
-            <strong>Plan:</strong> {planName}
+
+          <div className="grid gap-1">
+            <Label htmlFor="planId">Plan ID</Label>
+            <Input
+              id="planId"
+              name="planId"
+              value={form.planId}
+              onChange={handleChange}
+              placeholder="Enter Plan ID"
+            />
           </div>
-          <div>
-            <strong>Amount:</strong> ${payment.amount.toLocaleString()}
+
+          <div className="grid gap-1">
+            <Label htmlFor="amount">Amount</Label>
+            <Input
+              id="amount"
+              name="amount"
+              type="number"
+              value={form.amount}
+              onChange={handleChange}
+              placeholder="Enter Amount"
+            />
           </div>
-          <div>
-            <strong>Reference:</strong> {payment.referenceNo}
+
+          <div className="grid gap-1">
+            <Label htmlFor="referenceNo">Reference Number</Label>
+            <Input
+              id="referenceNo"
+              name="referenceNo"
+              value={form.referenceNo}
+              onChange={handleChange}
+              placeholder="Enter Reference No"
+            />
           </div>
-          <div>
-            <strong>Screenshot:</strong>
-            {payment.screenshot ? (
-              <img
-                src={payment.screenshot}
-                alt="Screenshot"
-                className="mt-2 rounded w-full object-cover"
-              />
-            ) : (
-              ' N/A'
-            )}
+
+          <div className="grid gap-1">
+            <Label htmlFor="screenshot">Screenshot URL</Label>
+            <Input
+              id="screenshot"
+              name="screenshot"
+              value={form.screenshot}
+              onChange={handleChange}
+              placeholder="Enter Screenshot URL"
+            />
           </div>
         </div>
-        <div className="flex justify-end mt-6">
+
+        <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Close
+            Cancel
           </Button>
-        </div>
-      </div>
-    </div>
+          <Button onClick={handleSubmit}>Create Payment</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

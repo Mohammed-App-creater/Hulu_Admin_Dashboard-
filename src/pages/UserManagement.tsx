@@ -17,9 +17,9 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 
-import { UserFilters } from '../components/UserFilters';
-import { UserTable } from '../components/UserTable';
-import { UserDetails } from '../components/UserDetails';
+import { UserFilters } from '../components/User/UserFilters';
+import { UserTable } from '../components/User/UserTable';
+import { UserDetails } from '../components/User/UserDetails';
 import { useUsers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type {

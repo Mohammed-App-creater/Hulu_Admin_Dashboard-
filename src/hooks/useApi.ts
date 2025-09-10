@@ -396,7 +396,8 @@ export const useCompanies = (
   return useQuery<Company[]>({
     queryKey: queryKeys.companies(filters),
     queryFn: () => api.getCompanies(filters),
-    enabled: filters !== undefined,
+    enabled: true,
+    ...opts,
   });
 };
 

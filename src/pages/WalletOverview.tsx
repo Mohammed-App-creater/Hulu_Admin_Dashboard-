@@ -22,22 +22,20 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { TransactionFilters } from '../components/TransactionFilters';
-import { TransactionTable } from '../components/TransactionTable';
+import { TransactionFilters } from '../components/Transaction/TransactionFilters';
+import { TransactionTable } from '../components/Transaction/TransactionTable';
 import { WalletBalanceAdjustment } from '../components/modal/WalletBalanceAdjustment';
 import {
   useCreateWallet,
-  useUsers,
   useWallet,
   useWalletAnalytics,
 } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type {
   ApiWalletResponse,
-  PaginatedResponse,
   TransactionFilters as TransactionFiltersType,
-  User,
   WalletStats,
+  Transaction,
 } from '../types';
 import { useState } from 'react';
 import UserSelectDialog from '@/components/modal/UserSelectDialog';
@@ -57,24 +55,30 @@ export function WalletOverview() {
     isLoading: transactionsLoading,
     error: transactionsError,
   } = useWallet();
-  const transactionsData = data as ApiWalletResponse | undefined;
+  const transactionsData = data as ApiWalletResponse[];
 
   const { data: analyticsData, isLoading: analyticsLoading } =
     useWalletAnalytics();
+
   const walletStats = analyticsData as WalletStats;
 
   const { mutate: createWalletHook } = useCreateWallet();
 
-  const pageSize = 10; // Transactions per page
-  const totalPages = transactionsData
-    ? Math.ceil(transactionsData.length / pageSize)
-    : 1;
-  const paginatedTransactions = transactionsData
-    ? transactionsData.slice(
-        (currentPage - 1) * pageSize,
-        currentPage * pageSize
+  const allTransactions: (Transaction & {
+    user: ApiWalletResponse['user'];
+  })[] = transactionsData
+    ? transactionsData.flatMap((w) =>
+        w.transactions.map((t) => ({ ...t, user: w.user }))
       )
     : [];
+
+  const pageSize = 10; // Show 5 transactions per page
+  const totalPages = Math.ceil(allTransactions.length / pageSize);
+
+  const paginatedTransactions = allTransactions.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const handleFiltersChange = (filters: TransactionFiltersType) => {
     setTransactionFilters(filters);
@@ -102,10 +106,6 @@ export function WalletOverview() {
     }
   };
 
-  const handleExport = () => {
-    console.log('Export transactions');
-  };
-
   const totalTransactions = walletStats
     ? Object.values(walletStats.transactionCounts).reduce(
         (sum, count) => sum + count,
@@ -128,7 +128,6 @@ export function WalletOverview() {
   // create a wallet
   const createWallet = () => {
     createWalletHook(selectedUser);
-
     setDialogOpen(false);
   };
 
@@ -167,10 +166,6 @@ export function WalletOverview() {
           </p>
         </div>
         <div className="flex gap-2">
-          {/* <Button variant="link" onClick={handleExport}>
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button> */}
           <Button variant="outline" onClick={() => setDialogOpen(true)}>
             <Settings className="h-4 w-4 mr-2" />
             Add Wallet
@@ -258,7 +253,7 @@ export function WalletOverview() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>
-                Transactions ({transactionsData?.length || 0})
+                Transactions ({allTransactions?.length || 0})
               </CardTitle>
               <CardDescription>
                 {selectedTransactions.length > 0
@@ -280,8 +275,8 @@ export function WalletOverview() {
           />
         </CardContent>
 
-        {/* Styled Pagination */}
-        {transactionsData && transactionsData.length > 1 && (
+        {/* Pagination */}
+        {allTransactions.length > pageSize && (
           <CardContent className="pt-0">
             <Pagination>
               <PaginationContent>

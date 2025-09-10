@@ -16,8 +16,8 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { CompanyTable } from '../components/CompanyTable';
-import { UserDetails } from '../components/UserDetails';
+import { CompanyTable } from '../components/Company/CompanyTable';
+import { UserDetails } from '../components/User/UserDetails';
 import { useCompanies, useCreateCompany } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useEffect, useState } from 'react';
@@ -44,9 +44,11 @@ export function CompanyManagement() {
   const [visible, setVisible] = useState(false);
   const { mutate: createCompany, isPending: isCreating } = useCreateCompany();
 
-  const { data: companies, isLoading } = useCompanies(filters);
+  const { data: companies, isLoading, refetch } = useCompanies(filters);
 
   const companiesData = companies as Company[];
+
+  console.log('companies in the company management', companiesData);
 
   useEffect(() => {
     if (companiesData) {

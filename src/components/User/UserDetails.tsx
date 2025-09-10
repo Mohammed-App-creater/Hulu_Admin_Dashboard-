@@ -32,7 +32,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import type { User, Wallet } from '../types';
+import type { User, Wallet } from '../../types';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import {
@@ -41,6 +41,7 @@ import {
   useRejectUser,
   useWalletById,
 } from '@/hooks/useApi';
+import { useUserVerificationToggler } from '@/hooks/useUserVerificationToggler';
 
 interface UserDetailsProps {
   user: User | null;
@@ -50,9 +51,8 @@ interface UserDetailsProps {
 
 export function UserDetails({ user, open, onClose }: UserDetailsProps) {
   const [showTransactions, setShowTransactions] = useState(false);
+  const { handleApprove, handleReject } = useUserVerificationToggler();
 
-  const { mutateAsync: ApproveUser } = useApproveUser();
-  const { mutateAsync: RejectUser } = useRejectUser();
   const { data, isSuccess: isUserTransaction } = useWalletById(user?.id ?? '');
 
   const UserTransaction = data;
@@ -72,59 +72,34 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
     return `${email.charAt(0)}`.toUpperCase();
   };
 
-  // verification
-  const handleApprove = async () => {
-    try {
-      await ApproveUser({ id: user.id });
-
-      toast.success('✅ User Approved', {
-        description: `${
-          user.fullName || 'This user'
-        } has been successfully approved.`,
-      });
-    } catch (error) {
-      console.error('Failed to approve user:', error);
-      toast.error('❌ Approval Failed', {
-        description: 'Could not approve the user. Please try again later.',
-      });
-    }
-  };
-
-  const handleReject = async () => {
-    try {
-      await RejectUser({ id: user.id });
-
-      toast.success('🚫 User Rejected', {
-        description: `${user.fullName || 'This user'} has been rejected.`,
-      });
-    } catch (error) {
-      console.error('Failed to reject user:', error);
-      toast.error('❌ Rejection Failed', {
-        description: 'Could not reject the user. Please try again later.',
-      });
-    }
-  };
-
   // buttons config
   const verification = user.verification.toLowerCase();
   const actionButtons: Record<string, React.ReactNode> = {
     pending: (
       <>
-        <Button className="flex-1" onClick={handleApprove}>
+        <Button className="flex-1" onClick={() => handleApprove(user)}>
           Approve
         </Button>
-        <Button variant="destructive" className="flex-1" onClick={handleReject}>
+        <Button
+          variant="destructive"
+          className="flex-1"
+          onClick={() => handleReject(user)}
+        >
           Reject
         </Button>
       </>
     ),
     approved: (
-      <Button variant="destructive" className="flex-1" onClick={handleReject}>
+      <Button
+        variant="destructive"
+        className="flex-1"
+        onClick={() => handleReject(user)}
+      >
         Reject
       </Button>
     ),
     rejected: (
-      <Button className="flex-1" onClick={handleApprove}>
+      <Button className="flex-1" onClick={() => handleApprove(user)}>
         Approve
       </Button>
     ),

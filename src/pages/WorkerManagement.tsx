@@ -16,15 +16,15 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { WorkerTable } from '../components/WorkerTable';
-import { UserDetails } from '../components/UserDetails';
+import { WorkerTable } from '../components/Worker/WorkerTable';
+import { UserDetails } from '../components/User/UserDetails';
 import { useCreateWorker, useWorkers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState } from 'react';
 import { RegisterWorkerForm, WorkerFilters, WorkerEntity } from '@/types';
 import RegisterWorkerDialog from '@/components/modal/WorkerModal';
 import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
-import { WorkerDetails } from '@/components/WorkerDetail';
+import { WorkerDetails } from '@/components/Worker/WorkerDetail';
 
 export function WorkerManagement() {
   const [currentPage, setCurrentPage] = useState(1);

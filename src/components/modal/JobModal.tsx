@@ -39,6 +39,8 @@ export default function JobDialog({
   const { data: companyData, isLoading } = useCompanies();
   const companies = companyData as Company[];
 
+  console.log('companies in create a job dialog', companyData);
+
   const [formData, setFormData] = useState<CreateJobForm>({
     title: '',
     description: '',

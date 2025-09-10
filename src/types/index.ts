@@ -40,6 +40,7 @@ export type GenericFilters = Record<
 export interface User {
   id: string;
   email: string;
+  phone?: string;
   role: UserRole;
   status: UserStatus;
   verification: VerificationStatus;
@@ -48,6 +49,7 @@ export interface User {
   createdAt: string;
   fullName?: string;
   location?: string;
+  updatedAt?: string;
   // lastName: string;
 
   // lastLogin?: string;
@@ -302,14 +304,18 @@ export type ApiWalletResponse = {
     updatedAt: string;
     tokenVersion: number;
   };
-  transactions: {
-    id: string;
-    walletId: string;
-    type: 'DEPOSIT' | 'WITHDRAW' | 'TRANSFER' | string;
-    amount: number;
-    createdAt: string;
-  }[];
-}[];
+  transactions: Transaction[];
+};
+
+// Wallet & Transaction Types
+export interface Transaction {
+  id: string;
+  walletId: string;
+  type: 'DEPOSIT' | 'WITHDRAW' | 'TRANSFER' | string; // you can extend with other types if needed
+  amount: number;
+  createdAt: string; // ISO date string
+  paymentReceiptId?: string | null;
+}
 
 export interface JobApplication {
   id: string;
@@ -336,22 +342,7 @@ export interface Milestone {
   completedAt?: string;
 }
 
-// Wallet & Transaction Types
 export interface Wallet {
-  id: string;
-  userId: string;
-  balance: number;
-  currency: string;
-  user: User;
-  transactions: Transaction[];
-  // escrowBalance: number;
-  // totalEarnings: number;
-  // totalSpent: number;
-  // pendingWithdrawals: number;
-  // lastUpdated: string;
-}
-
-export interface Transaction {
   id: string;
   userId: string;
   balance: number;
@@ -372,14 +363,10 @@ export interface Transaction {
     updatedAt: string; // ISO date string
     tokenVersion: number;
   };
-  transactions: {
-    id: string;
-    walletId: string;
-    type: 'DEPOSIT' | 'WITHDRAWAL' | 'TRANSFER' | string;
-    amount: number;
-    createdAt: string; // ISO date string
-  }[];
+  transactions: Transaction[];
 }
+
+// wallets
 
 export interface PaymentMethod {
   id: string;

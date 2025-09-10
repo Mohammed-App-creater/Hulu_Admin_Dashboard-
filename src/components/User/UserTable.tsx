@@ -36,9 +36,9 @@ import {
   useDeactivateUser,
   useForceLogout,
   useResetPassword,
-} from '../hooks/useApi';
-import { useAdminStore } from '../stores/adminStore';
-import type { User } from '../types';
+} from '../../hooks/useApi';
+import { useAdminStore } from '../../stores/adminStore';
+import type { User } from '../../types';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -53,6 +53,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
+import { useUserStatusToggle } from '@/hooks/useStatusToggler';
 
 interface UserTableProps {
   users: User[];
@@ -71,8 +72,7 @@ export function UserTable({
 }: UserTableProps) {
   console.log('users from usersTable', users);
   const { setSelectedUser } = useAdminStore();
-  const activate = useActivateUser();
-  const deactivate = useDeactivateUser();
+  const { handleStatusToggle } = useUserStatusToggle();
   const resetPasswordMutation = useResetPassword();
   const forceLogoutMutation = useForceLogout();
   const [newPassword, setNewPassword] = useState<string>('');
@@ -158,33 +158,6 @@ export function UserTable({
   //     });
   //   }
   // };
-
-  const handleStatusToggle = async (user: User) => {
-    const newStatus =
-      user.status.toLocaleLowerCase() === 'active' ? 'inactive' : 'active';
-    try {
-      if (newStatus === 'active') {
-        const res = await activate.mutateAsync({
-          id: user.id,
-        });
-        // console.log('Activate response:', res);
-      } else {
-        const res = await deactivate.mutateAsync({
-          id: user.id,
-        });
-
-        // console.log('Deactivate response:', res);
-      }
-      toast('Status Updated', {
-        description: `User status changed to ${newStatus}.`,
-      });
-    } catch (error) {
-      console.log('Failed to update user status', error);
-      toast('Error', {
-        description: 'Failed to update user status. Please try again.',
-      });
-    }
-  };
 
   const copyReferralCode = (code: string) => {
     navigator.clipboard.writeText(code);

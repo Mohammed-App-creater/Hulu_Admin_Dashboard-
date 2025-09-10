@@ -17,6 +17,7 @@ import type {
   Company,
   Wallet,
   UnPaginatedResponse,
+  ApiWalletResponse,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -133,8 +134,13 @@ export const api = {
   },
 
   /** Wallet & Transactions */
-  getWallets() {
-    return fetchWithAuth('/api/wallets');
+  getWallets(): Promise<ApiWalletResponse[]> {
+    return fetchWithAuth<UnPaginatedResponse<ApiWalletResponse[]>>(
+      '/api/wallets'
+    ).then((res) => {
+      console.log('wallets', res.data);
+      return res.data;
+    });
   },
 
   createWallet(id: string) {
@@ -151,6 +157,7 @@ export const api = {
     return fetchWithAuth<UnPaginatedResponse<Wallet>>(
       `/api/wallets/${id}`
     ).then((res) => {
+      console.log('wallet by id', res.data);
       return res.data;
     });
   },
@@ -175,6 +182,7 @@ export const api = {
     return fetchWithAuth<PaginatedResponse<WorkerEntity>>(
       `/api/workers${query}`
     ).then((res) => {
+      console.log('workers right from the endpoint', res.data);
       return res.data.items;
     });
   },
@@ -236,7 +244,7 @@ export const api = {
     return fetchWithAuth<PaginatedResponse<Company>>(
       `/api/company${query}`
     ).then((res) => {
-      console.log('company from the server', res);
+      console.log('company from the server', res.data.items);
       return res.data.items;
     });
   },

@@ -7,6 +7,8 @@ import {
   XCircle,
   Building2,
   MapPin,
+  PowerOff,
+  Power,
 } from 'lucide-react';
 import {
   Table,
@@ -28,10 +30,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAdminStore } from '../stores/adminStore';
-import type { Company, EditCompanyForm, User } from '../types';
-import CompanyRegisterModal from './modal/companyModal';
+import { useAdminStore } from '../../stores/adminStore';
+import type { Company, EditCompanyForm, User } from '../../types';
+import CompanyRegisterModal from '../modal/companyModal';
 import { useState } from 'react';
+import { useUserStatusToggle } from '@/hooks/useStatusToggler';
 
 interface CompanyTableProps {
   companies: Company[];
@@ -56,6 +59,8 @@ export function CompanyTable({
     verificationDocuments: [],
   });
 
+  const { handleStatusToggle } = useUserStatusToggle();
+
   const getInitials = (companyName: string) => {
     return companyName
       .split(' ')
@@ -71,8 +76,7 @@ export function CompanyTable({
     if (!verification) return <Badge variant="secondary">N/A</Badge>;
 
     const variants = {
-      VERIFIED: 'default',
-      UNVERIFIED: 'secondary',
+      APPROVED: 'default',
       PENDING: 'outline',
       REJECTED: 'destructive',
     } as const;
@@ -86,6 +90,20 @@ export function CompanyTable({
       >
         {verification.charAt(0).toUpperCase() +
           verification.slice(1).toLowerCase()}
+      </Badge>
+    );
+  };
+
+  const getStatusBadge = (status: string) => {
+    const variants = {
+      active: 'default',
+      inactive: 'destructive',
+      pending: 'outline',
+    } as const;
+
+    return (
+      <Badge variant={variants[status as keyof typeof variants] || 'secondary'}>
+        {status.charAt(0).toUpperCase() + status.slice(1)}
       </Badge>
     );
   };
@@ -174,8 +192,10 @@ export function CompanyTable({
             </TableHead>
             <TableHead>Company</TableHead>
             <TableHead>Industry</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>Verification</TableHead>
             <TableHead>Posted Jobs</TableHead>
+
             {/* <TableHead>Rating</TableHead>
             <TableHead>Wallet Balance</TableHead> */}
             <TableHead>Date Joined</TableHead>
@@ -220,6 +240,9 @@ export function CompanyTable({
                 </Badge>
               </TableCell>
               <TableCell>
+                {getStatusBadge(company.user.status.toLocaleLowerCase())}
+              </TableCell>
+              <TableCell>
                 {getVerificationBadge(company.user.verification)}
               </TableCell>
               <TableCell>
@@ -261,7 +284,7 @@ export function CompanyTable({
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => {
-                        setOpen(false);
+                        setOpen(true);
                         setSelectCompany({
                           businessLocation: company.businessLocation,
                           verificationDocuments: company.verificationDocuments,
@@ -273,6 +296,25 @@ export function CompanyTable({
                       Edit Company
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => {
+                        handleStatusToggle(company.user);
+                      }}
+                    >
+                      {company.user.status.toLocaleLowerCase() === 'active' ? (
+                        <>
+                          <PowerOff className="mr-2 h-4 w-4" />
+                          Deactivate
+                        </>
+                      ) : (
+                        <>
+                          <Power className="mr-2 h-4 w-4" />
+                          Activate
+                        </>
+                      )}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+
                     <DropdownMenuItem>
                       <CheckCircle className="mr-2 h-4 w-4" />
                       Approve Verification

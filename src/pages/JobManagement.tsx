@@ -16,7 +16,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { JobTable } from '../components/JobTable';
+import { JobTable } from '../components/Jobs/JobTable';
 import { useCreateJob, useDeleteJob, useJobs } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState, useMemo } from 'react';
@@ -37,7 +37,7 @@ export function JobManagement() {
 
   const jobs: Job[] = Array.isArray(jobsData) ? jobsData : [];
 
-  const jobsPerPage = 5;
+  const jobsPerPage = 10;
   const totalPages = Math.ceil(jobs.length / jobsPerPage);
 
   // slice jobs for current page

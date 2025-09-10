@@ -28,10 +28,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAdminStore } from '../stores/adminStore';
-import type { RegisterWorkerForm, WorkerEntity, WorkerProfile } from '../types';
+import { useAdminStore } from '../../stores/adminStore';
+import type {
+  RegisterWorkerForm,
+  WorkerEntity,
+  WorkerProfile,
+} from '../../types';
 import { useState } from 'react';
-import RegisterWorkerDialog from './modal/WorkerModal';
+import RegisterWorkerDialog from '../modal/WorkerModal';
 import { useUpdateWorkerProfile } from '@/hooks/useApi';
 import { toast } from 'sonner';
 

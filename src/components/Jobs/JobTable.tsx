@@ -27,11 +27,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useDeleteJob } from '../hooks/useApi';
-import { useAdminStore } from '../stores/adminStore';
-import type { Job, Skill } from '../types';
+import { useDeleteJob } from '../../hooks/useApi';
+import { useAdminStore } from '../../stores/adminStore';
+import type { Job, Skill } from '../../types';
 import { toast } from 'sonner';
-import JobDialog from './modal/JobModal';
+import JobDialog from '../modal/JobModal';
 import { useState } from 'react';
 import {
   Dialog,

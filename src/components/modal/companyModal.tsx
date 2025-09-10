@@ -37,9 +37,8 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
   const [uploadProgress, setUploadProgress] = useState<number>(0);
 
   const token = getToken();
-  console.log('token', token);
 
-  //  Pre-fill form when editing
+  // Pre-fill form when editing
   useEffect(() => {
     if (mode === 'edit' && initialData) {
       setFormData((prev) => ({
@@ -116,7 +115,6 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
 
         if (!res.ok) {
           const errorData = await res.json();
-          console.log('errror while uploading', errorData);
           toast.error(errorData.message || 'Document upload failed');
           return;
         }
@@ -128,7 +126,7 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
         );
       }
 
-      //  Final payload based on mode
+      // Final payload
       const payload: CreateCompanyForm | EditCompanyForm =
         mode === 'register'
           ? {
@@ -170,77 +168,98 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
 
         {/* Form */}
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-5">
-            {/* Conditionally render fields */}
-            {mode === 'register' && (
-              <>
-                <InputField
-                  label="Full Name"
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  required
-                />
-                <InputField
-                  label="Phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                />
-                <InputField
-                  label="Email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                />
-                <InputField
-                  label="Password"
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                />
-                <InputField
-                  label="Location"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                />
-              </>
-            )}
+          {mode === 'register' ? (
+            // Register mode: 2-column grid
+            <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-5">
+              <InputField
+                label="Full Name"
+                name="fullName"
+                value={formData.fullName}
+                onChange={handleChange}
+                required
+              />
+              <InputField
+                label="Phone"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                required
+              />
+              <InputField
+                label="Email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+              <InputField
+                label="Password"
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
+              <InputField
+                label="Location"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+              />
+              <InputField
+                label="Business Location"
+                name="businessLocation"
+                value={formData.businessLocation}
+                onChange={handleChange}
+              />
 
-            <InputField
-              label="Business Location"
-              name="businessLocation"
-              value={formData.businessLocation}
-              onChange={handleChange}
-            />
+              <FileUpload
+                label="Company Logo"
+                name="companyLogo"
+                file={companyLogoFile}
+                onChange={handleFileChange}
+              />
 
-            {/* Logo */}
-            <FileUpload
-              label="Company Logo"
-              name="companyLogo"
-              file={companyLogoFile}
-              onChange={handleFileChange}
-            />
-
-            {/* Verification Documents */}
-            <FileUpload
-              label="Verification Documents"
-              name="verificationDocuments"
-              multiple
-              files={verificationFiles}
-              onChange={handleFileChange}
-              progress={uploadProgress}
-            />
-          </div>
+              <FileUpload
+                label="Verification Documents"
+                name="verificationDocuments"
+                multiple
+                files={verificationFiles}
+                onChange={handleFileChange}
+                progress={uploadProgress}
+              />
+            </div>
+          ) : (
+            // Edit mode: stacked layout
+            <div className="flex flex-col gap-5">
+              <InputField
+                label="Business Location"
+                name="businessLocation"
+                value={formData.businessLocation}
+                onChange={handleChange}
+              />
+              <div className="flex gap-2">
+                <FileUpload
+                  label="Company Logo"
+                  name="companyLogo"
+                  file={companyLogoFile}
+                  onChange={handleFileChange}
+                />
+                <FileUpload
+                  label="Verification Documents"
+                  name="verificationDocuments"
+                  multiple
+                  files={verificationFiles}
+                  onChange={handleFileChange}
+                  progress={uploadProgress}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Buttons */}
-          <div className="flex justify-end gap-3 pt-4 mx-10 mt-10">
+          <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
@@ -268,7 +287,7 @@ const CompanyRegisterModal: React.FC<CompanyRegisterModalProps> = ({
   );
 };
 
-//  Small reusable components
+// Small reusable components
 const InputField = ({
   label,
   name,
@@ -299,7 +318,7 @@ const FileUpload = ({
   multiple,
   progress,
 }: any) => (
-  <div>
+  <div className="min-w-1/2">
     <label className="block text-sm font-medium mb-2">{label}</label>
     <div className="flex items-center justify-center w-full">
       <label

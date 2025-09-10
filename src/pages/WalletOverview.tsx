@@ -37,7 +37,7 @@ import type {
   WalletStats,
   Transaction,
 } from '../types';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import UserSelectDialog from '@/components/modal/UserSelectDialog';
 
 export function WalletOverview() {
@@ -56,6 +56,10 @@ export function WalletOverview() {
     error: transactionsError,
   } = useWallet();
   const transactionsData = data as ApiWalletResponse[];
+
+  useEffect(() => {
+    setSelectedTransactions([]);
+  }, [transactionsData]);
 
   const { data: analyticsData, isLoading: analyticsLoading } =
     useWalletAnalytics();

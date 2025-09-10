@@ -27,9 +27,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useDeleteJob } from '../../hooks/useApi';
+import { useDeleteJob, useUpdateJob } from '../../hooks/useApi';
 import { useAdminStore } from '../../stores/adminStore';
-import type { Job, Skill } from '../../types';
+import type { CreateJobForm, Job, Skill } from '../../types';
 import { toast } from 'sonner';
 import JobDialog from '../modal/JobModal';
 import { useState } from 'react';
@@ -40,6 +40,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { JobDetails } from './JobDetails';
 
 interface JobTableProps {
   jobs: Job[];
@@ -62,11 +63,22 @@ export function JobTable({
   onSelectJob,
   onSelectAll,
 }: JobTableProps) {
-  const { setSelectedJob } = useAdminStore();
+  const { setSelectedJob, selectedJob } = useAdminStore();
   const deleteJob = useDeleteJob();
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [skillOnModal, setSkillOnModal] = useState<string[]>([]);
+  const [openDetail, setOpenDetail] = useState(false);
+
+  const { mutate: updateJob, isPending } = useUpdateJob();
+
+  const onSubmit = (data: CreateJobForm, id?: string) => {
+    if (id) {
+      console.log('edit job payload before sending to endpoint', data);
+      updateJob({ data, id });
+    }
+    setVisible(false);
+  };
 
   const getStatusBadge = (status: string) => {
     status = status.toLocaleLowerCase();
@@ -137,10 +149,6 @@ export function JobTable({
         description: 'Failed to delete job. Please try again.',
       });
     }
-  };
-
-  const handleCloseModal = () => {
-    setVisible(false);
   };
 
   console.log('this is paginated jobs', jobs);
@@ -253,7 +261,7 @@ export function JobTable({
                 <div>
                   <div className="font-medium">{job.title}</div>
                   <div className="text-sm text-muted-foreground">
-                    {job.category}
+                    {job.payRate}
                   </div>
                 </div>
               </TableCell>
@@ -310,12 +318,23 @@ export function JobTable({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => setSelectedJob(job)}>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setSelectedJob(job);
+                        setOpenDetail(true);
+                      }}
+                    >
                       <Eye className="mr-2 h-4 w-4" />
                       View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setSelectedJob(job);
+                        setVisible(true);
+                      }}
+                    >
                       <Edit className="mr-2 h-4 w-4" />
+                      Edit
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -337,6 +356,20 @@ export function JobTable({
         open={open}
         onOpenChange={() => setOpen(false)}
         skills={skillOnModal}
+      />
+
+      <JobDialog
+        open={visible}
+        onOpenChange={() => setVisible(false)}
+        onSubmit={onSubmit}
+        isSubmitting={isPending}
+        initialData={selectedJob}
+      />
+
+      <JobDetails
+        job={selectedJob}
+        open={openDetail}
+        onClose={() => setOpenDetail(false)}
       />
     </div>
   );

@@ -1,17 +1,10 @@
 // Base types
 export type UserRole = 'ADMIN' | 'WORKER' | 'COMPANY' | 'USER';
-export type UserStatus = 'active' | 'inactive' | 'suspended' | 'pending';
-export type VerificationStatus =
-  | 'verified'
-  | 'unverified'
-  | 'pending'
-  | 'rejected';
-export type JobStatus =
-  | 'draft'
-  | 'active'
-  | 'paused'
-  | 'completed'
-  | 'cancelled';
+export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING';
+export type VerificationStatus = 'APPROVED' | 'PENDING' | 'Rejected';
+
+export type JobStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING';
+export type JobType = 'Part-time' | 'Full-time';
 export type ApplicationStatus =
   | 'pending'
   | 'accepted'
@@ -247,24 +240,30 @@ export interface Job {
   id: string;
   title: string;
   description: string;
-  requiredSkills: string[];
-  optionalSkills: Skill[];
+  additionalInfo?: string;
+  startDate: string;
+  duration: string;
   jobLocation: string;
-  payRate: string;
-  status: JobStatus;
-  companyId: string;
+  jobType: JobType; // e.g., Part-time, Full-time
+  numbersNeedWorker: number;
+  payRate: number;
+  requiredSkills: string[];
+  status: JobStatus; // ACTIVE, INACTIVE
   company: Company;
-  category: string;
-  experienceLevel: 'entry' | 'mid' | 'senior' | 'expert';
-  jobType: 'full-time' | 'part-time' | 'contract' | 'freelance';
-  duration?: string;
-  applications: JobApplication[];
+  applications: Application[];
+  companyId: string;
   createdAt: string;
-  updatedAt: string;
-  deadline?: string;
-  benefits?: string[];
-  requirements: string[];
-  milestones?: Milestone[];
+}
+
+export interface Application {
+  id: string;
+  jobId: string;
+  workerId: string;
+  status: string; // e.g., PENDING, APPROVED, REJECTED
+  acceptedAssignment: string;
+  adminApproved: string;
+  appliedAt: string;
+  worker: WorkerEntity;
 }
 
 export interface JobLocation {
@@ -315,21 +314,6 @@ export interface Transaction {
   amount: number;
   createdAt: string; // ISO date string
   paymentReceiptId?: string | null;
-}
-
-export interface JobApplication {
-  id: string;
-  jobId: string;
-  workerId: string;
-  worker: Worker;
-  status: ApplicationStatus;
-  appliedAt: string;
-  coverLetter: string;
-  proposedRate?: number;
-  estimatedDuration?: string;
-  portfolio?: Portfolio[];
-  reviewedAt?: string;
-  reviewNotes?: string;
 }
 
 export interface Milestone {
@@ -524,7 +508,7 @@ export interface WorkerFilters extends GenericFilters {
   requiredSkills?: string[]; // array of strings
 }
 
-export interface JobFilters {
+export interface JobFilters extends GenericFilters {
   status?: JobStatus[];
   location?: string[];
   requiredSkills?: string[];
@@ -564,7 +548,8 @@ export interface CreateJobForm {
   duration: string;
   numbersNeedWorker: number;
   additionalInfo: string;
-  companyId: string;
+  companyId?: string;
+  status?: string;
 }
 
 export interface CreateCompanyForm {
@@ -681,4 +666,29 @@ export interface WorkType {
   description: string;
   specialityId: string;
   speciality: Speciality;
+}
+
+// banks
+export interface Bank {
+  id: string;
+  name: string;
+  accountName: string;
+  accountNo: string;
+  type: 'BANK' | 'WALLET';
+  status: 'ACTIVE' | 'INACTIVE';
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+}
+
+export interface BankFilters {
+  skip?: number;
+  take?: number;
+}
+
+export interface CreateBank {
+  name: string;
+  accountName: string;
+  accountNo: string;
+  type: 'BANK' | 'WALLET';
+  status: 'ACTIVE' | 'INACTIVE';
 }

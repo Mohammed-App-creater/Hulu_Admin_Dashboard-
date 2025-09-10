@@ -1,5 +1,6 @@
-import { Company, CreateJobForm } from '@/types';
+import { Company, CreateJobForm, Job } from '@/types';
 import { useState, useEffect } from 'react';
+import { format, parseISO } from 'date-fns';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-
 import {
   Select,
   SelectContent,
@@ -24,9 +24,9 @@ import { useCompanies } from '@/hooks/useApi';
 interface JobDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: CreateJobForm) => void;
+  onSubmit: (data: CreateJobForm, id?: string) => void; // Updated type
   isSubmitting: boolean;
-  initialData?: CreateJobForm;
+  initialData?: Job | null;
 }
 
 export default function JobDialog({
@@ -39,7 +39,7 @@ export default function JobDialog({
   const { data: companyData, isLoading } = useCompanies();
   const companies = companyData as Company[];
 
-  console.log('companies in create a job dialog', companyData);
+  console.log('companies in job dialog', companyData);
 
   const [formData, setFormData] = useState<CreateJobForm>({
     title: '',
@@ -53,14 +53,33 @@ export default function JobDialog({
     numbersNeedWorker: 0,
     additionalInfo: '',
     companyId: '',
+    status: undefined, // Initialize status as undefined for create mode
   });
 
-  // Update form when editing
+  // Update form when editing or reset for create
   useEffect(() => {
     if (initialData) {
-      setFormData(initialData);
+      // Edit mode: Prefill form with initialData
+      setFormData({
+        title: initialData.title || '',
+        description: initialData.description || '',
+        requiredSkills: initialData.requiredSkills || [],
+        jobLocation: initialData.jobLocation || '',
+        payRate: initialData.payRate || 0,
+        jobType: initialData.jobType || '',
+        startDate: initialData.startDate
+          ? format(parseISO(initialData.startDate), 'yyyy-MM-dd')
+          : '',
+        duration: initialData.duration
+          ? format(parseISO(initialData.duration), 'yyyy-MM-dd')
+          : '',
+        numbersNeedWorker: initialData.numbersNeedWorker || 0,
+        additionalInfo: initialData.additionalInfo || '',
+        companyId: initialData.company?.user?.id?.toString() || '',
+        status: initialData.status || 'OPEN', // Default to 'OPEN' if status is undefined
+      });
     } else {
-      // reset when no initialData (create)
+      // Create mode: Reset form
       setFormData({
         title: '',
         description: '',
@@ -73,6 +92,7 @@ export default function JobDialog({
         numbersNeedWorker: 0,
         additionalInfo: '',
         companyId: '',
+        status: undefined, // No status for create
       });
     }
   }, [initialData, open]);
@@ -81,146 +101,209 @@ export default function JobDialog({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        typeof prev[name as keyof CreateJobForm] === 'number'
+          ? Number(value)
+          : value,
+    }));
   };
 
   const handleSkillsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const skills = e.target.value.split(',').map((s) => s.trim());
+    const skills = e.target.value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     setFormData({ ...formData, requiredSkills: skills });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
+    // For create mode, exclude status if undefined
+    const submitData = formData.status
+      ? {
+          ...formData,
+          startDate:
+            formData.startDate && new Date(formData.startDate).toISOString(),
+
+          duration:
+            formData.duration && new Date(formData.duration).toISOString(),
+        }
+      : { ...formData, status: undefined };
+
+    if (initialData) {
+      const { companyId, ...dataWithoutCompany } = submitData;
+      onSubmit(dataWithoutCompany, initialData.id);
+    } else {
+      onSubmit(submitData);
+    }
   };
 
   const isEditMode = !!initialData;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[98vh] overflow-auto p-6 sm:rounded-lg">
-        <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Job' : 'Create Job'}</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="max-w-2xl max-h-[98vh] overflow-auto p-6 sm:rounded-lg bg-background">
+        <DialogHeader className="mb-4">
+          <DialogTitle className="text-xl font-semibold">
+            {isEditMode ? 'Edit Job' : 'Create Job'}
+          </DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
             {isEditMode
               ? 'Update the details of the job opportunity.'
               : 'Fill in the details to post a new job opportunity.'}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium">Title</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Title
+              </label>
               <Input
                 type="text"
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
                 required
+                className="mt-1 rounded-md"
+                placeholder="e.g., Software Engineer"
               />
             </div>
 
-            <div>
-              <label className="text-sm font-medium mb-1">Choose Company</label>
-              <Select
-                name="companyId"
-                value={formData.companyId}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, companyId: value })
-                }
-                required
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a company" />
-                </SelectTrigger>
-                <SelectContent>
-                  {companies?.map((company) => (
-                    <SelectItem
-                      key={company.id}
-                      value={company.user.id.toString()}
-                    >
-                      {isLoading ? 'loading' : company.user.fullName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {!isEditMode && (
+              <div>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Choose Company
+                </label>
+                <Select
+                  name="companyId"
+                  value={formData.companyId}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, companyId: value })
+                  }
+                  required
+                >
+                  <SelectTrigger className="mt-1 rounded-md">
+                    <SelectValue placeholder="Select a company" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {companies?.map((company) => (
+                      <SelectItem
+                        key={company.id}
+                        value={company.user.id.toString()}
+                      >
+                        {isLoading ? 'Loading...' : company.user.fullName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="sm:col-span-2">
-              <label className="text-sm font-medium">Description</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Description
+              </label>
               <Textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                rows={3}
+                rows={4}
                 required
+                className="mt-1 rounded-md"
+                placeholder="Describe the job responsibilities and requirements"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="text-sm font-medium">
-                Required Skills (comma separated)
+              <label className="text-sm font-medium text-muted-foreground">
+                Required Skills (comma-separated)
               </label>
               <Input
                 type="text"
                 value={formData.requiredSkills.join(', ')}
                 onChange={handleSkillsChange}
+                className="mt-1 rounded-md"
+                placeholder="e.g., JavaScript, React, Node.js"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">Job Location</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Job Location
+              </label>
               <Input
                 type="text"
                 name="jobLocation"
                 value={formData.jobLocation}
                 onChange={handleChange}
+                className="mt-1 rounded-md"
+                placeholder="e.g., Remote, New York, NY"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">Pay Rate</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Pay Rate ($)
+              </label>
               <Input
                 type="number"
                 name="payRate"
                 value={formData.payRate}
                 onChange={handleChange}
+                min="0"
+                step="0.01"
+                className="mt-1 rounded-md"
+                placeholder="e.g., 50.00"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">Job Type</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Job Type
+              </label>
               <Input
                 type="text"
                 name="jobType"
                 value={formData.jobType}
                 onChange={handleChange}
+                className="mt-1 rounded-md"
+                placeholder="e.g., Full-time, Contract"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">Start Date</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Start Date
+              </label>
               <Input
                 type="date"
                 name="startDate"
                 value={formData.startDate}
                 onChange={handleChange}
+                className="mt-1 rounded-md"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">Duration (End Date)</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Duration (End Date)
+              </label>
               <Input
                 type="date"
                 name="duration"
                 value={formData.duration}
                 onChange={handleChange}
+                className="mt-1 rounded-md"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">
+              <label className="text-sm font-medium text-muted-foreground">
                 Number of Workers Needed
               </label>
               <Input
@@ -228,29 +311,66 @@ export default function JobDialog({
                 name="numbersNeedWorker"
                 value={formData.numbersNeedWorker}
                 onChange={handleChange}
+                min="0"
+                className="mt-1 rounded-md"
+                placeholder="e.g., 1"
               />
             </div>
 
+            {isEditMode && (
+              <div>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Status
+                </label>
+                <Select
+                  name="status"
+                  value={formData.status || 'OPEN'}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, status: value })
+                  }
+                >
+                  <SelectTrigger className="mt-1 rounded-md">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="OPEN">Open</SelectItem>
+                    <SelectItem value="CLOSED">Closed</SelectItem>
+                    {/* <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem> */}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div className="sm:col-span-2">
-              <label className="text-sm font-medium">Additional Info</label>
+              <label className="text-sm font-medium text-muted-foreground">
+                Additional Info
+              </label>
               <Textarea
                 name="additionalInfo"
                 value={formData.additionalInfo}
                 onChange={handleChange}
-                rows={2}
+                rows={3}
+                className="mt-1 rounded-md"
+                placeholder="Any additional details about the job"
               />
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="flex gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
+              className="rounded-md hover:bg-muted"
               onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded-md"
+            >
               {isSubmitting
                 ? isEditMode
                   ? 'Updating...'

@@ -32,7 +32,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import type { User, Wallet } from '../../types';
+import type { User, Wallet } from '../types';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import {
@@ -147,7 +147,9 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                   <div className="flex flex-col gap-2">
                     <Badge
                       variant={
-                        user.status === 'active' ? 'default' : 'secondary'
+                        user.status.toLocaleLowerCase() === 'active'
+                          ? 'default'
+                          : 'secondary'
                       }
                     >
                       {user.status.charAt(0).toUpperCase() +
@@ -193,7 +195,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     <div>
                       <Badge
                         variant={
-                          user.verification === 'verified'
+                          user.verification.toLocaleLowerCase() === 'approved'
                             ? 'default'
                             : 'outline'
                         }

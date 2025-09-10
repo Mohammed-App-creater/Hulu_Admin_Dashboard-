@@ -19,7 +19,7 @@ import {
 
 import { UserFilters } from '../components/User/UserFilters';
 import { UserTable } from '../components/User/UserTable';
-import { UserDetails } from '../components/User/UserDetails';
+import { UserDetails } from '../components/UserDetails';
 import { useUsers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type {

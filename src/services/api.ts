@@ -18,6 +18,8 @@ import type {
   Wallet,
   UnPaginatedResponse,
   ApiWalletResponse,
+  Bank,
+  CreateBank,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -99,9 +101,7 @@ export const api = {
 
   /** Jobs */
   getJobs(filters?: JobFilters) {
-    const query = filters
-      ? '?' + new URLSearchParams(filters as any).toString()
-      : '';
+    const query = filters ? buildQueryString(filters) : '';
     return fetchWithAuth(`/api/jobs${query}`);
   },
 
@@ -121,7 +121,7 @@ export const api = {
     });
   },
 
-  updateJob(id: string, data: Partial<Job>) {
+  updateJob(id: string, data: Partial<CreateJobForm>) {
     return fetchWithAuth(`/api/jobs/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -250,7 +250,6 @@ export const api = {
   },
 
   createCompany(data: CreateCompanyForm) {
-    console.log('huuhuhuuuu', data);
     return fetchWithAuth('/api/company/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -275,6 +274,47 @@ export const api = {
   updateCompanyReject(id: string) {
     return fetchWithAuth(`/api/company/${id}`, {
       method: 'PATCH',
+    });
+  },
+
+  // bank
+  getBanks() {
+    return fetchWithAuth<UnPaginatedResponse<Bank[]>>('/api/banks').then(
+      (res) => {
+        console.log('banks form the endpoint', res);
+        return res.data;
+      }
+    );
+  },
+
+  getBankById(id: string) {
+    return fetchWithAuth<UnPaginatedResponse<Bank>>(`/api/banks/${id}`).then(
+      (res) => {
+        console.log('banks form the endpoint', res);
+        return res.data;
+      }
+    );
+  },
+
+  createBank(data: CreateBank) {
+    return fetchWithAuth('/api/banks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  },
+
+  updateBank({ id, data }: { id: string; data: Partial<CreateBank> }) {
+    return fetchWithAuth(`/api/banks/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  },
+
+  deleteBank(id: string) {
+    return fetchWithAuth(`/api/banks/${id}`, {
+      method: 'DELETE',
     });
   },
 };

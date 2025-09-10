@@ -19,9 +19,9 @@ import {
 import { JobTable } from '../components/Jobs/JobTable';
 import { useCreateJob, useDeleteJob, useJobs } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
-import CreateJobDialog from '@/components/modal/JobModal';
+import JobDialog from '@/components/modal/JobModal';
 import { CreateJobForm, Job } from '@/types';
 
 export function JobManagement() {
@@ -36,6 +36,12 @@ export function JobManagement() {
   const { data: jobsData, isLoading, error } = useJobs(jobFilters);
 
   const jobs: Job[] = Array.isArray(jobsData) ? jobsData : [];
+
+  useEffect(() => {
+    setSelectedJobs([]);
+  }, [jobs]);
+
+  console.log('jobs jobs', jobs);
 
   const jobsPerPage = 10;
   const totalPages = Math.ceil(jobs.length / jobsPerPage);
@@ -73,9 +79,9 @@ export function JobManagement() {
     }
   };
 
-  const handleExport = () => {
-    console.log('Export jobs');
-  };
+  // const handleExport = () => {
+  //   console.log('Export jobs');
+  // };
 
   const onClose = () => {
     setVisible(false);
@@ -220,7 +226,7 @@ export function JobManagement() {
         )}
       </Card>
 
-      <CreateJobDialog
+      <JobDialog
         open={visible}
         onOpenChange={onClose}
         onSubmit={onSubmit}

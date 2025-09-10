@@ -11,6 +11,9 @@ import {
   LogOut,
   Bell,
   Search,
+  Banknote,
+  Receipt,
+  CreditCard,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -43,6 +46,7 @@ import {
 import { useAdminStore } from '../stores/adminStore';
 import { useEffect } from 'react';
 import { useAuthStore } from '@/stores/authStore';
+import { title } from 'process';
 
 //dropdown for user
 const UserDropDown = () => {
@@ -135,9 +139,30 @@ const navigationItems = [
     title: 'Financial',
     items: [
       {
+        title: 'Banks',
+        url: '/banks',
+        icon: Banknote,
+      },
+      {
+        title: 'Payment Receipt',
+        url: '/payment-receipt',
+        icon: Receipt,
+      },
+      {
         title: 'Wallet Overview',
         url: '/wallet',
         icon: Wallet,
+      },
+    ],
+  },
+
+  {
+    title: 'Subscription',
+    items: [
+      {
+        title: 'Subscription Plan',
+        url: '/subscription-plan',
+        icon: CreditCard,
       },
     ],
   },

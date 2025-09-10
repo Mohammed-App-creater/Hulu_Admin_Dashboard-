@@ -17,10 +17,10 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { WorkerTable } from '../components/Worker/WorkerTable';
-import { UserDetails } from '../components/User/UserDetails';
+import { UserDetails } from '../components/UserDetails';
 import { useCreateWorker, useWorkers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RegisterWorkerForm, WorkerFilters, WorkerEntity } from '@/types';
 import RegisterWorkerDialog from '@/components/modal/WorkerModal';
 import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
@@ -39,6 +39,10 @@ export function WorkerManagement() {
     error,
   } = useWorkers({ filters: workerFilters });
   const allWorkers = workersData || [];
+
+  // useEffect(() => {
+  //   setSelectedWorkers([]);
+  // }, [allWorkers]);
 
   console.log('all user worldfsd', allWorkers);
 

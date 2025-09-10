@@ -35,6 +35,7 @@ import type { Company, EditCompanyForm, User } from '../../types';
 import CompanyRegisterModal from '../modal/companyModal';
 import { useState } from 'react';
 import { useUserStatusToggle } from '@/hooks/useStatusToggler';
+import { useUserVerificationToggler } from '@/hooks/useUserVerificationToggler';
 
 interface CompanyTableProps {
   companies: Company[];
@@ -60,6 +61,7 @@ export function CompanyTable({
   });
 
   const { handleStatusToggle } = useUserStatusToggle();
+  const { handleReject, handleApprove } = useUserVerificationToggler();
 
   const getInitials = (companyName: string) => {
     return companyName
@@ -315,14 +317,29 @@ export function CompanyTable({
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
 
-                    <DropdownMenuItem>
-                      <CheckCircle className="mr-2 h-4 w-4" />
-                      Approve Verification
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <XCircle className="mr-2 h-4 w-4" />
-                      Reject Verification
-                    </DropdownMenuItem>
+                    {(company.user.verification.toLocaleLowerCase() ===
+                      'rejected' ||
+                      company.user.verification.toLocaleLowerCase() ===
+                        'pending') && (
+                      <DropdownMenuItem
+                        onClick={() => handleApprove(company.user)}
+                      >
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Approve Verification
+                      </DropdownMenuItem>
+                    )}
+
+                    {(company.user.verification.toLocaleLowerCase() ===
+                      'approved' ||
+                      company.user.verification.toLocaleLowerCase() ==
+                        'pending') && (
+                      <DropdownMenuItem
+                        onClick={() => handleReject(company.user)}
+                      >
+                        <XCircle className="mr-2 h-4 w-4" />
+                        Reject Verification
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

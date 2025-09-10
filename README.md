@@ -7,7 +7,7 @@ The frontend of this project is built with **modern React tooling** and TypeScri
 - **Vite** – as the build tool and development server, offering fast Hot Module Replacement (HMR).
 - **Zustand** – for lightweight state management across the app.
 - **TanStack Query (React Query)** – for efficient data fetching, caching, and server state management.
-- **TailwindCSS / NativeWind** – for styling and utility-first CSS.
+- **TailwindCSS** – for styling and utility-first CSS.
 
 ## Running the Project Locally
 

@@ -40,11 +40,7 @@ export const queryKeys = {
   transaction: (id: string) => ['transaction', id],
   companies: (filters?: CompanyFilters) => ['companies', filters],
   company: (id: string) => ['company', id],
-  workers: (filters?: WorkerFilters, page?: number) => [
-    'workers',
-    filters,
-    page,
-  ],
+  workers: (filters?: WorkerFilters) => ['workers', filters],
   worker: (id: string) => ['worker', id],
   banks: (filters?: BankFilters) => ['banks', filters],
   bank: (id: string) => ['bank', id],

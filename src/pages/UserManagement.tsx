@@ -17,7 +17,6 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 
-import { UserFilters } from '../components/User/UserFilters';
 import { UserTable } from '../components/User/UserTable';
 import { UserDetails } from '../components/UserDetails';
 import { useUsers } from '../hooks/useApi';
@@ -25,9 +24,11 @@ import { useAdminStore } from '../stores/adminStore';
 import type {
   PaginatedResponse,
   User,
+  UserFilters,
   UserFilters as UserFiltersType,
 } from '../types';
 import { useState, useEffect } from 'react';
+import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
 
 export function UserManagement() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -79,8 +80,32 @@ export function UserManagement() {
     console.log('Bulk delete users:', selectedUsers);
     setSelectedUsers([]);
     // Optionally refetch data after deletion
-    refetch();
+    // refetch();
   };
+
+  const userFilterOptions: FilterOption[] = [
+    { key: 'email', label: 'Email', type: 'search' },
+    {
+      key: 'role',
+      label: 'Role',
+      type: 'select',
+      options: ['Admin', 'Worker', 'Company', 'Owner', 'Broker'],
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: ['Active', 'Inactive', 'Pending'],
+    },
+    {
+      key: 'verification',
+      label: 'Verification',
+      type: 'select',
+      options: ['Approved', 'Pending', 'Rejected'],
+    },
+    { key: 'dateFrom', label: 'Date From', type: 'date' },
+    { key: 'dateTo', label: 'Date To', type: 'date' },
+  ];
 
   const handleExport = () => {
     console.log('Export users');
@@ -176,10 +201,11 @@ export function UserManagement() {
         </div>
       </div>
 
-      <UserFilters
+      <GenericFiltersUI<UserFilters>
         filters={userFilters}
-        onFiltersChange={handleFiltersChange}
-        onClearFilters={handleClearFilters}
+        onFiltersChange={setUserFilters}
+        onClearFilters={() => setUserFilters({})}
+        filterOptions={userFilterOptions}
       />
 
       <Card>

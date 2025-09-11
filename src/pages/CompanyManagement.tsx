@@ -35,16 +35,23 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import CompanyRegisterModal from '@/components/modal/companyModal';
+import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
 
 export function CompanyManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
-  const [filters, setFilters] = useState<CompanyFilters>({});
-  const { selectedUser, setSelectedUser, setCompanies } = useAdminStore();
+  const {
+    selectedUser,
+    setSelectedUser,
+    setCompanies,
+    companyFilters,
+    setCompanyFilters,
+  } = useAdminStore();
+
   const [visible, setVisible] = useState(false);
   const { mutate: createCompany, isPending: isCreating } = useCreateCompany();
 
-  const { data: companies, isLoading, refetch } = useCompanies(filters);
+  const { data: companies, isLoading, refetch } = useCompanies(companyFilters);
 
   const companiesData = companies as Company[];
 
@@ -109,6 +116,74 @@ export function CompanyManagement() {
     setVisible(false);
   };
 
+  const companyFilterOptions: FilterOption[] = [
+    {
+      key: 'q',
+      label: 'Search name, email,...',
+      type: 'search',
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: ['ACTIVE', 'INACTIVE', 'PENDING', 'REJECTED'],
+    },
+    {
+      key: 'verification',
+      label: 'Verification',
+      type: 'select',
+      options: ['PENDING', 'APPROVED', 'REJECTED'],
+    },
+    {
+      key: 'hasLogo',
+      label: 'Has Logo',
+      type: 'boolean',
+    },
+    {
+      key: 'hasVerificationDocs',
+      label: 'Has verification Docs',
+      type: 'boolean',
+    },
+
+    {
+      key: 'location',
+      label: 'Location',
+      type: 'search',
+    },
+    {
+      key: 'minJobs',
+      label: 'Min Jobs',
+      type: 'number',
+    },
+    {
+      key: 'maxJobs',
+      label: 'Max Jobs',
+      type: 'number',
+    },
+    {
+      key: 'jobStatus',
+      label: 'Job Status',
+      type: 'search',
+    },
+    {
+      key: 'jobCategory',
+      label: 'Job Category',
+      type: 'search',
+    },
+    {
+      key: 'sortBy',
+      label: 'Sort By',
+      type: 'select',
+      options: ['createdAt', 'jobsCount', 'name'],
+    },
+    {
+      key: 'sortOrder',
+      label: 'Sort Order',
+      type: 'select',
+      options: ['asc', 'desc'],
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -122,44 +197,6 @@ export function CompanyManagement() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Select
-            value={filters.status || ''}
-            onValueChange={(value) =>
-              setFilters((prev) => ({
-                ...prev,
-                status: value as 'ACTIVE' | 'INACTIVE' | undefined,
-                verification: prev.verfication, // or update similarly
-              }))
-            }
-          >
-            <SelectTrigger className="w-36">
-              <SelectValue placeholder="Filter by Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="INACTIVE">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={filters.verfication || ''}
-            onValueChange={(value) =>
-              setFilters((prev) => ({
-                ...prev,
-                verification: value || undefined,
-              }))
-            }
-          >
-            <SelectTrigger className="w-36">
-              <SelectValue placeholder="Filter by Verification" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="PENDING">Pending</SelectItem>
-              <SelectItem value="APPROVED">Approved</SelectItem>
-              <SelectItem value="REJECTED">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
-
           {/* <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
@@ -170,6 +207,12 @@ export function CompanyManagement() {
           </Button>
         </div>
       </div>
+      <GenericFiltersUI<CompanyFilters>
+        filters={companyFilters}
+        onFiltersChange={setCompanyFilters}
+        onClearFilters={() => setCompanyFilters({})}
+        filterOptions={companyFilterOptions}
+      />
 
       <Card>
         <CardHeader>

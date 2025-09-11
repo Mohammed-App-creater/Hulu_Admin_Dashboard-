@@ -9,6 +9,7 @@ import type {
   TransactionFilters,
   WorkerFilters,
   WorkerEntity,
+  CompanyFilters,
 } from '../types';
 
 interface AdminState {
@@ -25,6 +26,7 @@ interface AdminState {
   jobFilters: JobFilters;
   transactionFilters: TransactionFilters;
   workerFilters: WorkerFilters;
+  companyFilters: CompanyFilters;
 
   // UI state
   sidebarOpen: boolean;
@@ -39,6 +41,7 @@ interface AdminState {
   setUserFilters: (filters: UserFilters) => void;
   setJobFilters: (filters: JobFilters) => void;
   setWorkerFilters: (filters: WorkerFilters) => void;
+  setCompanyFilters: (filters: CompanyFilters) => void;
   setTransactionFilters: (filters: TransactionFilters) => void;
   setSidebarOpen: (open: boolean) => void;
   setCurrentPage: (page: string) => void;
@@ -56,6 +59,7 @@ export const useAdminStore = create<AdminState>((set) => ({
   userFilters: {},
   jobFilters: {},
   workerFilters: {},
+  companyFilters: {},
   transactionFilters: {},
   sidebarOpen: true,
   currentPage: 'dashboard',
@@ -71,6 +75,7 @@ export const useAdminStore = create<AdminState>((set) => ({
   setUserFilters: (filters) => set({ userFilters: filters }),
   setJobFilters: (filters) => set({ jobFilters: filters }),
   setWorkerFilters: (filters) => set({ workerFilters: filters }),
+  setCompanyFilters: (filters) => set({ companyFilters: filters }),
   setTransactionFilters: (filters) => set({ transactionFilters: filters }),
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setCurrentPage: (page) => set({ currentPage: page }),

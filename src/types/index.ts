@@ -3,7 +3,7 @@ export type UserRole = 'ADMIN' | 'WORKER' | 'COMPANY' | 'USER';
 export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING';
 export type VerificationStatus = 'APPROVED' | 'PENDING' | 'Rejected';
 
-export type JobStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING';
+export type JobStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING' | string;
 export type JobType = 'Part-time' | 'Full-time';
 export type ApplicationStatus =
   | 'pending'
@@ -26,7 +26,7 @@ export type TransactionStatus =
 // types.ts (or wherever you keep your types)
 export type GenericFilters = Record<
   string,
-  string | number | string[] | undefined
+  string | number | string[] | boolean | undefined
 >;
 
 // User Management Types
@@ -509,16 +509,27 @@ export interface WorkerFilters extends GenericFilters {
 }
 
 export interface JobFilters extends GenericFilters {
-  status?: JobStatus[];
-  location?: string[];
-  requiredSkills?: string[];
+  status?: JobStatus;
+  jobLocation?: string;
+  requiredSkill?: string;
   companyId?: string;
-  search?: string;
+  startDate?: string;
+  duration?: string;
 }
 
 export interface CompanyFilters extends GenericFilters {
-  status?: 'ACTIVE' | 'INACTIVE';
-  verfication?: 'APPROVED' | 'PENDING';
+  q?: string;
+  status?: 'ACTIVE' | 'INACTIVE' | 'PENDING' | 'REJECTED';
+  verification?: 'PENDING' | 'APPROVED' | 'REJECTED';
+  location?: string;
+  minJobs?: number;
+  maxJobs?: number;
+  jobStatus?: string;
+  jobCategory?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: 'createdAt' | 'jobsCount' | 'name';
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface TransactionFilters {

@@ -2,7 +2,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { X, Search } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   Select,
   SelectTrigger,
@@ -16,58 +16,51 @@ import {
   PopoverContent,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
+import { format } from 'date-fns';
 import { useState } from 'react';
 import { GenericFilters } from '@/types';
 
-type FilterOptionType = 'select' | 'date' | 'search';
+type FilterOptionType = 'select' | 'date' | 'search' | 'number' | 'boolean';
 
 export interface FilterOption {
   key: string;
   label: string;
   type: FilterOptionType;
-  options?: string[]; // for select
+  options?: string[]; // only for select
 }
 
 interface GenericFiltersUIProps<T extends GenericFilters> {
   filters: T;
   onFiltersChange: (filters: T) => void;
   onClearFilters: () => void;
-  searchKey?: keyof T; // search input key
-  filterOptions?: FilterOption[]; // dropdowns and date pickers
+  filterOptions: FilterOption[];
 }
 
 export function GenericFiltersUI<T extends GenericFilters>({
   filters,
   onFiltersChange,
   onClearFilters,
-  searchKey,
-  filterOptions = [],
+  filterOptions,
 }: GenericFiltersUIProps<T>) {
-  const [dateRanges, setDateRanges] = useState<
-    Record<string, { from?: Date; to?: Date }>
+  const [dateValues, setDateValues] = useState<
+    Record<string, Date | undefined>
   >({});
 
-  const activeFiltersCount = Object.values(filters).filter(Boolean).length;
+  const activeFiltersCount = Object.keys(filters).filter(
+    (key) => filters[key] !== undefined
+  ).length;
 
-  const handleSearchChange = (value: string) => {
-    if (!searchKey) return;
-    onFiltersChange({ ...filters, [searchKey]: value || undefined });
+  const handleFilterChange = (key: string, value: any) => {
+    onFiltersChange({
+      ...filters,
+      [key]: value !== undefined ? value : undefined,
+    });
   };
 
-  const handleSelectChange = (key: string, value: string) => {
-    onFiltersChange({ ...filters, [key]: value === 'all' ? undefined : value });
-  };
-
-  const handleDateApply = (key: string) => {
-    const range = dateRanges[key];
-    if (range?.from && range?.to) {
-      onFiltersChange({
-        ...filters,
-        [key]: `${range.from.toISOString()},${range.to.toISOString()}`,
-      });
-    }
+  const handleDateChange = (key: string, date?: Date) => {
+    setDateValues((prev) => ({ ...prev, [key]: date }));
+    handleFilterChange(key, date ? date.toISOString() : undefined);
   };
 
   return (
@@ -75,106 +68,128 @@ export function GenericFiltersUI<T extends GenericFilters>({
       <CardContent className="p-4">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4 flex-wrap">
-            {searchKey && (
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={`Search by ${String(searchKey)}`}
-                  value={(filters[searchKey] as string | undefined) || ''}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
-            )}
-
             {filterOptions.map((option) => {
-              if (option.type === 'select' && option.options) {
-                return (
-                  <Select
-                    key={option.key}
-                    value={(filters[option.key] as string) || 'all'}
-                    onValueChange={(value) =>
-                      handleSelectChange(option.key, value)
-                    }
-                  >
-                    <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder={option.label} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All {option.label}</SelectItem>
-                      {option.options.map((opt) => (
-                        <SelectItem key={opt} value={opt}>
-                          {opt}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                );
-              } else if (option.type === 'date') {
-                const range = dateRanges[option.key] || {};
-                return (
-                  <Popover key={option.key}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-[200px] justify-start text-left font-normal bg-transparent"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {range.from && range.to
-                          ? `${format(range.from, 'MMM dd')} - ${format(
-                              range.to,
-                              'MMM dd'
-                            )}`
-                          : option.label}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <div className="p-4 space-y-4">
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium">From</label>
+              switch (option.type) {
+                case 'select':
+                  return (
+                    <Select
+                      key={option.key}
+                      value={(filters[option.key] as string) || 'all'}
+                      onValueChange={(value) =>
+                        handleFilterChange(
+                          option.key,
+                          value === 'all' ? undefined : value
+                        )
+                      }
+                    >
+                      <SelectTrigger className="w-[160px]">
+                        <SelectValue placeholder={option.label} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All {option.label}</SelectItem>
+                        {option.options?.map((opt) => (
+                          <SelectItem key={opt} value={opt}>
+                            {opt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  );
+
+                case 'search':
+                case 'number':
+                  return (
+                    <Input
+                      key={option.key}
+                      type={option.type === 'number' ? 'number' : 'text'}
+                      placeholder={option.label}
+                      value={(filters[option.key] as string | number) || ''}
+                      onChange={(e) =>
+                        handleFilterChange(
+                          option.key,
+                          option.type === 'number'
+                            ? Number(e.target.value)
+                            : e.target.value
+                        )
+                      }
+                      className="w-[200px]"
+                    />
+                  );
+
+                case 'boolean':
+                  return (
+                    <Select
+                      key={option.key}
+                      value={
+                        filters[option.key] === true
+                          ? 'true'
+                          : filters[option.key] === false
+                          ? 'false'
+                          : 'all'
+                      }
+                      onValueChange={(val) =>
+                        handleFilterChange(
+                          option.key,
+                          val === 'true'
+                            ? true
+                            : val === 'false'
+                            ? false
+                            : undefined
+                        )
+                      }
+                    >
+                      <SelectTrigger className="w-[160px]">
+                        <SelectValue placeholder={option.label} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All {option.label}</SelectItem>
+                        <SelectItem value="true">Yes</SelectItem>
+                        <SelectItem value="false">No</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  );
+
+                case 'date':
+                  const selectedDate = dateValues[option.key];
+                  return (
+                    <Popover key={option.key}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-[200px] justify-start text-left font-normal bg-transparent"
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {selectedDate
+                            ? format(selectedDate, 'MMM dd yyyy')
+                            : option.label}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <div className="p-4 space-y-4">
                           <Calendar
                             mode="single"
-                            selected={range.from}
+                            selected={selectedDate}
                             onSelect={(date) =>
-                              setDateRanges((prev) => ({
-                                ...prev,
-                                [option.key]: {
-                                  ...prev[option.key],
-                                  from: date,
-                                },
-                              }))
+                              handleDateChange(option.key, date)
                             }
                             initialFocus
                           />
-                        </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium">To</label>
-                          <Calendar
-                            mode="single"
-                            selected={range.to}
-                            disabled={(date) =>
-                              range.from ? date < range.from : false
+                          <Button
+                            onClick={() =>
+                              handleDateChange(option.key, selectedDate)
                             }
-                            onSelect={(date) =>
-                              setDateRanges((prev) => ({
-                                ...prev,
-                                [option.key]: { ...prev[option.key], to: date },
-                              }))
-                            }
-                          />
+                            className="w-full"
+                          >
+                            Apply
+                          </Button>
                         </div>
-                        <Button
-                          onClick={() => handleDateApply(option.key)}
-                          className="w-full"
-                        >
-                          Apply
-                        </Button>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                );
+                      </PopoverContent>
+                    </Popover>
+                  );
+
+                default:
+                  return null;
               }
-              return null;
             })}
 
             <Button
@@ -190,16 +205,15 @@ export function GenericFiltersUI<T extends GenericFilters>({
           {activeFiltersCount > 0 && (
             <div className="flex flex-wrap gap-2">
               {Object.entries(filters).map(([key, value]) => {
-                if (!value) return null;
+                if (value === undefined) return null;
                 return (
                   <Badge key={key} variant="secondary">
-                    {key}: {Array.isArray(value) ? value.join(', ') : value}
-                    <X
+                    {key}:{' '}
+                    {Array.isArray(value) ? value.join(', ') : String(value)}
+                    {/* <X
                       className="h-3 w-3 ml-1 cursor-pointer"
-                      onClick={() =>
-                        onFiltersChange({ ...filters, [key]: undefined })
-                      }
-                    />
+                      onClick={() => handleFilterChange(key, undefined)}
+                    /> */}
                   </Badge>
                 );
               })}

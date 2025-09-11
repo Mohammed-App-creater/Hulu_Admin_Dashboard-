@@ -33,11 +33,8 @@ export function WorkerManagement() {
     useAdminStore();
   const [open, setOpen] = useState(false);
 
-  const {
-    data: workersData,
-    isLoading,
-    error,
-  } = useWorkers({ filters: workerFilters });
+  const { data: workersData, isLoading, error } = useWorkers(workerFilters);
+
   const allWorkers = workersData || [];
 
   // useEffect(() => {
@@ -111,42 +108,50 @@ export function WorkerManagement() {
   };
 
   // filter option for worker
-
   const workerFilterOptions: FilterOption[] = [
-    {
-      key: 'categoryId',
-      label: 'Category',
-      type: 'select',
-      options: ['Cat1', 'Cat2'],
-    },
-    {
-      key: 'roleId',
-      label: 'Role',
-      type: 'select',
-      options: ['Role1', 'Role2'],
-    },
-    {
-      key: 'specialtyId',
-      label: 'Specialty',
-      type: 'select',
-      options: ['Spec1', 'Spec2'],
-    },
-    {
-      key: 'workTypeId',
-      label: 'Work Type',
-      type: 'select',
-      options: ['Full-time', 'Part-time'],
-    },
+    // {
+    //   key: 'categoryId',
+    //   label: 'Category',
+    //   type: 'select',
+    //   options: ['Cat1', 'Cat2'],
+    // },
+    // {
+    //   key: 'roleId',
+    //   label: 'Role',
+    //   type: 'select',
+    //   options: ['Role1', 'Role2'],
+    // },
+    // {
+    //   key: 'specialtyId',
+    //   label: 'Specialty',
+    //   type: 'select',
+    //   options: ['Spec1', 'Spec2'],
+    // },
+    // {
+    //   key: 'workTypeId',
+    //   label: 'Work Type',
+    //   type: 'select',
+    //   options: ['Full-time', 'Part-time'],
+    // },
+    { key: 'q', label: 'Search', type: 'search' },
+    // { key: 'title', label: 'Job Title', type: 'search' },
+    // { key: 'jobLocation', label: 'Location', type: 'search' },
+
     { key: 'title', label: 'Job Title', type: 'search' },
-    { key: 'jobLocation', label: 'Location', type: 'search' },
-    { key: 'payRate', label: 'Pay Rate', type: 'search' },
+    { key: 'hasPhoto', label: 'Has Photo', type: 'boolean' },
     {
-      key: 'jobType',
-      label: 'Job Type',
+      key: 'status',
+      label: 'Status',
       type: 'select',
-      options: ['Contract', 'Permanent'],
+      options: ['ACTIVE', 'INACTIVE', 'PENDING', 'REJECTED'],
     },
-    { key: 'startDate', label: 'Start Date', type: 'date' },
+    {
+      key: 'verification',
+      label: 'Verification',
+      type: 'select',
+      options: ['PENDING', 'APPROVED', 'REJECTED'],
+    },
+    // { key: 'startDate', label: 'Start Date', type: 'date' },
   ];
 
   if (error) {
@@ -198,6 +203,13 @@ export function WorkerManagement() {
         </div>
       </div>
 
+      <GenericFiltersUI<WorkerFilters>
+        filters={workerFilters}
+        onFiltersChange={setWorkerFilters}
+        onClearFilters={() => setWorkerFilters({})}
+        filterOptions={workerFilterOptions}
+      />
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -228,14 +240,6 @@ export function WorkerManagement() {
 
         <CardContent className="space-y-6 max-w-[76rem]">
           {/* fliter */}
-          <GenericFiltersUI<WorkerFilters>
-            filters={workerFilters}
-            onFiltersChange={setWorkerFilters}
-            onClearFilters={() => setWorkerFilters({})}
-            searchKey="title"
-            filterOptions={workerFilterOptions}
-          />
-
           <WorkerTable
             workers={paginatedWorkers}
             isLoading={isLoading}

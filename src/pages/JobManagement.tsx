@@ -22,24 +22,21 @@ import { useAdminStore } from '../stores/adminStore';
 import { useState, useMemo, useEffect } from 'react';
 
 import JobDialog from '@/components/modal/JobModal';
-import { CreateJobForm, Job } from '@/types';
+import { CreateJobForm, Job, JobFilters } from '@/types';
+import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
 
 export function JobManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
   const [visible, setVisible] = useState(false);
-  const { jobFilters } = useAdminStore();
+  const { jobFilters, setJobFilters } = useAdminStore();
   const deleteJob = useDeleteJob();
 
   const { mutate: createJob, isPending } = useCreateJob();
 
   const { data: jobsData, isLoading, error } = useJobs(jobFilters);
 
-  const jobs: Job[] = Array.isArray(jobsData) ? jobsData : [];
-
-  useEffect(() => {
-    setSelectedJobs([]);
-  }, [jobs]);
+  const jobs = (jobsData as Job[]) || [];
 
   console.log('jobs jobs', jobs);
 
@@ -83,14 +80,45 @@ export function JobManagement() {
   //   console.log('Export jobs');
   // };
 
-  const onClose = () => {
-    setVisible(false);
-  };
-
   const onSubmit = (data: CreateJobForm) => {
     createJob(data);
     setVisible(false);
   };
+
+  const jobFilterOptions: FilterOption[] = [
+    {
+      key: 'jobType',
+      label: 'Job Type',
+      type: 'select',
+      options: ['Full-time', 'Part-time', 'Remote', 'Hybrid'],
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select',
+      options: ['ACTIVE', 'CLOSED', 'IN_PROGRESS', 'CANCELLED'],
+    },
+    {
+      key: 'jobLocation',
+      label: 'Location',
+      type: 'search',
+    },
+    {
+      key: 'requiredSkill',
+      label: 'Required Skill',
+      type: 'search',
+    },
+    {
+      key: 'startDate',
+      label: 'Start Date',
+      type: 'date',
+    },
+    {
+      key: 'duration',
+      label: 'Duration',
+      type: 'date',
+    },
+  ];
 
   if (error) {
     return (
@@ -135,6 +163,13 @@ export function JobManagement() {
           </Button>
         </div>
       </div>
+
+      <GenericFiltersUI<JobFilters>
+        filters={jobFilters}
+        onFiltersChange={setJobFilters}
+        onClearFilters={() => setJobFilters({})}
+        filterOptions={jobFilterOptions}
+      />
 
       <Card>
         <CardHeader>
@@ -228,7 +263,7 @@ export function JobManagement() {
 
       <JobDialog
         open={visible}
-        onOpenChange={onClose}
+        onOpenChange={(val) => setVisible(val)}
         onSubmit={onSubmit}
         isSubmitting={isPending}
       />

@@ -18,9 +18,13 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
-import type { UserFilters as UserFiltersType } from '../types';
+import type {
+  UserFilters as UserFiltersType,
+  UserRole,
+  UserStatus,
+  VerificationStatus,
+} from '../../types';
 import { useState } from 'react';
-import { useAdminStore } from '@/stores/adminStore';
 
 interface UserFiltersProps {
   filters: UserFiltersType;
@@ -44,7 +48,7 @@ export function UserFilters({
     if (value === 'all') {
       onFiltersChange({ ...filters, role: undefined });
     } else {
-      onFiltersChange({ ...filters, role: [value as any] });
+      onFiltersChange({ ...filters, role: value as UserRole });
     }
   };
 
@@ -52,7 +56,7 @@ export function UserFilters({
     if (value === 'all') {
       onFiltersChange({ ...filters, status: undefined });
     } else {
-      onFiltersChange({ ...filters, status: [value as any] });
+      onFiltersChange({ ...filters, status: value as UserStatus });
     }
   };
 
@@ -62,7 +66,7 @@ export function UserFilters({
     } else {
       onFiltersChange({
         ...filters,
-        verification: [value as any],
+        verification: value as VerificationStatus,
       });
     }
   };

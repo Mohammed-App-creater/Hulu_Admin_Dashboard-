@@ -29,7 +29,7 @@ import {
   useWorkerCategories,
   useWorkerRoles,
   useWorkerSpecialities,
-  useWorkerWorkType,
+  useWorkerWorkTypes,
 } from '@/hooks/useApi';
 import { WorkTypeDialog } from './WorkTypeDialog';
 import { SpecialityDialog } from './SpecialityDialog';
@@ -93,7 +93,7 @@ export default function RegisterWorkerDialog({
   const { data: categories } = useWorkerCategories();
   const { data: roles } = useWorkerRoles();
   const { data: specialities } = useWorkerSpecialities();
-  const { data: workType } = useWorkerWorkType();
+  const { data: workType } = useWorkerWorkTypes();
 
   const categoriesData = categories as Category[];
   const rolesData = roles as Role[];

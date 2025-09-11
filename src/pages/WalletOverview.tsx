@@ -27,8 +27,8 @@ import { TransactionTable } from '../components/Transaction/TransactionTable';
 import { WalletBalanceAdjustment } from '../components/modal/WalletBalanceAdjustment';
 import {
   useCreateWallet,
-  useWallet,
   useWalletAnalytics,
+  useWallets,
 } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import type {
@@ -54,7 +54,7 @@ export function WalletOverview() {
     data,
     isLoading: transactionsLoading,
     error: transactionsError,
-  } = useWallet();
+  } = useWallets();
   const transactionsData = data as ApiWalletResponse[];
 
   useEffect(() => {

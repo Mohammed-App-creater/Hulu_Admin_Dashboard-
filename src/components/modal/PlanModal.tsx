@@ -1,11 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '../ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import { PlanForm } from '@/types';
 
 interface PlanModalProps {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (data: any) => void;
-  initialData?: any;
+  onSubmit: (data: PlanForm, id?: string) => void;
+  initialData?: PlanForm;
 }
 
 export default function PlanModal({
@@ -14,7 +23,7 @@ export default function PlanModal({
   onSubmit,
   initialData,
 }: PlanModalProps) {
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<PlanForm>({
     name: '',
     description: '',
     price: 0,
@@ -31,7 +40,7 @@ export default function PlanModal({
   if (!visible) return null;
 
   const addFeature = () => {
-    if (form.featureInput.trim()) {
+    if (form.featureInput?.trim()) {
       setForm({
         ...form,
         features: [...form.features, form.featureInput.trim()],
@@ -48,7 +57,14 @@ export default function PlanModal({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: name === 'price' ? Number(value) : value,
+    }));
+  };
+
+  const handleSelectChange = (field: 'status' | 'interval', value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -58,30 +74,61 @@ export default function PlanModal({
           {initialData ? 'Edit Plan' : 'Add Plan'}
         </h2>
         <div className="space-y-4">
-          <Input label="Name" value={form.name} onChange={handleChange} />
           <Input
-            label="Description"
+            placeholder="Name"
+            type="text"
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+          />
+          <Input
+            placeholder="Description"
+            type="text"
+            name="description"
             value={form.description}
             onChange={handleChange}
           />
           <Input
-            label="Price"
+            placeholder="Price"
+            name="price"
             type="number"
             value={form.price}
             onChange={handleChange}
           />
-          <Select
-            label="Interval"
-            options={['MONTHLY', 'YEARLY']}
-            value={form.interval}
-            onChange={handleChange}
-          />
-          <Select
-            label="Status"
-            options={['ACTIVE', 'INACTIVE']}
-            value={form.status}
-            onChange={handleChange}
-          />
+
+          <div>
+            <label className="block text-sm font-medium mb-1">Interval</label>
+            <Select
+              value={form.interval}
+              onValueChange={(value) => handleSelectChange('interval', value)}
+              required
+            >
+              <SelectTrigger className="mt-1 rounded-md">
+                <SelectValue placeholder="Interval" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="MONTHLY">Monthly</SelectItem>
+                <SelectItem value="YEARLY">Yearly</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">Status</label>
+            <Select
+              value={form.status}
+              onValueChange={(value) => handleSelectChange('status', value)}
+              required
+            >
+              <SelectTrigger className="mt-1 rounded-md">
+                <SelectValue placeholder="Select a Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">Active</SelectItem>
+                <SelectItem value="INACTIVE">Inactive</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Features */}
           <div>
@@ -120,7 +167,7 @@ export default function PlanModal({
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={() => onSubmit(form)}>
+          <Button onClick={() => onSubmit(form, initialData?.id)}>
             {initialData ? 'Save Changes' : 'Add Plan'}
           </Button>
         </div>
@@ -128,32 +175,3 @@ export default function PlanModal({
     </div>
   );
 }
-
-const Input = ({ label, value, onChange, type = 'text' }: any) => (
-  <div>
-    <label className="block text-sm font-medium mb-1">{label}</label>
-    <input
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-gray-300 p-2 focus:ring-1 focus:ring-black focus:border-black"
-    />
-  </div>
-);
-
-const Select = ({ label, options, value, onChange }: any) => (
-  <div>
-    <label className="block text-sm font-medium mb-1">{label}</label>
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-gray-300 p-2 focus:ring-1 focus:ring-black focus:border-black"
-    >
-      {options.map((opt: string) => (
-        <option key={opt} value={opt}>
-          {opt}
-        </option>
-      ))}
-    </select>
-  </div>
-);

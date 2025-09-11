@@ -21,17 +21,20 @@ import type {
   BankFilters,
   CreateBank,
   PaymentForm,
+  PaymentFilters,
+  PlanFilters,
+  PlanForm,
 } from '../types';
 import type { UserStats, JobStats, WalletStats } from '@/types';
 import { api } from '@/services/api';
 
-// Query keys
+// Query keys (consistent lowercase)
 export const queryKeys = {
   users: (filters?: UserFilters, page?: number) => ['users', filters, page],
   user: (id: string) => ['user', id],
   jobs: (filters?: JobFilters) => ['jobs', filters],
   job: (id: string) => ['job', id],
-  wallets: () => ['wallet'],
+  wallets: () => ['wallets'],
   wallet: (id: string) => ['wallet', id],
   transactions: () => ['transactions'],
   transaction: (id: string) => ['transaction', id],
@@ -43,8 +46,12 @@ export const queryKeys = {
     page,
   ],
   worker: (id: string) => ['worker', id],
-  banks: (filters: BankFilters) => ['banks', filters],
+  banks: (filters?: BankFilters) => ['banks', filters],
   bank: (id: string) => ['bank', id],
+  payments: (filters?: PaymentFilters) => ['payments', filters],
+  payment: (id: string) => ['payment', id],
+  plans: (filters?: PlanFilters) => ['plans', filters],
+  plan: (id: string) => ['plan', id],
 };
 
 type TimeRange = {
@@ -62,7 +69,7 @@ function useAnalytics<T>(
   queryKey: QueryKey,
   endpoint: string,
   timeRange?: TimeRange,
-  { onSuccess, onError }: HookOptions<T> = {}
+  opts: HookOptions<T> = {}
 ) {
   const params = timeRange
     ? '?' + new URLSearchParams(timeRange as Record<string, string>).toString()
@@ -71,6 +78,7 @@ function useAnalytics<T>(
   return useQuery<T, Error>({
     queryKey,
     queryFn: () => api.fetchAnalytics(`${endpoint}${params}`),
+    ...opts,
   });
 }
 
@@ -100,9 +108,11 @@ export const useActivateUser = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('User activated successfully!');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to activate user', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -115,9 +125,11 @@ export const useDeactivateUser = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('User deactivated successfully!');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to deactivate user', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -131,9 +143,11 @@ export const useApproveUser = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('User approved successfully!');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to approve user', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -146,9 +160,11 @@ export const useRejectUser = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      toast.success('User rejected successfully!');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to reject user', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -166,6 +182,7 @@ export const useResetPassword = (opts: HookOptions = {}) => {
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to reset password', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -185,6 +202,7 @@ export const useForceLogout = (opts: HookOptions = {}) => {
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to force logout', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -215,7 +233,7 @@ export const useCreateJob = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       queryClient.invalidateQueries({ queryKey: ['job'] });
-      toast.success('Job Created for successfully!', {
+      toast.success('Job created successfully!', {
         description: 'The Job has been added to the list.',
       });
       opts.onSuccess?.(data);
@@ -225,10 +243,9 @@ export const useCreateJob = (opts: HookOptions = {}) => {
         const messages = error.errors
           .map((e: any) => `${e.path}: ${e.message}`)
           .join('\n');
-
         toast.error('Validation Error', { description: messages });
       } else {
-        toast.error('Could not create Company', {
+        toast.error('Could not create Job', {
           description: error?.message || 'Something went wrong.',
         });
       }
@@ -245,7 +262,7 @@ export const useUpdateJob = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       queryClient.invalidateQueries({ queryKey: ['job'] });
-      toast.success('Job Updated for successfully!', {
+      toast.success('Job updated successfully!', {
         description: 'The Job has been updated.',
       });
       opts.onSuccess?.(data);
@@ -255,10 +272,9 @@ export const useUpdateJob = (opts: HookOptions = {}) => {
         const messages = error.errors
           .map((e: any) => `${e.path}: ${e.message}`)
           .join('\n');
-
         toast.error('Validation Error', { description: messages });
       } else {
-        toast.error('Could not create Company', {
+        toast.error('Could not update Job', {
           description: error?.message || 'Something went wrong.',
         });
       }
@@ -274,9 +290,11 @@ export const useDeleteJob = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       queryClient.invalidateQueries({ queryKey: ['job'] });
+      toast.success('Job deleted successfully!');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to delete job', { description: err.message });
       opts.onError?.(err);
     },
   });
@@ -332,7 +350,7 @@ export const useReferralAnalytics = (
 };
 
 // ------------------ Wallet / Transactions ------------------
-export const useWallet = (opts: HookOptions = {}) => {
+export const useWallets = (opts: HookOptions = {}) => {
   return useQuery({
     queryKey: queryKeys.wallets(),
     queryFn: () => api.getWallets(),
@@ -358,7 +376,6 @@ export const useCreateWallet = (opts: HookOptions = {}) => {
         const messages = error.errors
           .map((e: any) => `${e.path}: ${e.message}`)
           .join('\n');
-
         toast.error('Validation Error', { description: messages });
       } else {
         toast.error('Failed to create wallet', {
@@ -378,7 +395,7 @@ export const useTransactions = (opts: HookOptions = {}) => {
   });
 };
 
-export const useWalletById = (id: string, opts: HookOptions = {}) => {
+export const useWallet = (id: string, opts: HookOptions = {}) => {
   return useQuery({
     queryKey: queryKeys.wallet(id),
     queryFn: () => api.getWalletById(id),
@@ -404,26 +421,38 @@ export const useAdjustWalletBalance = (opts: HookOptions = {}) => {
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['transaction'] });
+      toast.success('Wallet balance adjusted successfully!');
       opts.onSuccess?.(data);
     },
     onError: (err) => {
+      toast.error('Failed to adjust wallet balance', {
+        description: err.message,
+      });
       opts.onError?.(err);
     },
   });
 };
 
-// ------------------ Companies ------------------
+// ------------------ Company Hooks ------------------
 export const useCompanies = (
   filters?: CompanyFilters,
-  opts: HookOptions = {}
+  opts: HookOptions<Company[]> = {}
 ) => {
   return useQuery<Company[]>({
     queryKey: queryKeys.companies(filters),
     queryFn: () => api.getCompanies(filters),
-    enabled: true,
     ...opts,
   });
 };
+
+// export const useCompany = (id: string, opts: HookOptions = {}) => {
+//   return useQuery({
+//     queryKey: queryKeys.company(id),
+//     queryFn: () => api.getCompanyById(id), // Assuming api has getCompanyById
+//     enabled: !!id,
+//     ...opts,
+//   });
+// };
 
 export const useCreateCompany = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
@@ -432,7 +461,7 @@ export const useCreateCompany = (opts: HookOptions = {}) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
       queryClient.invalidateQueries({ queryKey: ['company'] });
-      toast.success('Company registered successfully!', {
+      toast.success('Company created successfully!', {
         description: 'The company has been added to the list.',
       });
       opts.onSuccess?.(data);
@@ -442,7 +471,6 @@ export const useCreateCompany = (opts: HookOptions = {}) => {
         const messages = error.errors
           .map((e: any) => `${e.path}: ${e.message}`)
           .join('\n');
-
         toast.error('Validation Error', { description: messages });
       } else {
         toast.error('Could not create Company', {
@@ -454,15 +482,20 @@ export const useCreateCompany = (opts: HookOptions = {}) => {
   });
 };
 
-export const useUpdateCompantDetail = (opts: HookOptions = {}) => {
+export const useUpdateCompany = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: CreateCompanyForm }) =>
-      api.updateCompany(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<CreateCompanyForm>;
+    }) => api.updateCompany(id, data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
       queryClient.invalidateQueries({ queryKey: ['company'] });
-      toast.success('Company Updated successfully!', {
+      toast.success('Company updated successfully!', {
         description: 'The company has been updated.',
       });
       opts.onSuccess?.(data);
@@ -472,7 +505,6 @@ export const useUpdateCompantDetail = (opts: HookOptions = {}) => {
         const messages = error.errors
           .map((e: any) => `${e.path}: ${e.message}`)
           .join('\n');
-
         toast.error('Validation Error', { description: messages });
       } else {
         toast.error('Could not update Company', {
@@ -484,93 +516,55 @@ export const useUpdateCompantDetail = (opts: HookOptions = {}) => {
   });
 };
 
-export const useCompanyApprove = (opts: HookOptions = {}) => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => api.updateCompanyApprove(id),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['companies'] });
-      queryClient.invalidateQueries({ queryKey: ['company'] });
-      toast.success('Company Approved successfully!', {
-        description: 'The company has been approved.',
-      });
-      opts.onSuccess?.(data);
-    },
-    onError: (error: any) => {
-      if (error?.errors) {
-        const messages = error.errors
-          .map((e: any) => `${e.path}: ${e.message}`)
-          .join('\n');
+// export const useDeleteCompany = (opts: HookOptions = {}) => {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: (id: string) => api.deleteCompany(id), // Assuming api has deleteCompany
+//     onSuccess: (data) => {
+//       queryClient.invalidateQueries({ queryKey: ['companies'] });
+//       queryClient.invalidateQueries({ queryKey: ['company'] });
+//       toast.success('Company deleted successfully!');
+//       opts.onSuccess?.(data);
+//     },
+//     onError: (err) => {
+//       toast.error('Failed to delete company', { description: err.message });
+//       opts.onError?.(err);
+//     },
+//   });
+// };
 
-        toast.error('Validation Error', { description: messages });
-      } else {
-        toast.error('Could not Approve Company', {
-          description: error?.message || 'Something went wrong.',
-        });
-      }
-      opts.onError?.(error);
-    },
-  });
-};
-
-export const useCompanyReject = (opts: HookOptions = {}) => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => api.updateCompanyReject(id),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['companies'] });
-      queryClient.invalidateQueries({ queryKey: ['company'] });
-      toast.success('Company Rejected successfully!', {
-        description: 'The company has been rejected.',
-      });
-      opts.onSuccess?.(data);
-    },
-    onError: (error: any) => {
-      if (error?.errors) {
-        const messages = error.errors
-          .map((e: any) => `${e.path}: ${e.message}`)
-          .join('\n');
-
-        toast.error('Validation Error', { description: messages });
-      } else {
-        toast.error('Could not Reject Company', {
-          description: error?.message || 'Something went wrong.',
-        });
-      }
-      opts.onError?.(error);
-    },
-  });
-};
-
-// ------------------ worker ------------------
-// ------------------ Workers ------------------
-
-export const useWorkers = ({
-  onSuccess,
-  onError,
-  filters,
-}: {
-  onSuccess?: (data: WorkerEntity[]) => void;
-  onError?: (error: any) => void;
-  filters?: WorkerFilters;
-} = {}) => {
+// ------------------ Worker Hooks ------------------
+export const useWorkers = (
+  filters?: WorkerFilters,
+  opts: HookOptions<WorkerEntity[]> = {}
+) => {
   return useQuery<WorkerEntity[]>({
-    queryKey: queryKeys.workers(filters ?? {}),
+    queryKey: queryKeys.workers(filters),
     queryFn: () => api.getWorkers(filters),
-    enabled: filters !== undefined,
+    ...opts,
   });
 };
 
-export const useCreateWorker = () => {
+export const useWorker = (id: string, opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: queryKeys.worker(id),
+    queryFn: () => api.getWorker(id),
+    enabled: !!id,
+    ...opts,
+  });
+};
+
+export const useCreateWorker = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: RegisterWorkerForm) => api.createWorker(data),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['workers'] });
       queryClient.invalidateQueries({ queryKey: ['worker'] });
-      toast.success('Worker registered successfully!', {
+      toast.success('Worker created successfully!', {
         description: 'The Worker has been added to the list.',
       });
+      opts.onSuccess?.(data);
     },
     onError: (error: any) => {
       if (error?.errors) {
@@ -583,75 +577,22 @@ export const useCreateWorker = () => {
           description: error?.message || 'Something went wrong.',
         });
       }
+      opts.onError?.(error);
     },
   });
 };
 
-export const useWorker = (id: string) => {
-  return useQuery({
-    queryKey: queryKeys.worker(id),
-    queryFn: async () => (await api.getWorker(id)).data,
-    enabled: !!id,
-  });
-};
-
-export const useWorkerCategories = ({
-  onSuccess,
-  onError,
-}: {
-  onSuccess?: (data: any) => void;
-  onError?: (error: any) => void;
-} = {}) => {
-  return useQuery({
-    queryKey: ['workerCategories'],
-    queryFn: () => api.getWorkerCategories(),
-  });
-};
-
-export const useWorkerRoles = ({
-  onSuccess,
-  onError,
-}: {
-  onSuccess?: (data: any) => void;
-  onError?: (error: any) => void;
-} = {}) => {
-  return useQuery({
-    queryKey: ['workerRoles'],
-    queryFn: () => api.getWorkerRoles(),
-  });
-};
-
-export const useWorkerSpecialities = () => {
-  return useQuery({
-    queryKey: ['workerSpecialities'],
-    queryFn: () => api.getWorkerSpecialities(),
-  });
-};
-
-export const useWorkerWorkType = () => {
-  return useQuery({
-    queryKey: ['workerWorkTypes'],
-    queryFn: () => api.getWorkerWorkTypes(),
-  });
-};
-
-export const useUpdateWorkerProfile = ({
-  onSuccess,
-  onError,
-}: {
-  onSuccess?: (data: any) => void;
-  onError?: (error: any) => void;
-} = {}) => {
+export const useUpdateWorkerProfile = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: WorkerProfile) => api.updateWorkerProfile(data),
+    mutationFn: (data: Partial<WorkerProfile>) => api.updateWorkerProfile(data), // Assuming api has updateWorker
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['workers'] });
       queryClient.invalidateQueries({ queryKey: ['worker'] });
       toast.success('Worker updated successfully!', {
         description: 'The Worker has been updated.',
       });
-      if (onSuccess) onSuccess(data);
+      opts.onSuccess?.(data);
     },
     onError: (error: any) => {
       if (error?.errors) {
@@ -664,51 +605,89 @@ export const useUpdateWorkerProfile = ({
           description: error?.message || 'Something went wrong.',
         });
       }
-      if (onError) onError(error);
+      opts.onError?.(error);
     },
   });
 };
 
-// banks
-export const useBanks = ({
-  onSuccess,
-  onError,
-}: {
-  onSuccess?: (data: any) => void;
-  onError?: (error: any) => void;
-} = {}) => {
+// export const useDeleteWorker = (opts: HookOptions = {}) => {
+//   const queryClient = useQueryClient();
+//   return useMutation({
+//     mutationFn: (id: string) => api.deleteWorker(id), // Assuming api has deleteWorker
+//     onSuccess: (data) => {
+//       queryClient.invalidateQueries({ queryKey: ['workers'] });
+//       queryClient.invalidateQueries({ queryKey: ['worker'] });
+//       toast.success('Worker deleted successfully!');
+//       opts.onSuccess?.(data);
+//     },
+//     onError: (err) => {
+//       toast.error('Failed to delete worker', { description: err.message });
+//       opts.onError?.(err);
+//     },
+//   });
+// };
+
+export const useWorkerCategories = (opts: HookOptions = {}) => {
   return useQuery({
-    queryKey: ['Banks'],
-    queryFn: () => api.getBanks(),
+    queryKey: ['workerCategories'],
+    queryFn: () => api.getWorkerCategories(),
+    ...opts,
   });
 };
 
-export const useBank = ({
-  id,
-  onSuccess,
-  onError,
-}: {
-  onSuccess?: (data: any) => void;
-  onError?: (error: any) => void;
-  id: string;
-}) => {
+export const useWorkerRoles = (opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: ['workerRoles'],
+    queryFn: () => api.getWorkerRoles(),
+    ...opts,
+  });
+};
+
+export const useWorkerSpecialities = (opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: ['workerSpecialities'],
+    queryFn: () => api.getWorkerSpecialities(),
+    ...opts,
+  });
+};
+
+export const useWorkerWorkTypes = (opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: ['workerWorkTypes'],
+    queryFn: () => api.getWorkerWorkTypes(),
+    ...opts,
+  });
+};
+
+// ------------------ Bank Hooks ------------------
+export const useBanks = (filters?: BankFilters, opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: queryKeys.banks(filters),
+    queryFn: () => api.getBanks(filters), // Assuming api.getBanks accepts filters
+    ...opts,
+  });
+};
+
+export const useBank = (id: string, opts: HookOptions = {}) => {
   return useQuery({
     queryKey: queryKeys.bank(id),
     queryFn: () => api.getBankById(id),
     enabled: !!id,
+    ...opts,
   });
 };
 
-export const useCreateBank = () => {
+export const useCreateBank = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateBank) => api.createBank(data),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['banks'] });
       queryClient.invalidateQueries({ queryKey: ['bank'] });
-      toast.success('Bank registered successfully!', {
+      toast.success('Bank created successfully!', {
         description: 'The Bank has been added to the list.',
       });
+      opts.onSuccess?.(data);
     },
     onError: (error: any) => {
       if (error?.errors) {
@@ -721,21 +700,23 @@ export const useCreateBank = () => {
           description: error?.message || 'Something went wrong.',
         });
       }
+      opts.onError?.(error);
     },
   });
 };
 
-export const useUpdateBank = () => {
+export const useUpdateBank = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: CreateBank }) =>
-      api.updateBank({ id, data }),
-    onSuccess: () => {
+    mutationFn: ({ id, data }: { id: string; data: Partial<CreateBank> }) =>
+      api.updateBank({ id, data }), // Assuming api.updateBank takes id and data
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['banks'] });
       queryClient.invalidateQueries({ queryKey: ['bank'] });
       toast.success('Bank updated successfully!', {
-        description: 'The Bank has been updated to the list.',
+        description: 'The Bank has been updated.',
       });
+      opts.onSuccess?.(data);
     },
     onError: (error: any) => {
       if (error?.errors) {
@@ -744,24 +725,26 @@ export const useUpdateBank = () => {
           .join('\n');
         toast.error('Validation Error', { description: messages });
       } else {
-        toast.error('Could not updated Bank', {
+        toast.error('Could not update Bank', {
           description: error?.message || 'Something went wrong.',
         });
       }
+      opts.onError?.(error);
     },
   });
 };
 
-export const useDeleteBank = () => {
+export const useDeleteBank = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.deleteBank(id),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['banks'] });
       queryClient.invalidateQueries({ queryKey: ['bank'] });
       toast.success('Bank deleted successfully!', {
         description: 'The Bank has been deleted from the list.',
       });
+      opts.onSuccess?.(data);
     },
     onError: (error: any) => {
       if (error?.errors) {
@@ -774,34 +757,43 @@ export const useDeleteBank = () => {
           description: error?.message || 'Something went wrong.',
         });
       }
+      opts.onError?.(error);
     },
   });
 };
 
-// payment
-export const usePayments = ({
-  onSuccess,
-  onError,
-}: {
-  onSuccess?: (data: any) => void;
-  onError?: (error: any) => void;
-} = {}) => {
+// ------------------ Payment Hooks ------------------
+export const usePayments = (
+  filters?: PaymentFilters,
+  opts: HookOptions = {}
+) => {
   return useQuery({
-    queryKey: ['Payments'],
-    queryFn: () => api.getPayments(),
+    queryKey: queryKeys.payments(filters),
+    queryFn: () => api.getPayments(filters), // Assuming api.getPayments accepts filters
+    ...opts,
   });
 };
 
-export const useCreatePayment = () => {
+export const usePayment = (id: string, opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: queryKeys.payment(id),
+    queryFn: () => api.getPayment(id), // Assuming api has getPaymentById
+    enabled: !!id,
+    ...opts,
+  });
+};
+
+export const useCreatePayment = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: PaymentForm) => api.createPayment(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['Payments'] });
-      queryClient.invalidateQueries({ queryKey: ['Payment'] });
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['payments'] });
+      queryClient.invalidateQueries({ queryKey: ['payment'] });
       toast.success('Payment created successfully!', {
         description: 'The Payment has been added to the list.',
       });
+      opts.onSuccess?.(data);
     },
     onError: (error: any) => {
       if (error?.errors) {
@@ -814,6 +806,99 @@ export const useCreatePayment = () => {
           description: error?.message || 'Something went wrong.',
         });
       }
+      opts.onError?.(error);
+    },
+  });
+};
+
+// ------------------ Plan Hooks ------------------
+export const usePlans = (filters?: PlanFilters, opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: queryKeys.plans(filters),
+    queryFn: () => api.getPlans(filters), // Assuming api.getPlans accepts filters
+    ...opts,
+  });
+};
+
+export const usePlan = (id: string, opts: HookOptions = {}) => {
+  return useQuery({
+    queryKey: queryKeys.plan(id),
+    queryFn: () => api.getPlan(id), // Assuming api has getPlanById
+    enabled: !!id,
+    ...opts,
+  });
+};
+
+export const useCreatePlan = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: PlanForm) => api.createPlan(data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
+      queryClient.invalidateQueries({ queryKey: ['plan'] });
+      toast.success('Plan created successfully!', {
+        description: 'The Plan has been added to the list.',
+      });
+      opts.onSuccess?.(data);
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not create Plan', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+      opts.onError?.(error);
+    },
+  });
+};
+
+export const useUpdatePlan = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<PlanForm> }) =>
+      api.updatePlan(id, data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
+      queryClient.invalidateQueries({ queryKey: ['plan'] });
+      toast.success('Plan updated successfully!', {
+        description: 'The Plan has been updated.',
+      });
+      opts.onSuccess?.(data);
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not update Plan', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+      opts.onError?.(error);
+    },
+  });
+};
+
+export const useDeletePlan = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.deletePlan(id), // Assuming api has deletePlan
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
+      queryClient.invalidateQueries({ queryKey: ['plan'] });
+      toast.success('Plan deleted successfully!');
+      opts.onSuccess?.(data);
+    },
+    onError: (err) => {
+      toast.error('Failed to delete plan', { description: err.message });
+      opts.onError?.(err);
     },
   });
 };

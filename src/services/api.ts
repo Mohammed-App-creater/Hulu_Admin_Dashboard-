@@ -24,6 +24,9 @@ import type {
   PaymentForm,
   Plan,
   PlanForm,
+  BankFilters,
+  PaymentFilters,
+  PlanFilters,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -39,7 +42,12 @@ export function buildQueryString<T extends GenericFilters>(
         if (Array.isArray(value)) {
           acc[key] = value.join(','); // Handle arrays like requiredSkills
         } else {
-          acc[key] = String(value); // Convert to string, no toUpperCase for numbers/dates
+          // Only convert status, verification, and role to uppercase
+          if (['status', 'verification', 'role'].includes(key)) {
+            acc[key] = String(value).toUpperCase();
+          } else {
+            acc[key] = String(value); // Convert to string without uppercase
+          }
         }
       }
       return acc;
@@ -83,8 +91,8 @@ export const api = {
 
   /** Users */
   getUsers(filters?: UserFilters) {
-    const query = buildQueryString(filters);
-    console.log('filter for user managements', query);
+    const query = filters ? buildQueryString(filters) : '';
+    console.log('filter for user managements', query, filters);
     return fetchWithAuth(`/api/users${query}`);
   },
 
@@ -203,19 +211,7 @@ export const api = {
     return fetchWithAuth<PaginatedResponse<Worker>>(`/api/workers/${id}`);
   },
 
-  updateWorkerApprove(id: string) {
-    return fetchWithAuth(`/api/worker/${id}/approve`, {
-      method: 'PATCH',
-    });
-  },
-
-  updateWorkerReject(id: string) {
-    return fetchWithAuth(`/api/worker/${id}/reject`, {
-      method: 'PATCH',
-    });
-  },
-
-  updateWorkerProfile(data: WorkerProfile) {
+  updateWorkerProfile(data: Partial<WorkerProfile>) {
     const { id, ...rest } = data;
     console.log('data update detail', rest, id);
 
@@ -269,26 +265,15 @@ export const api = {
     });
   },
 
-  updateCompanyApprove(id: string) {
-    return fetchWithAuth(`/api/company/${id}`, {
-      method: 'PATCH',
-    });
-  },
-
-  updateCompanyReject(id: string) {
-    return fetchWithAuth(`/api/company/${id}`, {
-      method: 'PATCH',
-    });
-  },
-
   // bank
-  getBanks() {
-    return fetchWithAuth<UnPaginatedResponse<Bank[]>>('/api/banks').then(
-      (res) => {
-        console.log('banks form the endpoint', res);
-        return res.data;
-      }
-    );
+  getBanks(filters?: BankFilters) {
+    const query = filters ? buildQueryString(filters) : '';
+    return fetchWithAuth<UnPaginatedResponse<Bank[]>>(
+      `/api/banks${query}`
+    ).then((res) => {
+      console.log('banks form the endpoint', res);
+      return res.data;
+    });
   },
 
   getBankById(id: string) {
@@ -323,9 +308,10 @@ export const api = {
   },
 
   // payment
-  getPayments(): Promise<Payment[]> {
+  getPayments(filters?: PaymentFilters): Promise<Payment[]> {
+    const query = filters ? buildQueryString(filters) : '';
     return fetchWithAuth<UnPaginatedResponse<Payment[]>>(
-      '/api/receipts/admin/all'
+      `/api/receipts/admin/all${query}`
     ).then((res) => {
       console.log('payment from endpoint', res.data);
       return res.data;
@@ -362,7 +348,8 @@ export const api = {
   },
 
   // plan
-  getPlans(): Promise<Plan[]> {
+  getPlans(filters?: PlanFilters): Promise<Plan[]> {
+    const query = filters ? buildQueryString(filters) : '';
     return fetchWithAuth<UnPaginatedResponse<Plan[]>>('/api/plans').then(
       (res) => {
         console.log('plans from endpoint', res.data);
@@ -388,11 +375,13 @@ export const api = {
     });
   },
 
-  updatePlan(data: PlanForm, id: string) {
+  updatePlan(id: string, data: Partial<PlanForm>) {
+    console.log('update plan data in api call', data);
+    const { featureInput, id: _id, createdAt, updatedAt, ...rest } = data;
     return fetchWithAuth(`/api/plans/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify(rest),
     });
   },
 

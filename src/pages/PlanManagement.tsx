@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,14 +7,26 @@ import {
   CardDescription,
   CardHeader,
 } from '@/components/ui/card';
-import PlanTable, { Plan } from '../components/Plan/PlanTable';
+import PlanTable from '../components/Plan/PlanTable';
 import PlanModal from '../components/modal/PlanModal';
+import { useCreatePlan, usePlans } from '@/hooks/useApi';
+import { Plan, PlanForm } from '@/types';
 
 export function PlanManagement() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedPlans, setSelectedPlans] = useState<string[]>([]);
+
+  const { data: planData } = usePlans();
+
+  const { mutateAsync: CreatePlan } = useCreatePlan();
+
+  useEffect(() => {
+    if (planData) {
+      setPlans(planData);
+    }
+  }, [planData]);
 
   const handleAddPlan = () => {
     setSelectedPlan(null);
@@ -24,6 +36,11 @@ export function PlanManagement() {
   const handleBulkDelete = () => {
     console.log('Bulk delete plans:', selectedPlans);
     setSelectedPlans([]);
+  };
+
+  const handleCreatePlan = (data: PlanForm) => {
+    CreatePlan(data);
+    setModalOpen(false);
   };
 
   return (
@@ -71,10 +88,7 @@ export function PlanManagement() {
         <PlanModal
           visible={modalOpen}
           onClose={() => setModalOpen(false)}
-          onSubmit={(data) => {
-            console.log('Plan submitted:', data);
-            setModalOpen(false);
-          }}
+          onSubmit={handleCreatePlan}
           initialData={selectedPlan || undefined}
         />
       )}

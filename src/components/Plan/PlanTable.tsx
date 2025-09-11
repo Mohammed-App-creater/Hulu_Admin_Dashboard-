@@ -18,32 +18,66 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import PlanModal from '../modal/PlanModal';
-
-export interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  interval: 'MONTHLY' | 'YEARLY';
-  features: string[];
-  status: 'ACTIVE' | 'INACTIVE';
-  createdAt: string;
-}
+import { Plan, PlanForm } from '@/types';
+import { useDeletePlan, useUpdatePlan } from '@/hooks/useApi';
+import { Dialog, DialogContent, DialogHeader } from '../ui/dialog';
+import { DialogTitle } from '@radix-ui/react-dialog';
 
 interface PlanTableProps {
   plans: Plan[];
 }
 
+interface FeatureModalProps {
+  open: boolean;
+  onOpenChange: () => void;
+  features: string[];
+}
+
 export default function PlanTable({ plans }: PlanTableProps) {
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [featuresOnModal, setFeaturesOnModal] = useState<string[]>([]);
+
+  const { mutateAsync: EditPlan } = useUpdatePlan();
+
+  const { mutateAsync: DeletePlan } = useDeletePlan();
 
   const handleEdit = (plan: Plan) => {
     setSelectedPlan(plan);
     setModalOpen(true);
   };
 
-  const handleDelete = (plan: Plan) => console.log('Delete', plan);
+  const handleDelete = (id: string) => {
+    console.log('delete id', id);
+    DeletePlan(id);
+  };
+
+  const handleEditPlan = async (data: PlanForm, id?: string) => {
+    console.log('update plan data', data);
+    if (id) {
+      await EditPlan({ id, data });
+    }
+    setModalOpen(false);
+  };
+
+  const getFeaturesBadges = (skills: string[]) => {
+    const topSkills = skills.slice(0, 2);
+    return (
+      <div className="flex flex-wrap gap-1">
+        {topSkills.map((skill, index) => (
+          <Badge key={index} variant="outline" className="text-xs">
+            {skill}
+          </Badge>
+        ))}
+        {skills.length > 2 && (
+          <Badge variant="secondary" className="text-xs">
+            +{skills.length - 2}
+          </Badge>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="rounded-md border bg-white shadow-sm p-4">
@@ -66,12 +100,13 @@ export default function PlanTable({ plans }: PlanTableProps) {
               <TableCell>{plan.description}</TableCell>
               <TableCell>${plan.price.toLocaleString()}</TableCell>
               <TableCell>{plan.interval}</TableCell>
-              <TableCell className="flex gap-1 flex-wrap">
-                {plan.features.map((f, i) => (
-                  <Badge key={i} variant="outline">
-                    {f}
-                  </Badge>
-                ))}
+              <TableCell
+                onClick={() => {
+                  setOpen(true);
+                  setFeaturesOnModal(plan.features);
+                }}
+              >
+                {getFeaturesBadges(plan.features)}
               </TableCell>
               <TableCell>
                 <Badge
@@ -92,7 +127,7 @@ export default function PlanTable({ plans }: PlanTableProps) {
                     <DropdownMenuItem onClick={() => handleEdit(plan)}>
                       <Edit className="mr-2 h-4 w-4" /> Edit
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleDelete(plan)}>
+                    <DropdownMenuItem onClick={() => handleDelete(plan.id)}>
                       <Trash className="mr-2 h-4 w-4" /> Delete
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -108,12 +143,35 @@ export default function PlanTable({ plans }: PlanTableProps) {
           visible={modalOpen}
           onClose={() => setModalOpen(false)}
           initialData={selectedPlan}
-          onSubmit={(data) => {
-            console.log('Submit Plan', data);
-            setModalOpen(false);
-          }}
+          onSubmit={handleEditPlan}
         />
       )}
+
+      <FeaturesModal
+        open={open}
+        onOpenChange={() => setOpen(false)}
+        features={featuresOnModal}
+      />
     </div>
   );
 }
+
+const FeaturesModal = ({ open, onOpenChange, features }: FeatureModalProps) => {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Features</DialogTitle>
+        </DialogHeader>
+
+        <ul className="list-disc pl-6 space-y-2">
+          {features.map((feature, index) => (
+            <li key={index} className="text-sm text-gray-700">
+              {feature}
+            </li>
+          ))}
+        </ul>
+      </DialogContent>
+    </Dialog>
+  );
+};

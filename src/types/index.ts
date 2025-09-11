@@ -485,9 +485,9 @@ export interface UnPaginatedResponse<T> {
 // Filter and Search Types
 export interface UserFilters extends GenericFilters {
   eamil?: string;
-  role?: UserRole[];
-  status?: UserStatus[];
-  verification?: VerificationStatus[];
+  role?: UserRole;
+  status?: UserStatus;
+  verification?: VerificationStatus;
   dateFrom?: string;
   dateTo?: string;
   page?: number;
@@ -680,7 +680,7 @@ export interface Bank {
   updatedAt: string; // ISO date string
 }
 
-export interface BankFilters {
+export interface BankFilters extends GenericFilters {
   skip?: number;
   take?: number;
 }
@@ -721,6 +721,12 @@ export interface PaymentForm {
   screenshot: string;
 }
 
+export interface PaymentFilters extends GenericFilters {
+  skip?: number;
+  take?: number;
+  status?: string;
+}
+
 // plan
 export interface Plan {
   id: string;
@@ -735,10 +741,19 @@ export interface Plan {
 }
 
 export interface PlanForm {
+  id?: string;
   name: string;
   description: string;
   price: number;
   interval: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
   features: string[];
   status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
+  featureInput?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PlanFilters extends GenericFilters {
+  skip?: number;
+  take?: number;
 }

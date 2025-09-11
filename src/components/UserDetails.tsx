@@ -39,7 +39,7 @@ import {
   useApproveUser,
   useReferralAnalytics,
   useRejectUser,
-  useWalletById,
+  useWallet,
 } from '@/hooks/useApi';
 import { useUserVerificationToggler } from '@/hooks/useUserVerificationToggler';
 
@@ -53,7 +53,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
   const [showTransactions, setShowTransactions] = useState(false);
   const { handleApprove, handleReject } = useUserVerificationToggler();
 
-  const { data, isSuccess: isUserTransaction } = useWalletById(user?.id ?? '');
+  const { data, isSuccess: isUserTransaction } = useWallet(user?.id ?? '');
 
   const UserTransaction = data;
   console.log('user transaction', UserTransaction);

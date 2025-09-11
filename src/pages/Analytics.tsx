@@ -350,7 +350,7 @@ export function Analytics() {
                 <div className="flex justify-between">
                   <span className="text-sm">Completed Job</span>
                   <span className="font-medium">
-                    ${analytics?.jobStats?.completedJobs.toLocaleString()}
+                    ${analytics?.jobStats?.completedJobs}
                   </span>
                 </div>
                 <div className="flex justify-between">

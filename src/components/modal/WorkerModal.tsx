@@ -468,7 +468,7 @@ const InputField = ({
   </div>
 );
 
-const SelectField = ({
+export const SelectField = ({
   label,
   value,
   onValueChange,

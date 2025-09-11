@@ -10,10 +10,19 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PaymentForm } from '@/types';
+import { Bank, PaymentForm, Plan } from '@/types';
 import { toast } from 'sonner';
 import { getToken } from '@/lib/Token';
 import { FileUpload } from './companyModal';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import { useBanks, usePlans } from '@/hooks/useApi';
+import { SelectField } from './WorkerModal';
 
 interface CreatePaymentModalProps {
   visible: boolean;
@@ -47,6 +56,12 @@ export default function PaymentModal({
       [name]: name === 'amount' ? Number(value) : value,
     }));
   };
+
+  const { data: BankData } = useBanks();
+  const bank = BankData as Bank[];
+
+  const { data: PlanData } = usePlans();
+  const plan = PlanData as Plan[];
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -119,24 +134,24 @@ export default function PaymentModal({
 
         <div className="grid gap-4 py-4">
           <div className="grid gap-1">
-            <Label htmlFor="bankId">Bank ID</Label>
-            <Input
-              id="bankId"
-              name="bankId"
+            <SelectField
+              label="Bank Id"
               value={form.bankId}
-              onChange={handleChange}
-              placeholder="Enter Bank ID"
+              onValueChange={(val) =>
+                setForm((prev) => ({ ...prev, bankId: val }))
+              }
+              options={bank?.map((c) => ({ value: c.id, label: c.name })) ?? []}
             />
           </div>
 
           <div className="grid gap-1">
-            <Label htmlFor="planId">Plan ID</Label>
-            <Input
-              id="planId"
-              name="planId"
+            <SelectField
+              label="Plan Id"
               value={form.planId}
-              onChange={handleChange}
-              placeholder="Enter Plan ID"
+              onValueChange={(val) =>
+                setForm((prev) => ({ ...prev, planId: val }))
+              }
+              options={plan?.map((c) => ({ value: c.id, label: c.name })) ?? []}
             />
           </div>
 

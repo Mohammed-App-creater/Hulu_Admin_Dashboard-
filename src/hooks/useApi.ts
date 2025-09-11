@@ -811,6 +811,48 @@ export const useCreatePayment = (opts: HookOptions = {}) => {
   });
 };
 
+export const useApprovePayment = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string }) => api.approvePayment(id),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['payments'] });
+      queryClient.invalidateQueries({ queryKey: ['payment'] });
+      toast.success('Payment approved successfully!');
+      opts.onSuccess?.(data);
+    },
+    onError: (err) => {
+      toast.error('Failed to approve payment', { description: err.message });
+      opts.onError?.(err);
+    },
+  });
+};
+
+export const useRejectPayment = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      rejectionReason,
+    }: {
+      id: string;
+      rejectionReason: {
+        reason: string;
+      };
+    }) => api.rejectPayment({ id, rejectionReason }),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['payments'] });
+      queryClient.invalidateQueries({ queryKey: ['payment'] });
+      toast.success('Payment rejected successfully!');
+      opts.onSuccess?.(data);
+    },
+    onError: (err) => {
+      toast.error('Failed to reject payment', { description: err.message });
+      opts.onError?.(err);
+    },
+  });
+};
+
 // ------------------ Plan Hooks ------------------
 export const usePlans = (filters?: PlanFilters, opts: HookOptions = {}) => {
   return useQuery({

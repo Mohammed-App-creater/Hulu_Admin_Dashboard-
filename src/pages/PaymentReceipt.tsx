@@ -45,6 +45,7 @@ export function PaymentManagement() {
   const handleCreatePayment = (data: PaymentForm) => {
     CreatePayment(data);
   };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">

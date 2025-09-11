@@ -11,6 +11,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PaymentForm } from '@/types';
+import { toast } from 'sonner';
+import { getToken } from '@/lib/Token';
+import { FileUpload } from './companyModal';
 
 interface CreatePaymentModalProps {
   visible: boolean;
@@ -18,7 +21,10 @@ interface CreatePaymentModalProps {
   onSubmit: (data: PaymentForm) => void;
 }
 
-export default function CreatePaymentModal({
+const API_BASE = import.meta.env.VITE_API_URL as string;
+const token = getToken();
+
+export default function PaymentModal({
   visible,
   onClose,
   onSubmit,
@@ -30,6 +36,9 @@ export default function CreatePaymentModal({
     referenceNo: '',
     screenshot: '',
   });
+  const [uploading, setUploading] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState(0);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -39,7 +48,52 @@ export default function CreatePaymentModal({
     }));
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    setFile(selected);
+
+    try {
+      setUploading(true);
+      setProgress(0);
+
+      const formData = new FormData();
+      formData.append('file', selected);
+
+      const res = await fetch(`${API_BASE}/api/storage/payment-receipt`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        toast.error(errorData.message || 'Screenshot upload failed');
+        return;
+      }
+
+      const result = await res.json();
+      setForm((prev) => ({ ...prev, screenshot: result.url }));
+      toast.success('Screenshot uploaded successfully!');
+    } catch (error) {
+      console.error(error);
+      toast.error('Upload failed');
+    } finally {
+      setUploading(false);
+      setProgress(100);
+    }
+  };
+
   const handleSubmit = () => {
+    if (!form.screenshot) {
+      toast.error('Please upload a screenshot before submitting');
+      return;
+    }
+
+    console.log('payment upload payload in the component', form);
+
     onSubmit(form);
     onClose();
     setForm({
@@ -49,11 +103,13 @@ export default function CreatePaymentModal({
       referenceNo: '',
       screenshot: '',
     });
+    setFile(null);
+    setProgress(0);
   };
 
   return (
     <Dialog open={visible} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[98vh] overflow-auto">
         <DialogHeader>
           <DialogTitle>Create Payment</DialogTitle>
           <DialogDescription>
@@ -108,14 +164,22 @@ export default function CreatePaymentModal({
           </div>
 
           <div className="grid gap-1">
-            <Label htmlFor="screenshot">Screenshot URL</Label>
-            <Input
-              id="screenshot"
+            <FileUpload
+              label="Payment Screenshot"
               name="screenshot"
-              value={form.screenshot}
-              onChange={handleChange}
-              placeholder="Enter Screenshot URL"
+              onChange={handleFileChange}
+              file={file}
+              multiple={false}
+              progress={progress}
             />
+
+            {form.screenshot && (
+              <img
+                src={form.screenshot}
+                alt="Uploaded screenshot"
+                className="mt-2 rounded-md max-h-40 object-contain border"
+              />
+            )}
           </div>
         </div>
 
@@ -123,7 +187,9 @@ export default function CreatePaymentModal({
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit}>Create Payment</Button>
+          <Button onClick={handleSubmit} disabled={uploading}>
+            {uploading ? 'Uploading...' : 'Create Payment'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

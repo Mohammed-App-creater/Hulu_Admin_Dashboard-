@@ -341,9 +341,19 @@ export const api = {
     });
   },
 
-  rejectPayment(id: string) {
+  rejectPayment({
+    id,
+    rejectionReason,
+  }: {
+    id: string;
+    rejectionReason: {
+      reason: string;
+    };
+  }) {
     return fetchWithAuth(`/api/receipts/admin/${id}/reject`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rejectionReason),
     });
   },
 

@@ -309,7 +309,7 @@ const InputField = ({
   </div>
 );
 
-const FileUpload = ({
+export const FileUpload = ({
   label,
   name,
   onChange,

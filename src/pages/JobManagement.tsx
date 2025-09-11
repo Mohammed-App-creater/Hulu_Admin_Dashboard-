@@ -1,4 +1,4 @@
-import { Plus, Download, Trash2 } from 'lucide-react';
+import { Plus, Download, Trash2, User, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -17,20 +17,53 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { JobTable } from '../components/Jobs/JobTable';
-import { useCreateJob, useDeleteJob, useJobs } from '../hooks/useApi';
+import {
+  useAssignJob,
+  useCreateJob,
+  useDeleteJob,
+  useJobs,
+  useWorkers,
+} from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
 import { useState, useMemo, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select';
 
 import JobDialog from '@/components/modal/JobModal';
-import { CreateJobForm, Job, JobFilters } from '@/types';
+import { CreateJobForm, Job, JobFilters, WorkerEntity } from '@/types';
 import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
 
 export function JobManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
   const [visible, setVisible] = useState(false);
-  const { jobFilters, setJobFilters } = useAdminStore();
+  const {
+    jobFilters,
+    setJobFilters,
+    selectedJob,
+    setSelectedJob,
+    selectedWorker,
+    setSelectedWorker,
+  } = useAdminStore();
   const deleteJob = useDeleteJob();
+  const [assignModal, setAssignModal] = useState(false);
+  const [assignedWorkerId, setAssignedWorkerId] = useState('');
+  const [assignedJobId, setAssignedJobId] = useState('');
+
+  const { mutateAsync: AssginJob, isPending: isAssignPending } = useAssignJob();
 
   const { mutate: createJob, isPending } = useCreateJob();
 
@@ -39,6 +72,10 @@ export function JobManagement() {
   const jobs = (jobsData as Job[]) || [];
 
   console.log('jobs jobs', jobs);
+
+  const { data: WorkerData } = useWorkers();
+
+  const workers = (WorkerData as WorkerEntity[]) || [];
 
   const jobsPerPage = 10;
   const totalPages = Math.ceil(jobs.length / jobsPerPage);
@@ -79,6 +116,16 @@ export function JobManagement() {
   // const handleExport = () => {
   //   console.log('Export jobs');
   // };
+
+  const handleAssignJob = () => {
+    const data = {
+      jobId: assignedJobId,
+      workerId: assignedWorkerId,
+    };
+    AssginJob(data);
+
+    setAssignModal(false);
+  };
 
   const onSubmit = (data: CreateJobForm) => {
     createJob(data);
@@ -157,6 +204,10 @@ export function JobManagement() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button> */}
+          <Button variant="outline" onClick={() => setAssignModal(true)}>
+            <CheckCircle size={12} />
+            Assign Job
+          </Button>
           <Button onClick={() => setVisible(!visible)}>
             <Plus className="h-4 w-4 mr-2" />
             Create Job
@@ -260,6 +311,64 @@ export function JobManagement() {
           </CardContent>
         )}
       </Card>
+
+      <Dialog open={assignModal} onOpenChange={() => setAssignModal(false)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Assign Job</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 mt-2">
+            <div>
+              <Label htmlFor="worker">Select Worker</Label>
+              <Select
+                value={selectedWorker?.id}
+                onValueChange={(val) => setAssignedWorkerId(val)}
+              >
+                <SelectTrigger id="worker" className="w-full">
+                  <SelectValue placeholder="Select a worker" />
+                </SelectTrigger>
+                <SelectContent>
+                  {workers.map((worker) => (
+                    <SelectItem key={worker.id} value={worker.id}>
+                      {worker.user.fullName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="job">Select Job</Label>
+              <Select
+                value={selectedJob?.id}
+                onValueChange={(val) => setAssignedJobId(val)}
+              >
+                <SelectTrigger id="job" className="w-full">
+                  <SelectValue placeholder="Select a job" />
+                </SelectTrigger>
+                <SelectContent>
+                  {jobs.map((job) => (
+                    <SelectItem key={job.id} value={job.id}>
+                      {job.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <DialogFooter className="mt-4">
+            <Button
+              onClick={handleAssignJob}
+              disabled={isAssignPending}
+              className="w-full"
+            >
+              {isAssignPending ? 'Assigning...' : 'Assign Job'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <JobDialog
         open={visible}

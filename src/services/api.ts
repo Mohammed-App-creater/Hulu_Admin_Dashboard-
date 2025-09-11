@@ -145,6 +145,12 @@ export const api = {
     return fetchWithAuth(`/api/jobs/${id}`, { method: 'DELETE' });
   },
 
+  assignJob(jobId: string, workerId: string) {
+    return fetchWithAuth(`/api/jobs/${jobId}/assign/${workerId}`, {
+      method: 'POST',
+    });
+  },
+
   /** Wallet & Transactions */
   getWallets(): Promise<ApiWalletResponse[]> {
     return fetchWithAuth<UnPaginatedResponse<ApiWalletResponse[]>>(

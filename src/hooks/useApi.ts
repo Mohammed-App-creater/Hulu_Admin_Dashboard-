@@ -250,6 +250,36 @@ export const useCreateJob = (opts: HookOptions = {}) => {
   });
 };
 
+export const useAssignJob = (opts: HookOptions = {}) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ jobId, workerId }: { jobId: string; workerId: string }) =>
+      api.assignJob(jobId, workerId),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['workers'] });
+      toast.success('Job assigned successfully!', {
+        description: 'The worker has been assigned to the job.',
+      });
+      opts.onSuccess?.(data);
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not assign job', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+      opts.onError?.(error);
+    },
+  });
+};
+
 export const useUpdateJob = (opts: HookOptions = {}) => {
   const queryClient = useQueryClient();
   return useMutation({

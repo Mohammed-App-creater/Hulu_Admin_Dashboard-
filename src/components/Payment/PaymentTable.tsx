@@ -74,67 +74,79 @@ export default function PaymentTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {payments.map((p, i) => (
-            <TableRow key={i} className="hover:bg-gray-50">
-              <TableCell>{p.bank?.accountName}</TableCell>
-              <TableCell>{p.bank?.accountNo}</TableCell>
-              <TableCell>{p.plan?.name}</TableCell>
-              <TableCell>${p.amount.toLocaleString()}</TableCell>
-              <TableCell>
-                {p.user?.role.charAt(0).toUpperCase()}
-                {p.user?.role.slice(1).toLowerCase()}
-              </TableCell>
-              <TableCell>{p.referenceNo}</TableCell>
-              <TableCell>
-                {p.screenshot ? (
-                  <span
-                    className="text-blue-600 underline cursor-pointer"
-                    onClick={() => {
-                      setSelectedPayment(p);
-                      setModalOpen(true);
-                    }}
-                  >
-                    View Screenshot
-                  </span>
-                ) : (
-                  'N/A'
-                )}
-              </TableCell>
-              <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <>
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setId(p.id);
-                          ApprovePayment({ id });
-                        }}
-                      >
-                        <UserCheck className="mr-2 h-4 w-4" />
-                        Approve User
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setId(p.id);
-                          setOpen(true);
-                        }}
-                      >
-                        <UserX className="mr-2 h-4 w-4" />
-                        Reject User
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+          {payments.length > 0 ? (
+            payments.map((p, i) => (
+              <TableRow key={i} className="hover:bg-gray-50">
+                <TableCell>{p.bank?.accountName}</TableCell>
+                <TableCell>{p.bank?.accountNo}</TableCell>
+                <TableCell>{p.plan?.name}</TableCell>
+                <TableCell>${p.amount.toLocaleString()}</TableCell>
+                <TableCell>
+                  {p.user?.role.charAt(0).toUpperCase()}
+                  {p.user?.role.slice(1).toLowerCase()}
+                </TableCell>
+                <TableCell>{p.referenceNo}</TableCell>
+                <TableCell>
+                  {p.screenshot ? (
+                    <span
+                      className="text-blue-600 underline cursor-pointer"
+                      onClick={() => {
+                        setSelectedPayment(p);
+                        setModalOpen(true);
+                      }}
+                    >
+                      View Screenshot
+                    </span>
+                  ) : (
+                    'N/A'
+                  )}
+                </TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setId(p.id);
+                            ApprovePayment({ id });
+                          }}
+                        >
+                          <UserCheck className="mr-2 h-4 w-4" />
+                          Approve User
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setId(p.id);
+                            setOpen(true);
+                          }}
+                        >
+                          <UserX className="mr-2 h-4 w-4" />
+                          Reject User
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
 

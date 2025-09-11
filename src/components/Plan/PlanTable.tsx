@@ -94,47 +94,60 @@ export default function PlanTable({ plans }: PlanTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {plans.map((plan) => (
-            <TableRow key={plan.id} className="hover:bg-gray-50">
-              <TableCell>{plan.name}</TableCell>
-              <TableCell>{plan.description}</TableCell>
-              <TableCell>${plan.price.toLocaleString()}</TableCell>
-              <TableCell>{plan.interval}</TableCell>
-              <TableCell
-                onClick={() => {
-                  setOpen(true);
-                  setFeaturesOnModal(plan.features);
-                }}
-              >
-                {getFeaturesBadges(plan.features)}
-              </TableCell>
-              <TableCell>
-                <Badge
-                  variant={plan.status === 'ACTIVE' ? 'default' : 'destructive'}
+          {plans.length > 0 ? (
+            plans.map((plan) => (
+              <TableRow key={plan.id} className="hover:bg-gray-50">
+                <TableCell>{plan.name}</TableCell>
+                <TableCell>{plan.description}</TableCell>
+                <TableCell>${plan.price.toLocaleString()}</TableCell>
+                <TableCell>{plan.interval}</TableCell>
+                <TableCell
+                  onClick={() => {
+                    setOpen(true);
+                    setFeaturesOnModal(plan.features);
+                  }}
                 >
-                  {plan.status}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => handleEdit(plan)}>
-                      <Edit className="mr-2 h-4 w-4" /> Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleDelete(plan.id)}>
-                      <Trash className="mr-2 h-4 w-4" /> Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+                  {getFeaturesBadges(plan.features)}
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant={
+                      plan.status === 'ACTIVE' ? 'default' : 'destructive'
+                    }
+                  >
+                    {plan.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem onClick={() => handleEdit(plan)}>
+                        <Edit className="mr-2 h-4 w-4" /> Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleDelete(plan.id)}>
+                        <Trash className="mr-2 h-4 w-4" /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
 

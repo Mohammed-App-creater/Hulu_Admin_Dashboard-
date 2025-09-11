@@ -63,46 +63,58 @@ export default function BankTable({ banks }: BankTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {banks.map((bank) => (
-            <TableRow key={bank.id} className="hover:bg-gray-50">
-              <TableCell>{bank.name}</TableCell>
-              <TableCell>{bank.accountName}</TableCell>
-              <TableCell>{bank.accountNo}</TableCell>
-              <TableCell>
-                <Badge
-                  variant={bank.status === 'ACTIVE' ? 'default' : 'destructive'}
-                >
-                  {bank.status}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                {new Date(bank.createdAt ?? '').toLocaleDateString()}
-              </TableCell>
-              <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setSelectedBank(bank);
-                        setModalOpen(true);
-                      }}
-                    >
-                      <Edit className="mr-2 h-4 w-4" /> Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleDelete(bank)}>
-                      <Trash className="mr-2 h-4 w-4" /> Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+          {banks.length > 0 ? (
+            banks.map((bank) => (
+              <TableRow key={bank.id} className="hover:bg-gray-50">
+                <TableCell>{bank.name}</TableCell>
+                <TableCell>{bank.accountName}</TableCell>
+                <TableCell>{bank.accountNo}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={
+                      bank.status === 'ACTIVE' ? 'default' : 'destructive'
+                    }
+                  >
+                    {bank.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {new Date(bank.createdAt ?? '').toLocaleDateString()}
+                </TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setSelectedBank(bank);
+                          setModalOpen(true);
+                        }}
+                      >
+                        <Edit className="mr-2 h-4 w-4" /> Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleDelete(bank)}>
+                        <Trash className="mr-2 h-4 w-4" /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
+              <TableCell className="pl-5">--</TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
 

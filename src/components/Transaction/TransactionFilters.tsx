@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
-import type { TransactionFilters as TransactionFiltersType } from '../types';
+import type { TransactionFilters as TransactionFiltersType } from '../../types';
 import { useState } from 'react';
 
 interface TransactionFiltersProps {

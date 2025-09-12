@@ -51,6 +51,10 @@ export interface User {
   // address?: Address;
   // wallet: Wallet;
 }
+export interface LoginData {
+  token: string;
+  user: User;
+}
 export interface Address {
   street: string;
   city: string;

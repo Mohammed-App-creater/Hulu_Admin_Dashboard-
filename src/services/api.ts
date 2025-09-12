@@ -27,6 +27,7 @@ import type {
   BankFilters,
   PaymentFilters,
   PlanFilters,
+  LoginData,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -63,12 +64,12 @@ export function buildQueryString<T extends GenericFilters>(
 // All API endpoints wrapped with fetchWithAuth
 export const api = {
   /** Auth */
-  login(email: string, password: string) {
-    return fetchWithAuth('/api/auth/login', {
+  login(email: string, password: string): Promise<LoginData> {
+    return fetchWithAuth<UnPaginatedResponse<LoginData>>('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
-    });
+    }).then((res) => res.data);
   },
 
   // status activate and deactivate

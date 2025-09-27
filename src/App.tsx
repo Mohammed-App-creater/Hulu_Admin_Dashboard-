@@ -19,6 +19,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { BankManagement } from './pages/BankManagement';
 import { PaymentManagement } from './pages/PaymentReceipt';
 import { PlanManagement } from './pages/PlanManagement';
+import { JobAssignmentPage } from './pages/JobAssignment';
 
 const queryClient = new QueryClient();
 
@@ -59,6 +60,7 @@ function AppRoutes() {
         <Route path="/banks" element={<BankManagement />} />
         <Route path="/payment-receipt" element={<PaymentManagement />} />
         <Route path="/subscription-plan" element={<PlanManagement />} />
+        <Route path="/job-assignment" element={<JobAssignmentPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

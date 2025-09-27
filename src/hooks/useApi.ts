@@ -24,6 +24,7 @@ import type {
   PaymentFilters,
   PlanFilters,
   PlanForm,
+  AssignmentFilters,
 } from '../types';
 import type { UserStats, JobStats, WalletStats } from '@/types';
 import { api } from '@/services/api';
@@ -33,6 +34,7 @@ export const queryKeys = {
   users: (filters?: UserFilters, page?: number) => ['users', filters, page],
   user: (id: string) => ['user', id],
   jobs: (filters?: JobFilters) => ['jobs', filters],
+  JobAssignments: (filters: AssignmentFilters) => ['jobAssignments', filters],
   job: (id: string) => ['job', id],
   wallets: () => ['wallets'],
   wallet: (id: string) => ['wallet', id],
@@ -970,3 +972,11 @@ export const useDeletePlan = (opts: HookOptions = {}) => {
     },
   });
 };
+
+// job assignment
+export function useJobAssignments(filters?: AssignmentFilters) {
+  return useQuery({
+    queryKey: ['jobAssignments', filters],
+    queryFn: () => api.fetchAssignments(filters),
+  });
+}

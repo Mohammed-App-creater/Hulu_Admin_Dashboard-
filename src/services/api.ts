@@ -28,6 +28,8 @@ import type {
   PaymentFilters,
   PlanFilters,
   LoginData,
+  AssignmentFilters,
+  Assignment,
 } from '../types';
 import { fetchWithAuth } from './fetchWithAuth';
 
@@ -406,5 +408,28 @@ export const api = {
     return fetchWithAuth(`/api/plans/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  // job assignment
+  fetchAssignments(filters?: AssignmentFilters): Promise<Assignment[]> {
+    // priority: jobId > companyId > workerId > all
+    if (filters?.jobId) {
+      return fetchWithAuth<Assignment[]>(
+        `/api/jobs/assignments/job/${filters.jobId}`
+      );
+    } else if (filters?.companyId) {
+      return fetchWithAuth<Assignment[]>(
+        `/api/jobs/assigned/company/${filters.companyId}`
+      );
+    } else if (filters?.workerId) {
+      return fetchWithAuth<Assignment[]>(
+        `/api/jobs/assigned/worker/${filters.workerId}`
+      );
+    } else {
+      // default: all assignments
+      const data = fetchWithAuth<Assignment[]>(`/api/jobs/assignments`);
+      console.log('data from the get job assignment', data);
+      return data;
+    }
   },
 };

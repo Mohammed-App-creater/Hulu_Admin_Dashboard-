@@ -521,6 +521,27 @@ export interface JobFilters extends GenericFilters {
   duration?: string;
 }
 
+// assignment filter
+export interface AssignmentFilters extends GenericFilters {
+  status?: JobStatus;
+  jobId?: string;
+  companyId?: string;
+  workerId?: string;
+  assignedAt?: string;
+}
+
+export interface Assignment {
+  id: string;
+  workerId: string;
+  jobId: string;
+  adminApproved: 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+  acceptedAssignment: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+  appliedAt: string; // ISO date string
+  job: Job;
+  worker: WorkerEntity;
+}
+
 export interface CompanyFilters extends GenericFilters {
   q?: string;
   status?: 'ACTIVE' | 'INACTIVE' | 'PENDING' | 'REJECTED';

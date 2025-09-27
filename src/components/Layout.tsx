@@ -14,6 +14,7 @@ import {
   Banknote,
   Receipt,
   CreditCard,
+  PlusCircle,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -53,6 +54,9 @@ const UserDropDown = () => {
   // logout
   const logout = useAuthStore((state) => state.logout);
 
+  // user
+  const { user } = useAuthStore();
+
   return (
     <>
       <DropdownMenuContent
@@ -65,12 +69,15 @@ const UserDropDown = () => {
           <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
             <Avatar className="h-8 w-8 rounded-lg">
               <AvatarImage src="/admin-avatar.png" alt="Admin" />
-              <AvatarFallback className="rounded-lg">AD</AvatarFallback>
+              <AvatarFallback className="rounded-lg">
+                {user?.fullName?.charAt(0).toUpperCase()}
+                {user?.fullName?.charAt(1).toUpperCase()}
+              </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold">Admin User</span>
+              <span className="truncate font-semibold">{user?.fullName}</span>
               <span className="truncate text-xs text-muted-foreground">
-                admin@platform.com
+                {user?.email}
               </span>
             </div>
           </div>
@@ -136,6 +143,16 @@ const navigationItems = [
     ],
   },
   {
+    title: 'Job Assignment',
+    items: [
+      {
+        title: 'Assign Job',
+        url: '/job-assignment',
+        icon: PlusCircle,
+      },
+    ],
+  },
+  {
     title: 'Financial',
     items: [
       {
@@ -175,6 +192,9 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const { setCurrentPage } = useAdminStore();
+  const { user } = useAuthStore();
+
+  console.log('user info', user);
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -241,12 +261,17 @@ export function Layout({ children }: LayoutProps) {
                   >
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarImage src="/admin-avatar.png" alt="Admin" />
-                      <AvatarFallback className="rounded-lg">AD</AvatarFallback>
+                      <AvatarFallback className="rounded-lg">
+                        {user?.fullName?.charAt(0).toUpperCase()}
+                        {user?.fullName?.charAt(1).toUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">Admin User</span>
+                      <span className="truncate font-semibold">
+                        {user?.fullName}
+                      </span>
                       <span className="truncate text-xs text-sidebar-foreground/70">
-                        admin@platform.com
+                        {user?.email}
                       </span>
                     </div>
                   </SidebarMenuButton>
@@ -291,7 +316,10 @@ export function Layout({ children }: LayoutProps) {
                   >
                     <Avatar className="h-8 w-8">
                       <AvatarImage src="/admin-avatar.png" alt="Admin" />
-                      <AvatarFallback>AD</AvatarFallback>
+                      <AvatarFallback>
+                        {user?.fullName?.charAt(0).toUpperCase()}
+                        {user?.fullName?.charAt(1).toUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>

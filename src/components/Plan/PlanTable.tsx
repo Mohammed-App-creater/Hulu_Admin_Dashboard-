@@ -80,7 +80,7 @@ export default function PlanTable({ plans }: PlanTableProps) {
   };
 
   return (
-    <div className="rounded-md border bg-white shadow-sm p-4">
+    <div className="rounded-md border bg-card shadow-sm p-4">
       <Table>
         <TableHeader>
           <TableRow>
@@ -96,7 +96,7 @@ export default function PlanTable({ plans }: PlanTableProps) {
         <TableBody>
           {plans.length > 0 ? (
             plans.map((plan) => (
-              <TableRow key={plan.id} className="hover:bg-gray-50">
+              <TableRow key={plan.id} className="hover:bg-accent">
                 <TableCell>{plan.name}</TableCell>
                 <TableCell>{plan.description}</TableCell>
                 <TableCell>${plan.price.toLocaleString()}</TableCell>

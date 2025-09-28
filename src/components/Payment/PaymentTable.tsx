@@ -59,7 +59,7 @@ export default function PaymentTable({
   };
 
   return (
-    <div className="rounded-md border bg-white shadow-sm p-4">
+    <div className="rounded-md border bg-card shadow-sm p-4">
       <Table>
         <TableHeader>
           <TableRow>
@@ -76,7 +76,7 @@ export default function PaymentTable({
         <TableBody>
           {payments.length > 0 ? (
             payments.map((p, i) => (
-              <TableRow key={i} className="hover:bg-gray-50">
+              <TableRow key={i} className="hover:bg-accent">
                 <TableCell>{p.bank?.accountName}</TableCell>
                 <TableCell>{p.bank?.accountNo}</TableCell>
                 <TableCell>{p.plan?.name}</TableCell>

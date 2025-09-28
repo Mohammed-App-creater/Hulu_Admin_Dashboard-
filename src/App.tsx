@@ -20,16 +20,19 @@ import { BankManagement } from './pages/BankManagement';
 import { PaymentManagement } from './pages/PaymentReceipt';
 import { PlanManagement } from './pages/PlanManagement';
 import { JobAssignmentPage } from './pages/JobAssignment';
+import { ThemeProvider } from './hooks/theme-provider';
 
 const queryClient = new QueryClient();
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <AppRoutes />
-        <Toaster />
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <AppRoutes />
+          <Toaster />
+        </Router>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

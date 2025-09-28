@@ -26,9 +26,22 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 
-import { useJobAssignments, useAssignJob } from '../hooks/useApi';
-import { Assignment } from '@/types';
+import {
+  useJobAssignments,
+  useAssignJob,
+  useWorkers,
+  useJobs,
+  useCompanies,
+} from '../hooks/useApi';
+import { Assignment, Company, Job, WorkerEntity } from '@/types';
 import { useAdminStore } from '@/stores/adminStore';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export function JobAssignmentPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,12 +50,34 @@ export function JobAssignmentPage() {
   const [assignedJobId, setAssignedJobId] = useState('');
 
   // filters from store
-  const { setAssignmentFilters, assignmentFilters } = useAdminStore();
+  const {
+    setAssignmentFilters,
+    assignmentFilters,
+    jobFilters,
+    selectedJob,
+    selectedWorker,
+  } = useAdminStore();
 
   const { data: assignments, isLoading } = useJobAssignments(assignmentFilters);
-  const { mutateAsync: assignJob, isPending } = useAssignJob();
+  const { mutateAsync: AssginJob, isPending: isAssignPending } = useAssignJob();
 
   console.log('data from the get job assignment', assignments);
+
+  // job
+  const {
+    data: jobsData,
+    isLoading: isLoadingJobs,
+    error,
+  } = useJobs(jobFilters);
+  const jobs = (jobsData as Job[]) || [];
+
+  // worker
+  const { data: WorkerData } = useWorkers();
+  const workers = (WorkerData as WorkerEntity[]) || [];
+
+  // company
+  const { data: companyData } = useCompanies();
+  const companies = (companyData as Company[]) || [];
 
   const assignmentsData = (assignments as Assignment[]) || [];
   const perPage = 10;
@@ -53,9 +88,13 @@ export function JobAssignmentPage() {
     return assignmentsData.slice(start, start + perPage);
   }, [assignmentsData, currentPage]);
 
-  const handleAssignJob = async () => {
-    if (!assignedWorkerId || !assignedJobId) return;
-    await assignJob({ workerId: assignedWorkerId, jobId: assignedJobId });
+  const handleAssignJob = () => {
+    const data = {
+      jobId: assignedJobId,
+      workerId: assignedWorkerId,
+    };
+    AssginJob(data);
+
     setAssignModal(false);
     setAssignedWorkerId('');
     setAssignedJobId('');
@@ -90,59 +129,80 @@ export function JobAssignmentPage() {
         <CardContent className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <div>
             <Label htmlFor="jobId" className="mb-2">
-              Job ID
+              Job
             </Label>
-            <input
-              id="jobId"
-              type="text"
-              value={assignmentFilters?.jobId || ''}
-              onChange={(e) =>
+            <Select
+              value={assignmentFilters.jobId ?? ''}
+              onValueChange={(e) =>
                 setAssignmentFilters({
                   ...assignmentFilters,
-                  jobId: e.target.value,
+                  jobId: e,
                 })
               }
-              className="border rounded-md px-2 py-1 w-full"
-              placeholder="Search by Job ID"
-            />
+            >
+              <SelectTrigger id="job" className="w-full">
+                <SelectValue placeholder="Select a job" />
+              </SelectTrigger>
+              <SelectContent>
+                {jobs.map((job) => (
+                  <SelectItem key={job.id} value={job.id}>
+                    {job.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <Label htmlFor="workerId" className="mb-2">
-              Worker ID
+              Worker
             </Label>
-            <input
-              id="workerId"
-              type="text"
-              value={assignmentFilters?.workerId || ''}
-              onChange={(e) =>
+            <Select
+              value={assignmentFilters.workerId ?? ''}
+              onValueChange={(e) =>
                 setAssignmentFilters({
                   ...assignmentFilters,
-                  workerId: e.target.value,
+                  workerId: e,
                 })
               }
-              className="border rounded-md px-2 py-1 w-full"
-              placeholder="Search by Worker ID"
-            />
+            >
+              <SelectTrigger id="worker" className="w-full">
+                <SelectValue placeholder="Select a worker" />
+              </SelectTrigger>
+              <SelectContent>
+                {workers.map((worker) => (
+                  <SelectItem key={worker.id} value={worker.id}>
+                    {worker.user.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
             <Label htmlFor="companyId" className="mb-2">
-              Company ID
+              Company
             </Label>
-            <input
-              id="companyId"
-              type="text"
-              value={assignmentFilters?.companyId || ''}
-              onChange={(e) =>
+            <Select
+              value={assignmentFilters.companyId ?? ''}
+              onValueChange={(e) =>
                 setAssignmentFilters({
                   ...assignmentFilters,
-                  companyId: e.target.value,
+                  companyId: e,
                 })
               }
-              className="border rounded-md px-2 py-1 w-full"
-              placeholder="Search by Company ID"
-            />
+            >
+              <SelectTrigger id="company" className="w-full">
+                <SelectValue placeholder="Select a worker" />
+              </SelectTrigger>
+              <SelectContent>
+                {companies.map((company) => (
+                  <SelectItem key={company.id} value={company.id}>
+                    {company.user.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
@@ -155,21 +215,23 @@ export function JobAssignmentPage() {
               onChange={(e) =>
                 setAssignmentFilters({
                   ...assignmentFilters,
-                  status: e.target.value,
+                  status: e.target.value as
+                    | 'PENDING'
+                    | 'APPROVED'
+                    | 'REJECTED'
+                    | undefined,
                 })
               }
               className="border rounded-md px-2 py-1 w-full"
             >
               <option value="">All</option>
               <option value="PENDING">Pending</option>
-              <option value="ACTIVE">Active</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="CLOSED">Closed</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
             </select>
           </div>
 
-          <div>
+          {/* <div>
             <Label htmlFor="assignedAt" className="mb-2">
               Assigned Date
             </Label>
@@ -185,7 +247,7 @@ export function JobAssignmentPage() {
               }
               className="border rounded-md px-2 py-1 w-full"
             />
-          </div>
+          </div> */}
         </CardContent>
         <CardContent>
           <Button variant="outline" size="sm" onClick={clearFilters}>
@@ -223,7 +285,7 @@ export function JobAssignmentPage() {
                     <td className="p-2">
                       {assignment.job?.title || assignment.jobId}
                     </td>
-                    <td className="p-2">{assignment.job.companyId}</td>
+                    <td className="p-2">{assignment.job.title}</td>
                     <td className="p-2">{assignment.status}</td>
                     <td className="p-2">
                       {new Date(assignment.appliedAt).toLocaleString()}
@@ -291,7 +353,7 @@ export function JobAssignmentPage() {
       </Card>
 
       {/* Assign Modal */}
-      <Dialog open={assignModal} onOpenChange={setAssignModal}>
+      <Dialog open={assignModal} onOpenChange={() => setAssignModal(false)}>
         <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>
             <DialogTitle>Assign Job</DialogTitle>
@@ -299,35 +361,51 @@ export function JobAssignmentPage() {
 
           <div className="space-y-4 mt-2">
             <div>
-              <Label>Worker ID</Label>
-              <input
-                type="text"
-                value={assignedWorkerId}
-                onChange={(e) => setAssignedWorkerId(e.target.value)}
-                className="border rounded-md px-3 py-2 w-full"
-                placeholder="Enter Worker ID"
-              />
+              <Label htmlFor="worker">Select Worker</Label>
+              <Select
+                value={selectedWorker?.id}
+                onValueChange={(val) => setAssignedWorkerId(val)}
+              >
+                <SelectTrigger id="worker" className="w-full">
+                  <SelectValue placeholder="Select a worker" />
+                </SelectTrigger>
+                <SelectContent>
+                  {workers.map((worker) => (
+                    <SelectItem key={worker.id} value={worker.id}>
+                      {worker.user.fullName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
-              <Label>Job ID</Label>
-              <input
-                type="text"
-                value={assignedJobId}
-                onChange={(e) => setAssignedJobId(e.target.value)}
-                className="border rounded-md px-3 py-2 w-full"
-                placeholder="Enter Job ID"
-              />
+              <Label htmlFor="job">Select Job</Label>
+              <Select
+                value={selectedJob?.id}
+                onValueChange={(val) => setAssignedJobId(val)}
+              >
+                <SelectTrigger id="job" className="w-full">
+                  <SelectValue placeholder="Select a job" />
+                </SelectTrigger>
+                <SelectContent>
+                  {jobs.map((job) => (
+                    <SelectItem key={job.id} value={job.id}>
+                      {job.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <DialogFooter className="mt-4">
             <Button
               onClick={handleAssignJob}
-              disabled={isPending}
+              disabled={isAssignPending}
               className="w-full"
             >
-              {isPending ? 'Assigning...' : 'Assign Job'}
+              {isAssignPending ? 'Assigning...' : 'Assign Job'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -523,7 +523,7 @@ export interface JobFilters extends GenericFilters {
 
 // assignment filter
 export interface AssignmentFilters extends GenericFilters {
-  status?: JobStatus;
+  status?: 'PENDING' | 'APPROVED' | 'REJECTED';
   jobId?: string;
   companyId?: string;
   workerId?: string;

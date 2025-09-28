@@ -427,8 +427,9 @@ export const api = {
       );
     } else {
       // default: all assignments
-      const data = fetchWithAuth<Assignment[]>(`/api/jobs/assignments`);
-      console.log('data from the get job assignment', data);
+      const query = buildQueryString(filters);
+      const data = fetchWithAuth<Assignment[]>(`/api/jobs/assignments${query}`);
+      // console.log('data from the get job assignment', data);
       return data;
     }
   },

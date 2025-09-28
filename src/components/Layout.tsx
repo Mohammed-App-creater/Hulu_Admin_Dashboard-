@@ -15,6 +15,8 @@ import {
   Receipt,
   CreditCard,
   PlusCircle,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -48,6 +50,7 @@ import { useAdminStore } from '../stores/adminStore';
 import { useEffect } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { title } from 'process';
+import { useTheme } from '@/hooks/theme-provider';
 
 //dropdown for user
 const UserDropDown = () => {
@@ -56,6 +59,9 @@ const UserDropDown = () => {
 
   // user
   const { user } = useAuthStore();
+
+  // theme
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <>
@@ -82,6 +88,11 @@ const UserDropDown = () => {
             </div>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={toggleTheme}>
+          {theme === 'light' ? <Moon /> : <Sun />}
+          {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem>
           <Settings />
@@ -210,7 +221,7 @@ export function Layout({ children }: LayoutProps) {
               <LayoutDashboard className="size-4" />
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold">Admin Panel</span>
+              <span className="truncate font-semibold">Hulu Panel</span>
               <span className="truncate text-xs text-sidebar-foreground/70">
                 Platform Management
               </span>

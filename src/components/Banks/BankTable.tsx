@@ -50,7 +50,7 @@ export default function BankTable({ banks }: BankTableProps) {
   };
 
   return (
-    <div className="rounded-md border bg-white shadow-sm p-4">
+    <div className="rounded-md border bg-card shadow-sm p-4">
       <Table>
         <TableHeader>
           <TableRow>
@@ -65,7 +65,7 @@ export default function BankTable({ banks }: BankTableProps) {
         <TableBody>
           {banks.length > 0 ? (
             banks.map((bank) => (
-              <TableRow key={bank.id} className="hover:bg-gray-50">
+              <TableRow key={bank.id} className="hover:bg-accent">
                 <TableCell>{bank.name}</TableCell>
                 <TableCell>{bank.accountName}</TableCell>
                 <TableCell>{bank.accountNo}</TableCell>

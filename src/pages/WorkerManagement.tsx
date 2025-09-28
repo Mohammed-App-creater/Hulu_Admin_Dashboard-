@@ -196,7 +196,7 @@ export function WorkerManagement() {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button> */}
-          <Button onClick={() => setOpen(true)}>
+          <Button onClick={() => setOpen(true)} className="bg-primary">
             <Plus className="h-4 w-4 mr-2" />
             Add Worker
           </Button>

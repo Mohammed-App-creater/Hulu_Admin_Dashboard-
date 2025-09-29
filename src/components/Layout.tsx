@@ -297,20 +297,20 @@ export function Layout({ children }: LayoutProps) {
       {/* nav in side the board */}
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          {/* <div className="flex items-center gap-2 px-4">
+          <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
             <div className="h-4 w-px bg-sidebar-border" />
             <div className="flex flex-1 items-center gap-4">
-              <div className="relative flex-1 max-w-md">
+               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="search"
                   placeholder="Search users, jobs, companies..."
                   className="pl-8 w-full"
                 />
-              </div>
+              </div> 
             </div>
-          </div> */}
+          </div>
           <div className="ml-auto px-4">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="relative">

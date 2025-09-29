@@ -282,7 +282,7 @@ export function JobAssignmentPage() {
                       {assignment.job?.title || assignment.jobId}
                     </td>
                     <td className="p-2">
-                      {assignment.job?.company?.id || 'N/A'}
+                      {assignment.job?.company.user.fullName || 'N/A'}
                     </td>
                     <td className="p-2">{assignment.status}</td>
                     <td className="p-2">{assignment.adminApproved}</td>

@@ -154,6 +154,19 @@ export const api = {
     });
   },
 
+  // admin assignment approval
+  assignApprove(applicationId: string) {
+    return fetchWithAuth(`/api/jobs/applications/${applicationId}/accept`, {
+      method: 'PATCH',
+    });
+  },
+
+  assignReject(applicationId: string) {
+    return fetchWithAuth(`/api/jobs/applications/${applicationId}/reject`, {
+      method: 'PATCH',
+    });
+  },
+
   /** Wallet & Transactions */
   getWallets(): Promise<ApiWalletResponse[]> {
     return fetchWithAuth<UnPaginatedResponse<ApiWalletResponse[]>>(

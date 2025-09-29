@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -32,6 +32,8 @@ import {
   useWorkers,
   useJobs,
   useCompanies,
+  useAssignmentApproval,
+  useAssignmentRejection,
 } from '../hooks/useApi';
 import { Assignment, Company, Job, WorkerEntity } from '@/types';
 import { useAdminStore } from '@/stores/adminStore';
@@ -61,14 +63,8 @@ export function JobAssignmentPage() {
   const { data: assignments, isLoading } = useJobAssignments(assignmentFilters);
   const { mutateAsync: AssginJob, isPending: isAssignPending } = useAssignJob();
 
-  console.log('data from the get job assignment', assignments);
-
   // job
-  const {
-    data: jobsData,
-    isLoading: isLoadingJobs,
-    error,
-  } = useJobs(jobFilters);
+  const { data: jobsData, isLoading: isLoadingJobs } = useJobs(jobFilters);
   const jobs = (jobsData as Job[]) || [];
 
   // worker
@@ -78,6 +74,13 @@ export function JobAssignmentPage() {
   // company
   const { data: companyData } = useCompanies();
   const companies = (companyData as Company[]) || [];
+
+  // admin approval and rejection hook
+  const { mutateAsync: ApproveAssignment, isPending: isApproveAssign } =
+    useAssignmentApproval();
+
+  const { mutateAsync: RejectAssignment, isPending: isRejectAssign } =
+    useAssignmentRejection();
 
   const assignmentsData = (assignments as Assignment[]) || [];
   const perPage = 10;
@@ -102,6 +105,15 @@ export function JobAssignmentPage() {
 
   // clear filters
   const clearFilters = () => setAssignmentFilters({});
+
+  // --- NEW: Approve / Reject (UI only, no API integration yet) ---
+  const handleApprove = (id: string) => {
+    ApproveAssignment(id);
+  };
+
+  const handleReject = (id: string) => {
+    RejectAssignment(id);
+  };
 
   return (
     <div className="space-y-6">
@@ -193,7 +205,7 @@ export function JobAssignmentPage() {
               }
             >
               <SelectTrigger id="company" className="w-full">
-                <SelectValue placeholder="Select a worker" />
+                <SelectValue placeholder="Select a company" />
               </SelectTrigger>
               <SelectContent>
                 {companies.map((company) => (
@@ -230,24 +242,6 @@ export function JobAssignmentPage() {
               <option value="REJECTED">Rejected</option>
             </select>
           </div>
-
-          {/* <div>
-            <Label htmlFor="assignedAt" className="mb-2">
-              Assigned Date
-            </Label>
-            <input
-              id="assignedAt"
-              type="date"
-              value={assignmentFilters?.assignedAt || ''}
-              onChange={(e) =>
-                setAssignmentFilters({
-                  ...assignmentFilters,
-                  assignedAt: e.target.value,
-                })
-              }
-              className="border rounded-md px-2 py-1 w-full"
-            />
-          </div> */}
         </CardContent>
         <CardContent>
           <Button variant="outline" size="sm" onClick={clearFilters}>
@@ -273,7 +267,9 @@ export function JobAssignmentPage() {
                   <th className="p-2">Job</th>
                   <th className="p-2">Company</th>
                   <th className="p-2">Status</th>
+                  <th className="p-2">Admin Approval</th>
                   <th className="p-2">Assigned At</th>
+                  <th className="p-2">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -285,10 +281,34 @@ export function JobAssignmentPage() {
                     <td className="p-2">
                       {assignment.job?.title || assignment.jobId}
                     </td>
-                    <td className="p-2">{assignment.job.title}</td>
+                    <td className="p-2">
+                      {assignment.job?.company?.id || 'N/A'}
+                    </td>
                     <td className="p-2">{assignment.status}</td>
+                    <td className="p-2">{assignment.adminApproved}</td>
                     <td className="p-2">
                       {new Date(assignment.appliedAt).toLocaleString()}
+                    </td>
+                    <td className="p-2 flex gap-2">
+                      {assignment.adminApproved === 'PENDING' && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => handleApprove(assignment.id)}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-1" />
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleReject(assignment.id)}
+                          >
+                            <XCircle className="h-4 w-4 mr-1" />
+                            Reject
+                          </Button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -980,3 +980,56 @@ export function useJobAssignments(filters?: AssignmentFilters) {
     queryFn: () => api.fetchAssignments(filters),
   });
 }
+
+// admin approval
+export function useAssignmentApproval() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (applicationId: string) => api.assignApprove(applicationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobAssignments'] });
+      queryClient.invalidateQueries({ queryKey: ['jobAssignment'] });
+      toast.success('Job Assignment Approved!', {
+        description: 'Job Assignment Approved.',
+      });
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not approve Job', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+    },
+  });
+}
+
+export function useAssignmentRejection() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (applicationId: string) => api.assignReject(applicationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobAssignments'] });
+      queryClient.invalidateQueries({ queryKey: ['jobAssignment'] });
+      toast.success('Job Assignment Rejected!', {
+        description: 'Job Assignment Rejected.',
+      });
+    },
+    onError: (error: any) => {
+      if (error?.errors) {
+        const messages = error.errors
+          .map((e: any) => `${e.path}: ${e.message}`)
+          .join('\n');
+        toast.error('Validation Error', { description: messages });
+      } else {
+        toast.error('Could not reject Job', {
+          description: error?.message || 'Something went wrong.',
+        });
+      }
+    },
+  });
+}

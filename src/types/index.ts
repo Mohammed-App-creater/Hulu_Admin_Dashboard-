@@ -486,6 +486,29 @@ export interface UnPaginatedResponse<T> {
   data: T;
 }
 
+// Notifications
+export type NotificationType =
+  | 'INFO'
+  | 'SUCCESS'
+  | 'WARNING'
+  | 'ERROR'
+  | string;
+
+export interface NotificationEntity {
+  id: string;
+  title: string;
+  message: string;
+  type: NotificationType;
+  isRead: boolean;
+  createdAt: string; // ISO date
+  metadata?: Record<string, any>;
+}
+
+export interface NotificationStreamEvent {
+  event: 'notification' | 'ping' | string;
+  data: NotificationEntity;
+}
+
 // Filter and Search Types
 export interface UserFilters extends GenericFilters {
   eamil?: string;

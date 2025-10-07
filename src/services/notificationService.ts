@@ -4,18 +4,20 @@ import type { NotificationEntity, UnPaginatedResponse } from '@/types';
 
 const API_BASE = import.meta.env.VITE_API_URL;
 
-export type NotificationsListResponse = UnPaginatedResponse<NotificationEntity[]>;
+export type NotificationsListResponse = UnPaginatedResponse<
+  NotificationEntity[]
+>;
 
 export const notificationService = {
   async getNotifications(): Promise<NotificationEntity[]> {
     const res = await fetchWithAuth<NotificationsListResponse>(
-      '/notifications'
+      '/api/notifications'
     );
     return res.data;
   },
 
   async markAsRead(notificationId: string): Promise<void> {
-    await fetchWithAuth(`/notifications/${notificationId}/read`, {
+    await fetchWithAuth(`/api/notifications/${notificationId}/read`, {
       method: 'PATCH',
     });
   },
@@ -31,10 +33,12 @@ export const notificationService = {
     const open = () => {
       if (isClosed) return;
       const token = getToken();
-      const url = `${API_BASE}/notifications/stream`;
+      const url = `${API_BASE}/api/notifications/stream`;
 
       // Use polyfill pattern to pass headers via query (server must accept token from header or query)
-      const streamUrl = token ? `${url}?token=${encodeURIComponent(token)}` : url;
+      const streamUrl = token
+        ? `${url}?token=${encodeURIComponent(token)}`
+        : url;
 
       eventSource = new EventSource(streamUrl, { withCredentials: false });
 
@@ -78,5 +82,3 @@ export const notificationService = {
     };
   },
 };
-
-

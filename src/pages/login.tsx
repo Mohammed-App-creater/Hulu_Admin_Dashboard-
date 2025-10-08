@@ -17,6 +17,7 @@ export default function Login() {
     setLoading(true);
 
     try {
+      console.log('email and password here', email, password);
       await mutateLogin.mutateAsync({ email, password });
     } catch (err) {
       console.error(err);
@@ -40,11 +41,11 @@ export default function Login() {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
             <Input
-              type="email"
+              type="phone"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="admin@gmail.com"
+              placeholder="+251911....."
             />
             <Input
               type="password"
@@ -64,7 +65,7 @@ export default function Login() {
           </Button>
 
           <div className="text-center text-sm text-slate-600">
-            Demo credentials: admin12@gmail.com / NewPassword123
+            Demo credentials: +251911111122 / +251911111122
           </div>
         </form>
       </div>

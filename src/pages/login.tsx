@@ -65,7 +65,7 @@ export default function Login() {
           </Button>
 
           <div className="text-center text-sm text-slate-600">
-            Demo credentials: +251911111122 / +251911111122
+            Demo credentials: +251911111122 / NewPassword123
           </div>
         </form>
       </div>

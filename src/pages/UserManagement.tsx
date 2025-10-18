@@ -115,7 +115,7 @@ export function UserManagement() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">User Management</h1>
           <p className="text-muted-foreground">
             Manage users, approve registrations, and handle user-related tasks.
           </p>
@@ -184,7 +184,7 @@ export function UserManagement() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">User Management</h1>
           <p className="text-muted-foreground">
             Manage users, approve registrations, and handle user-related tasks.
           </p>

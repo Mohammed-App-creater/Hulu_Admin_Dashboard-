@@ -17,13 +17,13 @@ const StatCard: React.FC<StatCardProps> = ({
   loading = false,
 }) => {
   return (
-    <Card>
+    <Card className="border-l-4 border-l-primary/20 hover:border-l-primary/40 transition-colors">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        {icon}
+        <CardTitle className="text-sm font-medium text-primary/80">{title}</CardTitle>
+        <div className="text-primary/60">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{loading ? '---' : value}</div>
+        <div className="text-2xl font-bold text-primary">{loading ? '---' : value}</div>
         {subtitle && (
           <p className="text-xs text-muted-foreground">
             {loading ? '--' : subtitle}

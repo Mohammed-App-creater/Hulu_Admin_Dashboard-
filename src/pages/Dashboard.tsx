@@ -51,7 +51,7 @@ export function Dashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">Dashboard</h1>
           <p className="text-muted-foreground">
             Welcome to your admin dashboard. Here's what's happening on your
             platform.
@@ -80,7 +80,7 @@ export function Dashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">Dashboard</h1>
           <p className="text-muted-foreground">
             Error loading dashboard data. Please try again.
           </p>
@@ -183,7 +183,7 @@ export function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">Dashboard</h1>
         <p className="text-muted-foreground">
           Welcome to your admin dashboard. Here's what's happening on your
           platform.
@@ -204,9 +204,9 @@ export function Dashboard() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+        <Card className="col-span-4 border-l-4 border-l-primary/20">
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle className="text-primary">Recent Activity</CardTitle>
             <CardDescription>
               Latest platform activities and updates
             </CardDescription>
@@ -259,37 +259,37 @@ export function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-3">
+        <Card className="col-span-3 border-l-4 border-l-primary/20">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
+            <CardTitle className="text-primary">Quick Actions</CardTitle>
             <CardDescription>Common administrative tasks</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="grid gap-2">
-              <div className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent cursor-pointer">
+              <div className="flex items-center justify-between p-3 border border-primary/20 rounded-lg hover:bg-accent hover:border-primary/40 cursor-pointer transition-colors">
                 <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-primary/60" />
                   <span className="text-sm">Review pending users</span>
                 </div>
                 <Badge variant="destructive">5</Badge>
               </div>
-              <div className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent cursor-pointer">
+              <div className="flex items-center justify-between p-3 border border-primary/20 rounded-lg hover:bg-accent hover:border-primary/40 cursor-pointer transition-colors">
                 <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4" />
+                  <Building2 className="h-4 w-4 text-primary/60" />
                   <span className="text-sm">Verify companies</span>
                 </div>
                 <Badge variant="secondary">3</Badge>
               </div>
-              <div className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent cursor-pointer">
+              <div className="flex items-center justify-between p-3 border border-primary/20 rounded-lg hover:bg-accent hover:border-primary/40 cursor-pointer transition-colors">
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
+                  <MapPin className="h-4 w-4 text-primary/60" />
                   <span className="text-sm">Review flagged jobs</span>
                 </div>
                 <Badge variant="secondary">2</Badge>
               </div>
-              <div className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent cursor-pointer">
+              <div className="flex items-center justify-between p-3 border border-primary/20 rounded-lg hover:bg-accent hover:border-primary/40 cursor-pointer transition-colors">
                 <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4" />
+                  <DollarSign className="h-4 w-4 text-primary/60" />
                   <span className="text-sm">Process withdrawals</span>
                 </div>
                 <Badge variant="secondary">8</Badge>

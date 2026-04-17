@@ -1,45 +1,30 @@
-import { Plus, Download, Trash2, User, CheckCircle } from 'lucide-react';
+import {
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Plus,
+  TrendingUp,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
 import { JobTable } from '../components/Jobs/JobTable';
-import {
-  useAssignJob,
-  useCreateJob,
-  useDeleteJob,
-  useJobs,
-  useWorkers,
-} from '../hooks/useApi';
+import { useAssignJob, useCreateJob, useJobs, useWorkers } from '../hooks/useApi';
 import { useAdminStore } from '../stores/adminStore';
-import { useState, useMemo, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
 
 import JobDialog from '@/components/modal/JobModal';
@@ -48,82 +33,37 @@ import { FilterOption, GenericFiltersUI } from '@/components/GenericFiltersUi';
 
 export function JobManagement() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
   const [visible, setVisible] = useState(false);
-  const {
-    jobFilters,
-    setJobFilters,
-    selectedJob,
-    setSelectedJob,
-    selectedWorker,
-    setSelectedWorker,
-  } = useAdminStore();
-  const deleteJob = useDeleteJob();
+  const [showFilters, setShowFilters] = useState(false);
+  const { jobFilters, setJobFilters, selectedJob, selectedWorker } = useAdminStore();
   const [assignModal, setAssignModal] = useState(false);
   const [assignedWorkerId, setAssignedWorkerId] = useState('');
   const [assignedJobId, setAssignedJobId] = useState('');
 
-  const { mutateAsync: AssginJob, isPending: isAssignPending } = useAssignJob();
-
+  const { mutateAsync: assignJob, isPending: isAssignPending } = useAssignJob();
   const { mutate: createJob, isPending } = useCreateJob();
-
   const { data: jobsData, isLoading, error } = useJobs(jobFilters);
+  const { data: workerData } = useWorkers();
 
   const jobs = (jobsData as Job[]) || [];
-
-  console.log('jobs jobs', jobs);
-
-  const { data: WorkerData } = useWorkers();
-
-  const workers = (WorkerData as WorkerEntity[]) || [];
+  const workers = (workerData as WorkerEntity[]) || [];
 
   const jobsPerPage = 10;
-  const totalPages = Math.ceil(jobs.length / jobsPerPage);
+  const totalPages = Math.max(1, Math.ceil(jobs.length / jobsPerPage));
+  const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages);
 
-  // slice jobs for current page
   const paginatedJobs = useMemo(() => {
-    const start = (currentPage - 1) * jobsPerPage;
+    const start = (safeCurrentPage - 1) * jobsPerPage;
     return jobs.slice(start, start + jobsPerPage);
-  }, [jobs, currentPage]);
+  }, [jobs, safeCurrentPage]);
 
-  const handleSelectJob = (jobId: string) => {
-    setSelectedJobs((prev) =>
-      prev.includes(jobId)
-        ? prev.filter((id) => id !== jobId)
-        : [...prev, jobId]
-    );
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedJobs(paginatedJobs.map((job: any) => job.id));
-    } else {
-      setSelectedJobs([]);
-    }
-  };
-
-  const handleBulkDelete = (jobIds: string[]) => {
-    for (let id of jobIds) {
-      deleteJob.mutate(id, {
-        onSuccess: () => {
-          console.log('Bulk delete jobs:', jobIds);
-          setSelectedJobs([]);
-        },
-      });
-    }
-  };
-
-  // const handleExport = () => {
-  //   console.log('Export jobs');
-  // };
+  const shownCount = Math.min(safeCurrentPage * jobsPerPage, jobs.length);
 
   const handleAssignJob = () => {
-    const data = {
+    assignJob({
       jobId: assignedJobId,
       workerId: assignedWorkerId,
-    };
-    AssginJob(data);
-
+    });
     setAssignModal(false);
   };
 
@@ -143,7 +83,7 @@ export function JobManagement() {
       key: 'status',
       label: 'Status',
       type: 'select',
-      options: ['ACTIVE', 'CLOSED', 'IN_PROGRESS', 'CANCELLED'],
+      options: ['ACTIVE', 'CLOSED', 'IN_PROGRESS', 'CANCELLED', 'DRAFT'],
     },
     {
       key: 'jobLocation',
@@ -167,150 +107,194 @@ export function JobManagement() {
     },
   ];
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [jobFilters]);
+
+  const handleTabFilter = (tab: 'ALL' | 'ACTIVE' | 'DRAFT') => {
+    setCurrentPage(1);
+    if (tab === 'ALL') {
+      setJobFilters({ ...jobFilters, status: undefined });
+      return;
+    }
+
+    setJobFilters({
+      ...jobFilters,
+      status: tab,
+    });
+  };
+
+  const selectedTab: 'ALL' | 'ACTIVE' | 'DRAFT' =
+    String(jobFilters.status || '').toUpperCase() === 'ACTIVE'
+      ? 'ACTIVE'
+      : String(jobFilters.status || '').toUpperCase() === 'DRAFT'
+      ? 'DRAFT'
+      : 'ALL';
+
   if (error) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 overflow-x-hidden">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">Job Management</h1>
-          <p className="text-muted-foreground">
-            Manage job postings, applications, and job-related activities.
+          <h1 className="text-5xl font-bold text-[#0F2240]">Job Management</h1>
+          <p className="mt-1 text-[#6B82A8]">
+            Oversee and optimize your organization's technical recruitment pipeline.
           </p>
         </div>
-        <Card>
-          <CardContent className="p-8 text-center">
-            <h3 className="text-lg font-semibold text-destructive">
-              Error Loading Jobs
-            </h3>
-            <p className="text-muted-foreground mt-2">
-              There was an error loading the job data. Please try again later.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-[12px] border border-[#D1DCF0] bg-white p-8 text-center">
+          <h3 className="text-lg font-semibold text-destructive">Error Loading Jobs</h3>
+          <p className="mt-2 text-[#6B82A8]">
+            There was an error loading the job data. Please try again later.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 overflow-x-hidden">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">Job Management</h1>
-          <p className="text-muted-foreground">
-            Manage job postings, applications, and job-related activities.
+          <h1 className="text-5xl font-bold text-[#0F2240]">Job Management</h1>
+          <p className="mt-1 text-[#6B82A8]">
+            Oversee and optimize your organization's technical recruitment pipeline.
           </p>
         </div>
         <div className="flex gap-2">
-          {/* <Button variant="outline" onClick={handleExport}>
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button> */}
-          <Button variant="outline" onClick={() => setAssignModal(true)}>
+          <Button
+            variant="outline"
+            onClick={() => setAssignModal(true)}
+            className="rounded-lg border border-[#D1DCF0] px-4 py-2 text-[#0F2240] hover:bg-[#F7F9FC]"
+          >
             <CheckCircle size={12} />
             Assign Job
           </Button>
-          <Button onClick={() => setVisible(!visible)}>
-            <Plus className="h-4 w-4 mr-2" />
+          <Button
+            onClick={() => setVisible(true)}
+            className="h-auto rounded-lg bg-[#1E5FA8] px-5 py-2.5 text-white hover:bg-[#184f8c]"
+          >
+            <Plus className="mr-1 h-4 w-4" />
             Create Job
           </Button>
         </div>
       </div>
 
-      <GenericFiltersUI<JobFilters>
-        filters={jobFilters}
-        onFiltersChange={setJobFilters}
-        onClearFilters={() => setJobFilters({})}
-        filterOptions={jobFilterOptions}
-      />
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
+      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="rounded-[12px] border border-[#D1DCF0] bg-white p-6">
+          <div className="flex items-center justify-between gap-6">
             <div>
-              <CardTitle>Jobs ({jobs.length})</CardTitle>
-              <CardDescription>
-                {selectedJobs.length > 0
-                  ? `${selectedJobs.length} job${
-                      selectedJobs.length === 1 ? '' : 's'
-                    } selected`
-                  : 'Manage your platform jobs'}
-              </CardDescription>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#6B82A8]">
+                Active Pipeline
+              </p>
+              <p className="mt-3 text-6xl font-bold text-[#0F2240]">{jobs.length}</p>
+              <p className="mt-3 max-w-xs text-sm text-[#6B82A8]">
+                You have {jobs.length} active job postings receiving an average of 42
+                applications per week. Performance is up 12% from last quarter.
+              </p>
             </div>
-            {selectedJobs.length > 0 && (
-              <div className="flex gap-2">
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleBulkDelete(selectedJobs)}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete Selected ({selectedJobs.length})
-                </Button>
-              </div>
-            )}
+            <TrendingUp className="h-20 w-20 text-[#D1DCF0]" />
           </div>
-        </CardHeader>
-        <CardContent>
-          <JobTable
-            jobs={paginatedJobs}
-            isLoading={isLoading}
-            selectedJobs={selectedJobs}
-            onSelectJob={handleSelectJob}
-            onSelectAll={handleSelectAll}
-          />
-        </CardContent>
-        {totalPages > 1 && (
-          <CardContent className="pt-0">
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                    className={
-                      currentPage === 1
-                        ? 'pointer-events-none opacity-50'
-                        : 'cursor-pointer'
-                    }
-                  />
-                </PaginationItem>
+        </div>
 
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  const page = i + 1;
-                  return (
-                    <PaginationItem key={page}>
-                      <PaginationLink
-                        onClick={() => setCurrentPage(page)}
-                        isActive={currentPage === page}
-                        className="cursor-pointer"
-                      >
-                        {page}
-                      </PaginationLink>
-                    </PaginationItem>
-                  );
-                })}
+        <div className="flex flex-col gap-4">
+          <div className="rounded-[12px] border border-[#D1DCF0] bg-[#F7F9FC] p-5">
+            <p className="text-xs uppercase tracking-widest text-[#6B82A8]">
+              Avg. Time to Hire
+            </p>
+            <p className="mt-2 text-3xl font-bold text-[#0F2240]">18 Days</p>
+          </div>
+          <div className="rounded-[12px] border border-[#C7D9F0] bg-[#E8F0FB] p-5">
+            <p className="text-xs uppercase tracking-widest text-[#1E5FA8]">
+              Completed Placements
+            </p>
+            <p className="mt-2 text-3xl font-bold text-[#1E5FA8]">482</p>
+          </div>
+        </div>
+      </section>
 
-                {totalPages > 5 && (
-                  <PaginationItem>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                )}
+      <section>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            {(['ALL', 'ACTIVE', 'DRAFT'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => handleTabFilter(tab)}
+                className={
+                  selectedTab === tab
+                    ? 'border-b-2 border-[#1E5FA8] pb-2 text-sm font-semibold text-[#1E5FA8]'
+                    : 'pb-2 text-sm text-[#6B82A8] transition-colors hover:text-[#0F2240]'
+                }
+              >
+                {tab === 'ALL' ? 'All Jobs' : tab === 'ACTIVE' ? 'Active' : 'Drafts'}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFilters((prev) => !prev)}
+            className="rounded-lg p-2 text-[#6B82A8] transition-colors hover:bg-[#F0F4FA] hover:text-[#0F2240]"
+          >
+            <Filter className="h-4 w-4" />
+          </button>
+        </div>
 
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() =>
-                      setCurrentPage(Math.min(totalPages, currentPage + 1))
-                    }
-                    className={
-                      currentPage === totalPages
-                        ? 'pointer-events-none opacity-50'
-                        : 'cursor-pointer'
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </CardContent>
+        {showFilters && (
+          <div className="mt-3 rounded-[12px] border border-[#D1DCF0] bg-white p-4">
+            <GenericFiltersUI<JobFilters>
+              filters={jobFilters}
+              onFiltersChange={setJobFilters}
+              onClearFilters={() => setJobFilters({})}
+              filterOptions={jobFilterOptions}
+            />
+          </div>
         )}
-      </Card>
+
+        <div className="mt-3 overflow-hidden rounded-[12px] border border-[#D1DCF0] bg-white">
+          <JobTable jobs={paginatedJobs} isLoading={isLoading} />
+        </div>
+
+        {totalPages > 1 && (
+          <div className="flex flex-col gap-3 border-t border-[#D1DCF0] px-6 py-4 md:flex-row md:items-center md:justify-between">
+            <p className="text-sm text-[#6B82A8]">
+              Showing {shownCount} of {jobs.length} positions
+            </p>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B82A8] transition-colors hover:bg-[#F0F4FA] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={safeCurrentPage === 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              {getPaginationRange(safeCurrentPage, totalPages).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={
+                    page === safeCurrentPage
+                      ? 'h-9 w-9 rounded-lg bg-[#1E5FA8] text-sm text-white'
+                      : 'h-9 w-9 rounded-lg text-sm text-[#6B82A8] transition-colors hover:bg-[#F0F4FA]'
+                  }
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setCurrentPage(Math.min(totalPages, safeCurrentPage + 1))}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B82A8] transition-colors hover:bg-[#F0F4FA] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={safeCurrentPage === totalPages}
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
 
       <Dialog open={assignModal} onOpenChange={() => setAssignModal(false)}>
         <DialogContent className="sm:max-w-[400px]">
@@ -318,11 +302,11 @@ export function JobManagement() {
             <DialogTitle>Assign Job</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4 mt-2">
+          <div className="mt-2 space-y-4">
             <div>
               <Label htmlFor="worker">Select Worker</Label>
               <Select
-                value={selectedWorker?.id}
+                value={selectedWorker?.id || assignedWorkerId}
                 onValueChange={(val) => setAssignedWorkerId(val)}
               >
                 <SelectTrigger id="worker" className="w-full">
@@ -341,7 +325,7 @@ export function JobManagement() {
             <div>
               <Label htmlFor="job">Select Job</Label>
               <Select
-                value={selectedJob?.id}
+                value={selectedJob?.id || assignedJobId}
                 onValueChange={(val) => setAssignedJobId(val)}
               >
                 <SelectTrigger id="job" className="w-full">
@@ -377,5 +361,20 @@ export function JobManagement() {
         isSubmitting={isPending}
       />
     </div>
+  );
+}
+
+function getPaginationRange(currentPage: number, totalPages: number): number[] {
+  const visiblePages = 5;
+  let startPage = Math.max(currentPage - Math.floor(visiblePages / 2), 1);
+  const endPage = Math.min(startPage + visiblePages - 1, totalPages);
+
+  if (endPage - startPage + 1 < visiblePages) {
+    startPage = Math.max(endPage - visiblePages + 1, 1);
+  }
+
+  return Array.from(
+    { length: endPage - startPage + 1 },
+    (_, index) => startPage + index
   );
 }

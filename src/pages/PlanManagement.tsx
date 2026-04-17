@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +13,6 @@ import { useCreatePlan, usePlans } from '@/hooks/useApi';
 import { Plan, PlanForm } from '@/types';
 
 export function PlanManagement() {
-  const [plans, setPlans] = useState<Plan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedPlans, setSelectedPlans] = useState<string[]>([]);
@@ -22,11 +21,17 @@ export function PlanManagement() {
 
   const { mutateAsync: CreatePlan } = useCreatePlan();
 
-  useEffect(() => {
-    if (planData) {
-      setPlans(planData);
-    }
-  }, [planData]);
+  const plans: Plan[] = useMemo(
+    () =>
+      Array.isArray(planData)
+        ? planData
+        : (planData as any)?.data?.items ??
+          (planData as any)?.items ??
+          (planData as any)?.data ??
+          (planData as any)?.plans ??
+          [],
+    [planData]
+  );
 
   const handleAddPlan = () => {
     setSelectedPlan(null);

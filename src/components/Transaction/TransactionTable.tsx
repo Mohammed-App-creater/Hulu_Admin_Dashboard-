@@ -1,15 +1,5 @@
 import { format } from 'date-fns';
-import { ArrowUpRight, ArrowDownLeft, RefreshCw } from 'lucide-react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { useAdminStore } from '../../stores/adminStore';
 import type { ApiWalletResponse, Transaction } from '../../types';
 
@@ -18,7 +8,6 @@ interface TransactionTableProps {
   isLoading: boolean;
   selectedTransactions: string[];
   onSelectTransaction: (transactionId: string) => void;
-  onSelectAll: (checked: boolean) => void;
 }
 
 export function TransactionTable({
@@ -26,161 +15,188 @@ export function TransactionTable({
   isLoading,
   selectedTransactions,
   onSelectTransaction,
-  onSelectAll,
 }: TransactionTableProps) {
   const { setSelectedTransaction } = useAdminStore();
 
-  const getTypeBadge = (type: string) => {
-    const normalizedType = type.toUpperCase();
-
-    const colors = {
-      DEPOSIT:
-        'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-      WITHDRAW: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-      TRANSFER: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
-    } as const;
-
-    return (
-      <Badge className={colors[normalizedType as keyof typeof colors] || ''}>
-        {normalizedType.charAt(0) + normalizedType.slice(1).toLowerCase()}
-      </Badge>
-    );
-  };
-
-  const getTransactionIcon = (type: string) => {
-    const normalizedType = type.toUpperCase();
-
-    switch (normalizedType) {
-      case 'DEPOSIT':
-      case 'REFUND':
-      case 'REFERRAL_BONUS':
-        return <ArrowDownLeft className="h-4 w-4 text-green-600" />;
-      case 'WITHDRAW':
-      case 'PAYMENT':
-      case 'FEE':
-        return <ArrowUpRight className="h-4 w-4 text-red-600" />;
-      default:
-        return <RefreshCw className="h-4 w-4 text-blue-600" />;
-    }
-  };
-
-  const formatAmount = (amount: number, type: string) => {
-    const normalizedType = type.toUpperCase();
-
-    switch (normalizedType) {
-      case 'DEPOSIT':
-      case 'REFUND':
-      case 'REFERRAL_BONUS':
-        return (
-          <span className="font-medium text-green-600">
-            +${amount.toLocaleString()}
-          </span>
-        );
-      default:
-        return (
-          <span className="font-medium text-red-600">
-            -${amount.toLocaleString()}
-          </span>
-        );
-    }
-  };
-
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-12">
-              <Checkbox
-                checked={
-                  selectedTransactions.length === transactions.length &&
-                  transactions.length > 0
-                    ? true
-                    : selectedTransactions.length > 0 &&
-                      selectedTransactions.length < transactions.length
-                    ? 'indeterminate'
-                    : false
-                }
-                onCheckedChange={onSelectAll}
-              />
-            </TableHead>
-            <TableHead>Transaction</TableHead>
-            <TableHead>User</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Amount</TableHead>
-            <TableHead>Date</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading
-            ? Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Checkbox disabled />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-4 w-32 bg-muted animate-pulse rounded" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-4 w-24 bg-muted animate-pulse rounded" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-6 w-20 bg-muted animate-pulse rounded" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-4 w-16 bg-muted animate-pulse rounded" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="h-6 w-20 bg-muted animate-pulse rounded" />
-                  </TableCell>
-                </TableRow>
-              ))
-            : transactions.map((transaction) => (
-                <TableRow
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="border-b border-[#D1DCF0] bg-[#F7F9FC]">
+            {['TRANSACTION', 'USER', 'TYPE', 'AMOUNT', 'DATE'].map((header) => (
+              <th
+                key={header}
+                className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-widest text-[#6B82A8]"
+              >
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {isLoading ? (
+            Array.from({ length: 5 }).map((_, index) => (
+              <tr key={index} className="border-b border-[#F0F4FA]">
+                <td className="px-6 py-4">
+                  <div className="h-10 w-44 animate-pulse rounded bg-[#F0F4FA]" />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-8 w-40 animate-pulse rounded bg-[#F0F4FA]" />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-6 w-24 animate-pulse rounded-full bg-[#F0F4FA]" />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-6 w-24 animate-pulse rounded bg-[#F0F4FA]" />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="h-6 w-40 animate-pulse rounded bg-[#F0F4FA]" />
+                </td>
+              </tr>
+            ))
+          ) : transactions.length === 0 ? (
+            <tr>
+              <td colSpan={5} className="px-6 py-10 text-center text-sm text-[#6B82A8]">
+                No transactions found.
+              </td>
+            </tr>
+          ) : (
+            transactions.map((transaction) => {
+              const isPositive = isPositiveTransactionType(transaction.type);
+              const userName = getUserName(transaction);
+              const userInitials = getInitials(userName);
+              const isSelected = selectedTransactions.includes(transaction.id);
+
+              return (
+                <tr
                   key={transaction.id}
-                  className="cursor-pointer"
-                  onClick={() => setSelectedTransaction(transaction)}
+                  className={`cursor-pointer border-b border-[#F0F4FA] hover:bg-[#F7F9FC] ${
+                    isSelected ? 'bg-[#F7F9FC]' : 'bg-white'
+                  }`}
+                  onClick={() => {
+                    setSelectedTransaction(transaction);
+                    onSelectTransaction(transaction.id);
+                  }}
                 >
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      checked={selectedTransactions.includes(transaction.id)}
-                      onCheckedChange={() =>
-                        onSelectTransaction(transaction.id)
-                      }
-                    />
-                  </TableCell>
-                  <TableCell>
+                  <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      {getTransactionIcon(transaction.type)}
+                      <span
+                        className={`rounded-full p-1.5 ${
+                          isPositive
+                            ? 'bg-[#E6F4EA] text-[#1A7F3C]'
+                            : 'bg-[#FEE8E8] text-[#C0392B]'
+                        }`}
+                      >
+                        {isPositive ? (
+                          <ArrowDownLeft className="h-4 w-4" />
+                        ) : (
+                          <ArrowUpRight className="h-4 w-4" />
+                        )}
+                      </span>
                       <div>
-                        <div className="font-medium">
-                          #{transaction.id.slice(0, 8)}
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          Wallet: {transaction.walletId}
-                        </div>
+                        <p className="font-mono text-sm font-semibold text-[#0F2240]">
+                          #{(transaction.id || '').slice(0, 8)}
+                        </p>
+                        <p className="text-xs text-[#6B82A8]">
+                          {(transaction.walletId || '').slice(0, 16)}...
+                        </p>
                       </div>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-medium">
-                      {transaction.user.fullName}
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white"
+                        style={{ backgroundColor: getAvatarColor(userName) }}
+                      >
+                        {userInitials}
+                      </span>
+                      <p className="font-medium text-[#0F2240]">{userName}</p>
                     </div>
-                  </TableCell>
-                  <TableCell>{getTypeBadge(transaction.type)}</TableCell>
-                  <TableCell>
-                    {formatAmount(transaction.amount, transaction.type)}
-                  </TableCell>
-                  <TableCell>
-                    {format(
-                      new Date(transaction.createdAt),
-                      'MMM dd, yyyy HH:mm'
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-        </TableBody>
-      </Table>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        isPositive
+                          ? 'bg-[#E6F4EA] text-[#1A7F3C]'
+                          : 'bg-[#FEE8E8] text-[#C0392B]'
+                      }`}
+                    >
+                      {isPositive ? 'Deposit' : 'Withdrawal'}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`text-sm font-bold ${
+                        isPositive ? 'text-[#1A7F3C]' : 'text-[#C0392B]'
+                      }`}
+                    >
+                      {isPositive ? '+' : '-'}
+                      {formatCurrency(Math.abs(Number(transaction.amount ?? 0)))}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-[#6B82A8]">
+                    {formatTransactionDate(transaction.createdAt)}
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
     </div>
   );
+}
+
+function isPositiveTransactionType(type: string): boolean {
+  const normalizedType = String(type || '').toUpperCase();
+  return (
+    normalizedType === 'DEPOSIT' ||
+    normalizedType === 'REFUND' ||
+    normalizedType === 'REFERRAL_BONUS'
+  );
+}
+
+function getUserName(transaction: Transaction & { user: ApiWalletResponse['user'] }): string {
+  const user = transaction.user as ApiWalletResponse['user'] & {
+    name?: string;
+    full_name?: string;
+  };
+  return user.fullName || user.name || user.full_name || user.email || 'Unknown User';
+}
+
+function getInitials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+}
+
+function getAvatarColor(value: string): string {
+  const palette = [
+    '#1E5FA8',
+    '#3A75BA',
+    '#5C8FCC',
+    '#2C4A74',
+    '#4D6A91',
+    '#5D7DA8',
+  ];
+  const hash = value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return palette[hash % palette.length];
+}
+
+function formatCurrency(amount: number): string {
+  return `$${amount.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatTransactionDate(value: string): string {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return format(date, 'MMM dd, yyyy HH:mm');
 }

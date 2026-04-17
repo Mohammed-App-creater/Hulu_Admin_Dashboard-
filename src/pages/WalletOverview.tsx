@@ -1,27 +1,13 @@
+import { useMemo, useState, type ReactNode } from 'react';
 import {
-  Download,
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
+  BarChart3,
+  ChevronLeft,
+  ChevronRight,
   Settings,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
 import { TransactionFilters } from '../components/Transaction/TransactionFilters';
 import { TransactionTable } from '../components/Transaction/TransactionTable';
 import { WalletBalanceAdjustment } from '../components/modal/WalletBalanceAdjustment';
@@ -37,7 +23,6 @@ import type {
   WalletStats,
   Transaction,
 } from '../types';
-import { useEffect, useState } from 'react';
 import UserSelectDialog from '@/components/modal/UserSelectDialog';
 
 export function WalletOverview() {
@@ -49,39 +34,79 @@ export function WalletOverview() {
   const { transactionFilters, setTransactionFilters } = useAdminStore();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState('');
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   const {
-    data,
+    data: walletsData,
     isLoading: transactionsLoading,
     error: transactionsError,
   } = useWallets();
-  const transactionsData = data as ApiWalletResponse[];
 
-  useEffect(() => {
-    setSelectedTransactions([]);
-  }, [transactionsData]);
+  const transactions: ApiWalletResponse[] = useMemo(
+    () =>
+      Array.isArray(walletsData)
+        ? walletsData
+        : (walletsData as any)?.items ??
+          (walletsData as any)?.data ??
+          (walletsData as any)?.transactions ??
+          [],
+    [walletsData]
+  );
 
   const { data: analyticsData, isLoading: analyticsLoading } =
     useWalletAnalytics();
-
   const walletStats = analyticsData as WalletStats;
-
   const { mutate: createWalletHook } = useCreateWallet();
 
   const allTransactions: (Transaction & {
     user: ApiWalletResponse['user'];
-  })[] = transactionsData
-    ? transactionsData.flatMap((w) =>
-        w.transactions.map((t) => ({ ...t, user: w.user }))
-      )
-    : [];
+  })[] = useMemo(
+    () =>
+      transactions.flatMap((wallet) => {
+        const walletTransactions = Array.isArray(wallet.transactions)
+          ? wallet.transactions
+          : wallet.transactions
+          ? [wallet.transactions as any]
+          : [];
 
-  const pageSize = 10; // Show 5 transactions per page
-  const totalPages = Math.ceil(allTransactions.length / pageSize);
+        return walletTransactions.map((transaction) => ({
+          ...transaction,
+          user: wallet.user,
+        }));
+      }),
+    [transactions]
+  );
 
-  const paginatedTransactions = allTransactions.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
+  const totalVolume = useMemo(
+    () =>
+      allTransactions.reduce(
+        (sum, transaction) => sum + Math.abs(Number(transaction.amount ?? 0)),
+        0
+      ),
+    [allTransactions]
+  );
+
+  const volumeDisplay =
+    totalVolume >= 1_000_000
+      ? `$${(totalVolume / 1_000_000).toFixed(1)}M`
+      : `$${totalVolume.toLocaleString()}`;
+
+  const averageTransaction = useMemo(
+    () => (allTransactions.length > 0 ? totalVolume / allTransactions.length : 0),
+    [allTransactions.length, totalVolume]
+  );
+
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(allTransactions.length / pageSize));
+  const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages);
+
+  const paginatedTransactions = useMemo(
+    () =>
+      allTransactions.slice(
+        (safeCurrentPage - 1) * pageSize,
+        safeCurrentPage * pageSize
+      ),
+    [allTransactions, safeCurrentPage]
   );
 
   const handleFiltersChange = (filters: TransactionFiltersType) => {
@@ -102,34 +127,18 @@ export function WalletOverview() {
     );
   };
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked && paginatedTransactions) {
-      setSelectedTransactions(paginatedTransactions.map((t) => t.id));
-    } else {
-      setSelectedTransactions([]);
-    }
-  };
-
-  const totalTransactions = walletStats
-    ? Object.values(walletStats.transactionCounts).reduce(
-        (sum, count) => sum + count,
-        0
-      )
-    : 0;
-
-  const totalAmount = walletStats?.totalBalance;
-  const averageTransaction =
-    totalTransactions > 0 ? totalAmount / totalTransactions : 0;
-
   // Pagination logic
   const visiblePages = 5;
-  let startPage = Math.max(currentPage - Math.floor(visiblePages / 2), 1);
-  let endPage = Math.min(startPage + visiblePages - 1, totalPages);
+  let startPage = Math.max(safeCurrentPage - Math.floor(visiblePages / 2), 1);
+  const endPage = Math.min(startPage + visiblePages - 1, totalPages);
   if (endPage - startPage + 1 < visiblePages) {
     startPage = Math.max(endPage - visiblePages + 1, 1);
   }
 
-  // create a wallet
+  const startIndex =
+    allTransactions.length === 0 ? 0 : (safeCurrentPage - 1) * pageSize + 1;
+  const endIndex = Math.min(safeCurrentPage * pageSize, allTransactions.length);
+
   const createWallet = () => {
     createWalletHook(selectedUser);
     setDialogOpen(false);
@@ -139,204 +148,150 @@ export function WalletOverview() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Wallet Overview</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-4xl font-bold text-[#0F2240]">Wallet Overview</h1>
+          <p className="text-[#6B82A8]">
             Monitor wallet balances, transactions, and financial activities.
           </p>
         </div>
-        <Card>
-          <CardContent className="p-8 text-center">
-            <h3 className="text-lg font-semibold text-destructive">
-              Error Loading Wallet Data
-            </h3>
-            <p className="text-muted-foreground mt-2">
-              There was an error loading the wallet data. Please try again
-              later.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-[12px] border border-[#D1DCF0] bg-white p-8 text-center">
+          <h3 className="text-lg font-semibold text-[#C0392B]">
+            Error Loading Wallet Data
+          </h3>
+          <p className="mt-2 text-[#6B82A8]">
+            There was an error loading the wallet data. Please try again later.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 overflow-x-hidden">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Wallet Overview</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-4xl font-bold text-[#0F2240]">Wallet Overview</h1>
+          <p className="text-[#6B82A8]">
             Monitor wallet balances, transactions, and financial activities.
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setDialogOpen(true)}>
-            <Settings className="h-4 w-4 mr-2" />
+          <Button
+            variant="outline"
+            onClick={() => setDialogOpen(true)}
+            className="rounded-lg border border-[#D1DCF0] text-[#0F2240] hover:bg-[#F0F4FA]"
+          >
+            <Settings className="mr-2 h-4 w-4" />
             Add Wallet
           </Button>
-          <Button onClick={() => setShowBalanceAdjustment(true)}>
-            <Settings className="h-4 w-4 mr-2" />
+          <Button
+            onClick={() => setShowBalanceAdjustment(true)}
+            className="rounded-lg bg-[#1E5FA8] text-white hover:bg-[#184f8c]"
+          >
+            <Settings className="mr-2 h-4 w-4" />
             Adjust Balance
           </Button>
         </div>
       </div>
 
-      {/* Wallet Statistics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Wallet Balance
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              $
-              {analyticsLoading
-                ? '---'
-                : walletStats?.totalBalance.toLocaleString() || '0'}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Across all user wallets
-            </p>
-          </CardContent>
-        </Card>
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <StatCard
+          label="Total Wallet Balance"
+          value={
+            analyticsLoading
+              ? '---'
+              : `$${Number(walletStats?.totalBalance ?? 0).toLocaleString()}`
+          }
+          subtitle="Across all user wallets"
+          icon={<Wallet className="h-4 w-4 text-[#1E5FA8]" />}
+        />
+        <StatCard
+          label="Transaction Volume"
+          value={analyticsLoading ? '---' : volumeDisplay}
+          subtitle="Total transaction volume"
+          icon={<TrendingUp className="h-4 w-4 text-[#1E5FA8]" />}
+        />
+        <StatCard
+          label="Average Transaction"
+          value={analyticsLoading ? '---' : `$${averageTransaction.toFixed(2)}`}
+          subtitle="Average per transaction"
+          icon={<BarChart3 className="h-4 w-4 text-[#1E5FA8]" />}
+        />
+      </section>
 
-        <Card>
-          <CardHeader className="flex justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Transaction Volume
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {analyticsLoading
-                ? '---'
-                : `$${(
-                    (walletStats.transactionCounts.DEPOSIT +
-                      walletStats.transactionCounts.WITHDRAWAL) /
-                    1000000
-                  ).toFixed(1)}M`}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Total transaction volume
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Average Transaction
-            </CardTitle>
-            <TrendingDown className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {analyticsLoading ? '---' : `$${averageTransaction.toFixed(2)}`}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Average per transaction
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
       <TransactionFilters
         filters={transactionFilters}
         onFiltersChange={handleFiltersChange}
         onClearFilters={handleClearFilters}
+        variant="compact"
+        isExpanded={filtersExpanded}
+        onToggleExpand={() => setFiltersExpanded((prev) => !prev)}
       />
 
-      {/* Transactions Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>
-                Transactions ({allTransactions?.length || 0})
-              </CardTitle>
-              <CardDescription>
-                {selectedTransactions.length > 0
-                  ? `${selectedTransactions.length} transaction${
-                      selectedTransactions.length === 1 ? '' : 's'
-                    } selected`
-                  : 'All platform transactions'}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-xl font-semibold text-[#0F2240]">
+            Transactions ({allTransactions.length})
+          </h2>
+          <p className="text-sm text-[#6B82A8]">All platform transactions</p>
+        </div>
+
+        <div className="overflow-hidden rounded-[12px] border border-[#D1DCF0] bg-white">
           <TransactionTable
             transactions={paginatedTransactions}
             isLoading={transactionsLoading}
             selectedTransactions={selectedTransactions}
             onSelectTransaction={handleSelectTransaction}
-            onSelectAll={handleSelectAll}
           />
-        </CardContent>
 
-        {/* Pagination */}
-        {allTransactions.length > pageSize && (
-          <CardContent className="pt-0">
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+          <div className="flex flex-col gap-3 border-t border-[#D1DCF0] px-6 py-4 md:flex-row md:items-center md:justify-between">
+            <p className="text-sm text-[#6B82A8]">
+              Showing {startIndex} to {endIndex} of {allTransactions.length}{' '}
+              transactions
+            </p>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(Math.max(1, safeCurrentPage - 1))}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B82A8] transition-colors hover:bg-[#F0F4FA] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={safeCurrentPage === 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              {Array.from({ length: endPage - startPage + 1 }, (_, index) => {
+                const page = startPage + index;
+                return (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => setCurrentPage(page)}
                     className={
-                      currentPage === 1 ? 'pointer-events-none opacity-50' : ''
+                      page === safeCurrentPage
+                        ? 'h-9 w-9 rounded-lg bg-[#1E5FA8] text-sm text-white'
+                        : 'h-9 w-9 rounded-lg text-sm text-[#6B82A8] transition-colors hover:bg-[#F0F4FA]'
                     }
-                  />
-                </PaginationItem>
+                  >
+                    {page}
+                  </button>
+                );
+              })}
 
-                {startPage > 1 && (
-                  <PaginationItem>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                )}
-
-                {Array.from({ length: endPage - startPage + 1 }, (_, i) => {
-                  const page = startPage + i;
-                  return (
-                    <PaginationItem key={page}>
-                      <PaginationLink
-                        onClick={() => setCurrentPage(page)}
-                        isActive={currentPage === page}
-                        className="cursor-pointer"
-                      >
-                        {page}
-                      </PaginationLink>
-                    </PaginationItem>
-                  );
-                })}
-
-                {endPage < totalPages && (
-                  <PaginationItem>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                )}
-
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() =>
-                      setCurrentPage(Math.min(totalPages, currentPage + 1))
-                    }
-                    className={
-                      currentPage === totalPages
-                        ? 'pointer-events-none opacity-50'
-                        : ''
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </CardContent>
-        )}
-      </Card>
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentPage(Math.min(totalPages, safeCurrentPage + 1))
+                }
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#6B82A8] transition-colors hover:bg-[#F0F4FA] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={safeCurrentPage === totalPages}
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <WalletBalanceAdjustment
         open={showBalanceAdjustment}
@@ -350,6 +305,31 @@ export function WalletOverview() {
         currentPage={currentPage}
         onSubmit={() => createWallet()}
       />
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  subtitle,
+  icon,
+}: {
+  label: string;
+  value: string;
+  subtitle: string;
+  icon: ReactNode;
+}) {
+  return (
+    <div className="rounded-[12px] border border-[#D1DCF0] bg-white p-5">
+      <div className="mb-4 flex items-start justify-between">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#6B82A8]">
+          {label}
+        </p>
+        <div className="rounded-full bg-[#E8F0FB] p-2.5">{icon}</div>
+      </div>
+      <p className="text-3xl font-bold text-[#0F2240]">{value}</p>
+      <p className="mt-1 text-xs text-[#6B82A8]">{subtitle}</p>
     </div>
   );
 }

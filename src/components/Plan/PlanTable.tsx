@@ -34,6 +34,7 @@ interface FeatureModalProps {
 }
 
 export default function PlanTable({ plans }: PlanTableProps) {
+  const safePlans = Array.isArray(plans) ? plans : [];
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [open, setOpen] = useState(false);
@@ -94,8 +95,8 @@ export default function PlanTable({ plans }: PlanTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {plans.length > 0 ? (
-            plans.map((plan) => (
+          {safePlans.length > 0 ? (
+            safePlans.map((plan) => (
               <TableRow key={plan.id} className="hover:bg-accent">
                 <TableCell>{plan.name}</TableCell>
                 <TableCell>{plan.description}</TableCell>

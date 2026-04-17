@@ -59,9 +59,15 @@ export default function PaymentModal({
 
   const { data: BankData } = useBanks();
   const bank = BankData as Bank[];
+  const safeBank = Array.isArray(bank) ? bank : bank ? [bank] : [];
 
   const { data: PlanData } = usePlans();
   const plan = PlanData as Plan[];
+  const planItems = Array.isArray(plan)
+    ? plan
+    : plan
+    ? [plan]
+    : [];
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -140,7 +146,7 @@ export default function PaymentModal({
               onValueChange={(val) =>
                 setForm((prev) => ({ ...prev, bankId: val }))
               }
-              options={bank?.map((c) => ({ value: c.id, label: c.name })) ?? []}
+              options={safeBank.map((c) => ({ value: c.id, label: c.name })) ?? []}
             />
           </div>
 
@@ -151,7 +157,7 @@ export default function PaymentModal({
               onValueChange={(val) =>
                 setForm((prev) => ({ ...prev, planId: val }))
               }
-              options={plan?.map((c) => ({ value: c.id, label: c.name })) ?? []}
+              options={planItems.map((c) => ({ value: c.id, label: c.name })) ?? []}
             />
           </div>
 

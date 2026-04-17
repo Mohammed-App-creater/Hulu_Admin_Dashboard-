@@ -73,6 +73,7 @@ function AppRoutes() {
         <Route path="/companies" element={<CompanyManagement />} />
         <Route path="/jobs" element={<JobManagement />} />
         <Route path="/wallet" element={<WalletOverview />} />
+        <Route path="/wallet-overview" element={<WalletOverview />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/banks" element={<BankManagement />} />
         <Route path="/payment-receipt" element={<PaymentManagement />} />

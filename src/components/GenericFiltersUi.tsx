@@ -30,11 +30,19 @@ export interface FilterOption {
   options?: string[]; // only for select
 }
 
-interface GenericFiltersUIProps<T extends GenericFilters> {
+const BRAND_FILTER_TRIGGER =
+  'border-border bg-[var(--bg-input)] text-foreground placeholder:text-muted-foreground shadow-none [&_svg]:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/30';
+
+const BRAND_SELECT_CONTENT =
+  'border-border bg-card text-foreground [&_[data-slot=select-item]]:focus:bg-[var(--bg-page)] [&_[data-slot=select-item]]:focus:text-foreground';
+
+export interface GenericFiltersUIProps<T extends GenericFilters> {
   filters: T;
   onFiltersChange: (filters: T) => void;
   onClearFilters: () => void;
   filterOptions: FilterOption[];
+  /** Hulu Constructions styling for User Management and other branded pages */
+  brandVariant?: boolean;
 }
 
 export function GenericFiltersUI<T extends GenericFilters>({
@@ -42,6 +50,7 @@ export function GenericFiltersUI<T extends GenericFilters>({
   onFiltersChange,
   onClearFilters,
   filterOptions,
+  brandVariant = false,
 }: GenericFiltersUIProps<T>) {
   const [dateValues, setDateValues] = useState<
     Record<string, Date | undefined>
@@ -64,7 +73,13 @@ export function GenericFiltersUI<T extends GenericFilters>({
   };
 
   return (
-    <Card>
+    <Card
+      className={
+        brandVariant
+          ? 'rounded-[12px] border-border bg-card shadow-[var(--shadow)]'
+          : undefined
+      }
+    >
       <CardContent className="p-4">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4 flex-wrap">
@@ -82,10 +97,18 @@ export function GenericFiltersUI<T extends GenericFilters>({
                         )
                       }
                     >
-                      <SelectTrigger className="w-[160px]">
+                      <SelectTrigger
+                        className={
+                          brandVariant
+                            ? `w-[160px] ${BRAND_FILTER_TRIGGER}`
+                            : 'w-[160px]'
+                        }
+                      >
                         <SelectValue placeholder={option.label} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent
+                        className={brandVariant ? BRAND_SELECT_CONTENT : undefined}
+                      >
                         <SelectItem value="all">All {option.label}</SelectItem>
                         {option.options?.map((opt) => (
                           <SelectItem key={opt} value={opt}>
@@ -112,7 +135,11 @@ export function GenericFiltersUI<T extends GenericFilters>({
                             : e.target.value
                         )
                       }
-                      className="w-[200px]"
+                      className={
+                        brandVariant
+                          ? `w-[200px] ${BRAND_FILTER_TRIGGER}`
+                          : 'w-[200px]'
+                      }
                     />
                   );
 
@@ -138,10 +165,18 @@ export function GenericFiltersUI<T extends GenericFilters>({
                         )
                       }
                     >
-                      <SelectTrigger className="w-[160px]">
+                      <SelectTrigger
+                        className={
+                          brandVariant
+                            ? `w-[160px] ${BRAND_FILTER_TRIGGER}`
+                            : 'w-[160px]'
+                        }
+                      >
                         <SelectValue placeholder={option.label} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent
+                        className={brandVariant ? BRAND_SELECT_CONTENT : undefined}
+                      >
                         <SelectItem value="all">All {option.label}</SelectItem>
                         <SelectItem value="true">Yes</SelectItem>
                         <SelectItem value="false">No</SelectItem>
@@ -156,7 +191,11 @@ export function GenericFiltersUI<T extends GenericFilters>({
                       <PopoverTrigger asChild>
                         <Button
                           variant="outline"
-                          className="w-[200px] justify-start text-left font-normal bg-transparent"
+                          className={
+                            brandVariant
+                              ? 'w-[200px] justify-start border-border bg-[var(--bg-input)] text-left font-normal text-foreground hover:bg-[var(--bg-page)] hover:text-foreground [&_svg]:text-muted-foreground'
+                              : 'w-[200px] justify-start text-left font-normal bg-transparent'
+                          }
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {selectedDate
@@ -164,7 +203,14 @@ export function GenericFiltersUI<T extends GenericFilters>({
                             : option.label}
                         </Button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
+                      <PopoverContent
+                        className={
+                          brandVariant
+                            ? 'w-auto border-border bg-card p-0 text-foreground'
+                            : 'w-auto p-0'
+                        }
+                        align="start"
+                      >
                         <div className="p-4 space-y-4">
                           <Calendar
                             mode="single"
@@ -178,7 +224,7 @@ export function GenericFiltersUI<T extends GenericFilters>({
                             onClick={() =>
                               handleDateChange(option.key, selectedDate)
                             }
-                            className="w-full"
+                            className={brandVariant ? 'w-full' : 'w-full'}
                           >
                             Apply
                           </Button>
@@ -196,6 +242,11 @@ export function GenericFiltersUI<T extends GenericFilters>({
               variant="outline"
               onClick={onClearFilters}
               disabled={activeFiltersCount === 0}
+              className={
+                brandVariant
+                  ? 'border-border bg-card text-muted-foreground hover:bg-[var(--bg-page)] hover:text-foreground disabled:opacity-40'
+                  : undefined
+              }
             >
               <X className="h-4 w-4 mr-2" />
               Clear ({activeFiltersCount})
@@ -207,7 +258,15 @@ export function GenericFiltersUI<T extends GenericFilters>({
               {Object.entries(filters).map(([key, value]) => {
                 if (value === undefined) return null;
                 return (
-                  <Badge key={key} variant="secondary">
+                  <Badge
+                    key={key}
+                    variant="secondary"
+                    className={
+                      brandVariant
+                        ? 'border border-border bg-[var(--bg-card-alt)] text-muted-foreground'
+                        : undefined
+                    }
+                  >
                     {key}:{' '}
                     {Array.isArray(value) ? value.join(', ') : String(value)}
                     {/* <X

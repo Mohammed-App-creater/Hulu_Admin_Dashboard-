@@ -1,4 +1,4 @@
-import { Users, Briefcase, DollarSign, Target, MapPin } from 'lucide-react';
+import { Users, Briefcase, DollarSign, MapPin } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -14,8 +14,28 @@ import {
   useWalletAnalytics,
 } from '../hooks/useApi';
 import StatCard from '@/components/statCard';
-import { title } from 'process';
-import { JobStats, UserStats, WalletStats } from '@/types';
+import { JobStats, ReferralStats, UserStats, WalletStats } from '@/types';
+
+function referralTotalDisplay(data: unknown): string {
+  if (data == null) return '0';
+  if (typeof data === 'number' && !Number.isNaN(data)) {
+    return data.toLocaleString();
+  }
+  if (typeof data === 'object' && 'totalReferrals' in (data as object)) {
+    const n = (data as ReferralStats).totalReferrals;
+    return typeof n === 'number' ? n.toLocaleString() : '0';
+  }
+  return '0';
+}
+
+function referralSuccessfulThisMonth(data: unknown): string {
+  if (data == null) return '0';
+  if (typeof data === 'object' && 'successfulReferrals' in (data as object)) {
+    const n = (data as ReferralStats).successfulReferrals;
+    return typeof n === 'number' ? String(n) : '0';
+  }
+  return '0';
+}
 
 export function Analytics() {
   const {
@@ -54,13 +74,15 @@ export function Analytics() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Analytics &amp; Reporting
+          </h1>
           <p className="text-muted-foreground">
-            Welcome to your admin dashboard.
+            Loading analytics data…
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
@@ -108,7 +130,7 @@ export function Analytics() {
     userStats: userAnalytics as UserStats,
     walletStats: walletAnalytics as WalletStats,
     jobStats: activeJobsAnalytics as JobStats,
-    referralStats: referralAnalytics,
+    referralStats: referralAnalytics as ReferralStats | undefined,
   };
 
   const stats = [
@@ -141,9 +163,9 @@ export function Analytics() {
     },
     {
       title: 'Total Referrals',
-      value: (analytics.referralStats ?? 0).toLocaleString(),
+      value: referralTotalDisplay(analytics.referralStats),
       subtitle: `+${
-        isLoading ? '--' : analytics?.referralStats?.successfulReferrals || '0'
+        isLoading ? '--' : referralSuccessfulThisMonth(analytics.referralStats)
       } this month`,
       icon: Users,
     },

@@ -9,7 +9,6 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Bell,
   Search,
   Banknote,
   Receipt,
@@ -37,7 +36,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Notifications } from '@/components/Notifications';
 import {
   DropdownMenu,
@@ -50,7 +48,6 @@ import {
 import { useAdminStore } from '../stores/adminStore';
 import { useEffect } from 'react';
 import { useAuthStore } from '@/stores/authStore';
-import { title } from 'process';
 import { useTheme } from '@/hooks/theme-provider';
 
 //dropdown for user
@@ -77,8 +74,8 @@ const UserDropDown = () => {
             <Avatar className="h-8 w-8 rounded-lg">
               <AvatarImage src="/admin-avatar.png" alt="Admin" />
               <AvatarFallback className="rounded-lg">
-                {user?.fullName?.charAt(0).toUpperCase()}
-                {user?.fullName?.charAt(1).toUpperCase()}
+                {user?.fullName?.charAt(0)?.toUpperCase() ?? ''}
+                {user?.fullName?.charAt(1)?.toUpperCase() ?? ''}
               </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
@@ -206,8 +203,6 @@ export function Layout({ children }: LayoutProps) {
   const { setCurrentPage } = useAdminStore();
   const { user } = useAuthStore();
 
-  console.log('user info', user);
-
   useEffect(() => {
     const currentPath = location.pathname;
     setCurrentPage(currentPath);
@@ -216,14 +211,16 @@ export function Layout({ children }: LayoutProps) {
   return (
     <SidebarProvider>
       <Sidebar variant="inset">
-        <SidebarHeader>
+        <SidebarHeader className="border-b border-white/10">
           <div className="flex items-center gap-2 px-2 py-2">
             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
               <LayoutDashboard className="size-4" />
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold text-sidebar-primary">Hulu Panel</span>
-              <span className="truncate text-xs text-sidebar-foreground/70">
+              <span className="truncate font-semibold text-[var(--text-white)]">
+                Hulu Panel
+              </span>
+              <span className="truncate text-xs text-white/55">
                 Platform Management
               </span>
             </div>
@@ -232,7 +229,9 @@ export function Layout({ children }: LayoutProps) {
         <SidebarContent>
           {navigationItems.map((group) => (
             <SidebarGroup key={group.title}>
-              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
+                {group.title}
+              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => (
@@ -241,7 +240,7 @@ export function Layout({ children }: LayoutProps) {
                         asChild
                         isActive={location.pathname === item.url}
                         tooltip={item.title}
-                        className={location.pathname === item.url ? "bg-sidebar-primary/10 border-l-2 border-l-sidebar-primary" : ""}
+                        className="rounded-lg text-white/75 hover:bg-white/[0.08] hover:text-white data-[active=true]:bg-[#1E5FA8] data-[active=true]:text-white"
                       >
                         <Link to={item.url}>
                           <item.icon />
@@ -263,7 +262,7 @@ export function Layout({ children }: LayoutProps) {
             </SidebarGroup>
           ))}
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="border-t border-white/10 bg-black/20">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
@@ -275,15 +274,15 @@ export function Layout({ children }: LayoutProps) {
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarImage src="/admin-avatar.png" alt="Admin" />
                       <AvatarFallback className="rounded-lg">
-                        {user?.fullName?.charAt(0).toUpperCase()}
-                        {user?.fullName?.charAt(1).toUpperCase()}
+                        {user?.fullName?.charAt(0)?.toUpperCase() ?? ''}
+                        {user?.fullName?.charAt(1)?.toUpperCase() ?? ''}
                       </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">
                         {user?.fullName}
                       </span>
-                      <span className="truncate text-xs text-sidebar-foreground/70">
+                      <span className="truncate text-xs text-white/70">
                         {user?.email}
                       </span>
                     </div>
@@ -298,17 +297,17 @@ export function Layout({ children }: LayoutProps) {
       </Sidebar>
       {/* nav in side the board */}
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-[var(--bg-header)] shadow-[var(--shadow-header)] transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <div className="h-4 w-px bg-sidebar-border" />
+            <SidebarTrigger className="-ml-1 text-foreground" />
+            <div className="h-4 w-px bg-border" />
             <div className="flex flex-1 items-center gap-4">
                <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="search"
                   placeholder="Search users, jobs, companies..."
-                  className="pl-8 w-full"
+                  className="w-full border-border bg-[var(--bg-input)] pl-8 text-foreground placeholder:text-muted-foreground"
                 />
               </div> 
             </div>
@@ -320,13 +319,13 @@ export function Layout({ children }: LayoutProps) {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="relative h-8 w-8 rounded-full"
+                    className="relative h-8 w-8 rounded-full text-foreground"
                   >
-                    <Avatar className="h-8 w-8">
+                    <Avatar className="h-8 w-8 border border-border">
                       <AvatarImage src="/admin-avatar.png" alt="Admin" />
                       <AvatarFallback>
-                        {user?.fullName?.charAt(0).toUpperCase()}
-                        {user?.fullName?.charAt(1).toUpperCase()}
+                        {user?.fullName?.charAt(0)?.toUpperCase() ?? ''}
+                        {user?.fullName?.charAt(1)?.toUpperCase() ?? ''}
                       </AvatarFallback>
                     </Avatar>
                   </Button>

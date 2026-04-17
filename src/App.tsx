@@ -1,4 +1,8 @@
 import {
+  Suspense,
+  lazy,
+} from 'react';
+import {
   BrowserRouter as Router,
   Routes,
   Route,
@@ -9,7 +13,6 @@ import { useAuthStore } from './stores/authStore';
 import { Layout } from './components/Layout';
 import Login from './pages/login';
 import { Dashboard } from './pages/Dashboard';
-import { UserManagement } from './pages/UserManagement';
 import { WorkerManagement } from './pages/WorkerManagement';
 import { CompanyManagement } from './pages/CompanyManagement';
 import { JobManagement } from './pages/JobManagement';
@@ -22,6 +25,16 @@ import { PlanManagement } from './pages/PlanManagement';
 import { JobAssignmentPage } from './pages/JobAssignment';
 import { ThemeProvider } from './hooks/theme-provider';
 
+const UserManagement = lazy(() =>
+  import('./pages/UserManagement').then((m) => ({ default: m.UserManagement }))
+);
+
+const routeFallback = (
+  <div className="flex min-h-[40vh] items-center justify-center text-[#6B82A8]">
+    Loading...
+  </div>
+);
+
 const queryClient = new QueryClient();
 
 function App() {
@@ -29,7 +42,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <Router>
-          <AppRoutes />
+          <Suspense fallback={routeFallback}>
+            <AppRoutes />
+          </Suspense>
           <Toaster />
         </Router>
       </ThemeProvider>
@@ -43,7 +58,6 @@ function AppRoutes() {
   if (!isAuthenticated) {
     return (
       <Routes>
-        {/* Make sure every unknown route redirects to login */}
         <Route path="/login" element={<Login />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

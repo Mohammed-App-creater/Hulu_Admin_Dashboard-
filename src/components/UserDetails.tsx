@@ -16,8 +16,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Card,
   CardContent,
@@ -43,6 +42,37 @@ import {
 } from '@/hooks/useApi';
 import { useUserVerificationToggler } from '@/hooks/useUserVerificationToggler';
 
+const pillBase =
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium';
+
+function sheetStatusPill(status: string) {
+  const s = status.toLowerCase();
+  if (s === 'active')
+    return `${pillBase} border-emerald-200 bg-[#E6F4EA] text-[#1A7F3C]`;
+  if (s === 'inactive')
+    return `${pillBase} border-red-200 bg-[#FEE8E8] text-[#C0392B]`;
+  if (s === 'pending')
+    return `${pillBase} border-amber-200 bg-[#FEF9E7] text-[#B7770D]`;
+  return `${pillBase} border-border bg-muted text-muted-foreground`;
+}
+
+function sheetVerificationPill(v: string) {
+  const x = v.toLowerCase();
+  if (x === 'approved')
+    return `${pillBase} border-emerald-200 bg-[#E6F4EA] text-[#1A7F3C]`;
+  if (x === 'rejected')
+    return `${pillBase} border-red-200 bg-[#FEE8E8] text-[#C0392B]`;
+  if (x === 'pending')
+    return `${pillBase} border-amber-200 bg-[#FEF9E7] text-[#B7770D]`;
+  if (x === 'unverified')
+    return `${pillBase} border-border bg-muted text-muted-foreground`;
+  return `${pillBase} border-border bg-muted text-muted-foreground`;
+}
+
+function sheetRolePill(_role: string) {
+  return `${pillBase} border-[#E8F0FB] bg-[#E8F0FB] text-[#1E5FA8]`;
+}
+
 interface UserDetailsProps {
   user: User | null;
   open: boolean;
@@ -56,10 +86,8 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
   const { data, isSuccess: isUserTransaction } = useWallet(user?.id ?? '');
 
   const UserTransaction = data;
-  console.log('user transaction', UserTransaction);
 
   if (!user) return null;
-  console.log('user in user-management', user);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -68,12 +96,13 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
     });
   };
 
-  const getInitials = (email: string) => {
-    return `${email.charAt(0)}`.toUpperCase();
+  const getInitials = (email: string | null | undefined) => {
+    const c = email?.trim()?.charAt(0);
+    return (c && c.length > 0 ? c : '?').toUpperCase();
   };
 
   // buttons config
-  const verification = user.verification.toLowerCase();
+  const verification = (user.verification ?? '').toLowerCase();
   const actionButtons: Record<string, React.ReactNode> = {
     pending: (
       <>
@@ -107,10 +136,15 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onClose}>
-        <SheetContent className="w-[600px] sm:max-w-[600px] overflow-y-auto pb-10">
+      <Sheet
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) onClose();
+        }}
+      >
+        <SheetContent className="w-[600px] border-border bg-card text-foreground sm:max-w-[600px] overflow-y-auto pb-10 shadow-[var(--shadow)]">
           <SheetHeader>
-            <SheetTitle>User Details</SheetTitle>
+            <SheetTitle className="text-foreground">User Details</SheetTitle>
             {/* <SheetDescription>
             Comprehensive information about {user.firstname} {user.lastName}
           </SheetDescription> */}
@@ -118,12 +152,12 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
 
           <div className="space-y-6 mt-6">
             {/* Profile Section */}
-            <Card>
+            <Card className="rounded-[12px] border border-border bg-[var(--bg-card-alt)] shadow-[var(--shadow)]">
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <Avatar className="h-16 w-16">
+                  <Avatar className="h-16 w-16 border border-border">
                     {/* <AvatarImage src={user.profileImage || '/placeholder.svg'} /> */}
-                    <AvatarFallback className="text-lg">
+                    <AvatarFallback className="bg-[var(--bg-card-alt)] text-lg text-muted-foreground">
                       {getInitials(user.email)}
                     </AvatarFallback>
                   </Avatar>
@@ -131,13 +165,13 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     {/* <CardTitle className="text-xl">
                     {user.firstName} {user.lastName}
                   </CardTitle> */}
-                    <CardDescription className="flex items-center gap-2">
+                    <CardDescription className="flex items-center gap-2 text-muted-foreground">
                       <Mail className="h-4 w-4" />
                       {user.email}
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6"
+                        className="h-6 w-6 text-muted-foreground hover:bg-[var(--bg-page)] hover:text-foreground"
                         onClick={() => copyToClipboard(user.email, 'Email')}
                       >
                         <Copy className="h-3 w-3" />
@@ -145,28 +179,22 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     </CardDescription>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Badge
-                      variant={
-                        user.status.toLocaleLowerCase() === 'active'
-                          ? 'default'
-                          : 'secondary'
-                      }
-                    >
+                    <span className={sheetStatusPill(user.status ?? '')}>
                       {user.status.charAt(0).toUpperCase() +
                         user.status.slice(1)}
-                    </Badge>
-                    <Badge variant="outline">
+                    </span>
+                    <span className={sheetRolePill(user.role ?? '')}>
                       {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                    </Badge>
+                    </span>
                   </div>
                 </div>
               </CardHeader>
             </Card>
 
             {/* Basic Information */}
-            <Card>
+            <Card className="rounded-[12px] border border-border bg-[var(--bg-card-alt)] shadow-[var(--shadow)]">
               <CardHeader>
-                <CardTitle>Basic Information</CardTitle>
+                <CardTitle className="text-foreground">Basic Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
@@ -175,13 +203,13 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                       User ID
                     </label>
                     <div className="flex items-center gap-2">
-                      <code className="text-sm bg-muted px-2 py-1 rounded">
+                      <code className="rounded border border-border bg-[var(--bg-card-alt)] px-2 py-1 text-sm text-foreground">
                         {user.id}
                       </code>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6"
+                        className="h-6 w-6 text-muted-foreground hover:bg-[var(--bg-page)] hover:text-foreground"
                         onClick={() => copyToClipboard(user.id, 'User ID')}
                       >
                         <Copy className="h-3 w-3" />
@@ -193,16 +221,14 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                       Verification Status
                     </label>
                     <div>
-                      <Badge
-                        variant={
-                          user.verification.toLocaleLowerCase() === 'approved'
-                            ? 'default'
-                            : 'outline'
-                        }
+                      <span
+                        className={sheetVerificationPill(
+                          user.verification ?? ''
+                        )}
                       >
                         {user.verification.charAt(0).toUpperCase() +
                           user.verification.slice(1)}
-                      </Badge>
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -251,8 +277,8 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     <label className="text-sm font-medium text-muted-foreground">
                       Date Joined
                     </label>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
+                    <div className="flex items-center gap-2 text-foreground">
+                      <Calendar className="h-4 w-4 text-primary" />
                       <span>
                         {format(new Date(user.createdAt), 'MMM dd, yyyy')}
                       </span>
@@ -276,9 +302,9 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
             </Card>
 
             {/* Referral Information */}
-            <Card>
+            <Card className="rounded-[12px] border border-border bg-[var(--bg-card-alt)] shadow-[var(--shadow)]">
               <CardHeader>
-                <CardTitle>Referral Information</CardTitle>
+                <CardTitle className="text-foreground">Referral Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
@@ -286,13 +312,13 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     Referral Code
                   </label>
                   <div className="flex items-center gap-2">
-                    <code className="text-sm bg-muted px-2 py-1 rounded font-mono">
+                    <code className="rounded border border-border bg-[var(--bg-card-alt)] px-2 py-1 font-mono text-sm text-foreground">
                       {user.referralCode}
                     </code>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-6 w-6 text-muted-foreground hover:bg-[var(--bg-page)] hover:text-foreground"
                       onClick={() =>
                         copyToClipboard(user.referralCode, 'Referral code')
                       }
@@ -307,9 +333,9 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
                     <label className="text-sm font-medium text-muted-foreground">
                       Referred By
                     </label>
-                    <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4" />
-                      <code className="text-sm bg-muted px-2 py-1 rounded">
+                    <div className="flex items-center gap-2 text-foreground">
+                      <Users className="h-4 w-4 text-primary" />
+                      <code className="rounded border border-border bg-[var(--bg-card-alt)] px-2 py-1 text-sm">
                         {user.referredBy}
                       </code>
                     </div>
@@ -394,7 +420,7 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
               {UserTransaction && (
                 <Button
                   variant="outline"
-                  className="flex-1 bg-transparent"
+                  className="flex-1 border-border bg-[var(--bg-card-alt)] text-muted-foreground hover:bg-[var(--bg-page)] hover:text-foreground"
                   onClick={() => setShowTransactions(true)}
                 >
                   View Transactions
@@ -408,14 +434,14 @@ export function UserDetails({ user, open, onClose }: UserDetailsProps) {
       </Sheet>
       {/* Transactions Modal */}
       <Dialog open={showTransactions} onOpenChange={setShowTransactions}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl border-border bg-card text-foreground">
           <DialogHeader>
-            <DialogTitle>User Transactions</DialogTitle>
+            <DialogTitle className="text-foreground">User Transactions</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             {!UserTransaction?.transactions ||
             UserTransaction.transactions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 No transactions found
               </p>
             ) : (

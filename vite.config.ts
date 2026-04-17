@@ -9,6 +9,8 @@ export default ({ mode }) => {
   return defineConfig({
     plugins: [tailwindcss(), react()],
     resolve: {
+      // Prefer TypeScript sources over stray compiled *.js files in src/ (same basename).
+      extensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.mts', '.json'],
       alias: {
         '@': path.resolve(__dirname, './src'),
       },

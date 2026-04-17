@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Stray TS compiler output — src is TypeScript only
+src/**/*.js
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

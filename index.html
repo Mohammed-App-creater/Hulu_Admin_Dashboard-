@@ -9,5 +9,21 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.addEventListener('error', function (e) {
+        var root = document.getElementById('root');
+        if (root) {
+          root.innerHTML =
+            '<div style="padding:40px;font-family:monospace;color:red;font-size:14px">' +
+            '<strong>JS Error:</strong><br>' +
+            e.message +
+            '<br>' +
+            (e.filename || '') +
+            ':' +
+            (e.lineno || '') +
+            '</div>';
+        }
+      });
+    </script>
   </body>
 </html>

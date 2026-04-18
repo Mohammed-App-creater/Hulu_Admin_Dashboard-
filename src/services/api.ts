@@ -156,13 +156,13 @@ export const api = {
 
   // admin assignment approval
   assignApprove(applicationId: string) {
-    return fetchWithAuth(`/api/jobs/applications/${applicationId}/accept`, {
+    return fetchWithAuth(`/api/jobs/admin/${applicationId}/approve`, {
       method: 'PATCH',
     });
   },
 
   assignReject(applicationId: string) {
-    return fetchWithAuth(`/api/jobs/applications/${applicationId}/reject`, {
+    return fetchWithAuth(`/api/jobs/admin/${applicationId}/reject`, {
       method: 'PATCH',
     });
   },
